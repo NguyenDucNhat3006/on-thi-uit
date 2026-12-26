@@ -1,0 +1,193 @@
+// Guest data retains the keys used by the original HTML pages.
+// A signed-in browser keeps an independent cache and an outbox for each UID.
+(() => {
+  'use strict';
+  const active = 'uit.cloud.uid.v1';
+  let uid = '';
+  try { uid = localStorage.getItem(active) || ''; } catch {}
+  const root = 'uit.cloud.v1:' + uid + ':';
+  const groups = {
+    'ec229-r11-study-v1': 'ec229',
+    'uit.ec229.practice': 'ec229',
+    'IS336-full-24': 'is336',
+    'uit.is336.practice': 'is336',
+    'uit.cs114.bookmarks': 'cs114',
+    'ec312.r12.final.3': 'ec312',
+    'uit.last-subject': 'resume'
+  };
+  const sections = {
+    'ec229-r11-study-v1': ['known','saved','q','runs','draft','math'],
+    'IS336-full-24': ['seen','wrong','notes','stars','essay','case','known'],
+    'ec312.r12.final.3': ['marks','done','draft','exam']
+  };
+  function group(key) {
+    if (Object.hasOwn(groups,key)) return groups[key];
+    if (/^essay114\.\d-[01]-\d+$/.test(key)) return 'cs114';
+    const m = /^ec312\.r12\.final\.3\.([A-Za-z0-9_-]{1,60})$/.exec(key);
+    return m && 'board-' + m[1];
+  }
+  const known = part => /^(ec229|is336|cs114|ec312|resume|board-[A-Za-z0-9_-]{1,60})$/.test(part);
+  const page = location.pathname.split('/').pop().split('.')[0];
+  const emit = (event,detail) => dispatchEvent(new CustomEvent('uit-'+event,{detail}));
+  const readPart = part => JSON.parse(localStorage.getItem(root+part) || '{}');
+  const partNames = () => Object.keys(localStorage)
+    .filter(k=>k.startsWith(root)).map(k=>k.slice(root.length)).filter(known);
+  const changesPage = part => page===part || (page==='ec312' && part.startsWith('board-'));
+  const safe = name => typeof name==='string' && !['__proto__','prototype','constructor'].includes(name);
+  const same = (a,b) => JSON.stringify(a)===JSON.stringify(b);
+  const cached = new Map();
+  const tab = globalThis.crypto?.randomUUID?.() || Date.now()+'-'+Math.random().toString(36).slice(2);
+  let clock = 0;
+
+  // Each map entry, e.g. one bookmark, gets its own version. null is a deletion.
+  function flatten(key, raw) {
+    const result = {};
+    if (raw===null || raw===undefined) return result;
+    const add = (path,value) => {result[JSON.stringify([key,...path])] = value;};
+    if (key.startsWith('essay114.')) {add([], raw);return result;}
+    const obj = JSON.parse(raw);
+    if (key==='uit.cs114.bookmarks') {
+      for (const [id,marked] of Object.entries(obj)) add([id],marked);
+    } else if (Object.hasOwn(sections,key)) {
+      for (const [name,value] of Object.entries(obj)) {
+        if (sections[key].includes(name)) {
+          for (const [id,item] of Object.entries(value)) add([name,id],item);
+        } else if (name==='history') {
+          for (const exam of value) add(['history',String(exam.end)],exam);
+        } else add([name],value);
+      }
+    } else add([],obj);
+    return result;
+  }
+  function toRaw(key,entries) {
+    const obj = {};
+    let found=false;
+    for (const [path,record] of Object.entries(entries)) {
+      const [k,name,id] = JSON.parse(path);
+      if (k!==key || record[2]===null) continue;
+      const value=record[2];
+      if (name===undefined) return k.startsWith('essay114.') ? value : JSON.stringify(value);
+      if (!safe(name)) continue;
+      if (id===undefined) obj[name]=value;
+      else if(safe(id)) (obj[name]??={})[id]=value;
+      found=true;
+    }
+    if (key==='IS336-full-24' && obj.history)
+      obj.history=Object.values(obj.history).sort((a,b)=>b.end-a.end).slice(0,15);
+    return found?JSON.stringify(obj):null;
+  }
+  function read(key) {
+    const part=group(key);
+    if (!part) return null;
+    const value=uid ? toRaw(key,readPart(part)) : localStorage.getItem(key);
+    cached.set(key,value);
+    return value;
+  }
+  function write(key,value,importing=false) {
+    const part=group(key);
+    if (!part) throw Error('Unknown study key');
+    if(!uid) {
+      if(value===null) localStorage.removeItem(key);
+      else localStorage.setItem(key,value);
+      return;
+    }
+    if (localStorage.getItem(active)!==uid) throw Error('Account changed');
+    const entries=readPart(part);
+    const before=flatten(key,importing?null:cached.has(key)?cached.get(key):toRaw(key,entries));
+    const after=flatten(key,value);
+    let changed=false;
+    for (const path of new Set([...Object.keys(before),...Object.keys(after)])) {
+      const next=after[path]??null;
+      if (same(before[path],next) || (importing && entries[path])) continue;
+      if (same(entries[path]?.[2],next)) continue;
+      clock=Math.max(clock+1,Date.now(),(entries[path]?.[0]||0)+1);
+      // An import always loses to existing cloud data, even on first connection.
+      entries[path]=[importing?0:clock,tab,next,true];
+      changed=true;
+    }
+    if (changed) {
+      localStorage.setItem(root+part,JSON.stringify(entries));
+      emit('pending',part);
+    }
+    if(!importing)cached.set(key,value);
+  }
+  const dirtyRows=part=>Object.fromEntries(Object.entries(readPart(part))
+    .filter(([,r])=>r[3]).map(([key,r])=>[key,r.slice(0,3)]));
+  const pending=()=>uid?partNames().filter(p=>Object.keys(dirtyRows(p)).length>0):[];
+  function newer(a,b) {
+    return !b || a[0]>b[0] || (a[0]===b[0] && a[1]>b[1]);
+  }
+  function combine(remote,updates) {
+    const out={...remote};
+    for(const [path,row] of Object.entries(updates)) {
+      if ((row[0]===0 && out[path]) || !newer(row,out[path])) continue;
+      out[path]=row;
+    }
+    return out;
+  }
+  function receive(part,incoming,confirmed) {
+    if(!uid || !known(part) || localStorage.getItem(active)!==uid)return;
+    const rows=readPart(part);
+    let changed=false, stored=false;
+    for (const [path,r] of Object.entries(incoming)) {
+      if(!Array.isArray(r)||r.length!==3||!Number.isSafeInteger(r[0])||typeof r[1]!=='string')continue;
+      const keys=JSON.parse(path);
+      if(!Array.isArray(keys)||keys.length>3||!keys.every(safe)||group(keys[0])!==part)continue;
+      const old=rows[path];
+      const ack=old?.[3] && same(old.slice(0,3),r);
+      if(!newer(r,old) && !ack && !(confirmed && old?.[0]===0 && old[3]))continue;
+      changed ||= !same(old?.[2],r[2]);
+      stored=true;
+      rows[path]=r;
+    }
+    if(stored)localStorage.setItem(root+part,JSON.stringify(rows));
+    if(changed)emit('progress',{part,refresh:changesPage(part)});
+  }
+  const guestKeys=()=>Object.keys(localStorage).filter(k=>group(k)&&localStorage.getItem(k));
+  const imported='uit.cloud.imported.v1';
+  function offerImport(){
+    return !!uid && !localStorage.getItem(imported) && guestKeys().some(k=>group(k)!=='resume');
+  }
+  function importGuest() {
+    if(!uid)return;
+    for(const key of guestKeys())write(key,localStorage.getItem(key),true);
+    localStorage.setItem(imported,'yes');
+    emit('progress',{part:'import',refresh:false});
+  }
+  function switchTo(next) {
+    if(next)localStorage.setItem(active,next);
+    else localStorage.removeItem(active);
+    // Signed-out users return to the untouched guest namespace. Discard only
+    // account records already confirmed by Firestore, never offline changes.
+    if(uid && uid!==next) {
+      for(const part of partNames()) {
+        if(!Object.keys(dirtyRows(part)).length)localStorage.removeItem(root+part);
+      }
+    }
+    location.reload();
+  }
+  addEventListener('storage',event=>{
+    if(event.key===active || event.key===null) {location.reload();return;}
+    if(!uid || localStorage.getItem(active)!==uid || !event.key?.startsWith(root))return;
+    const part=event.key.slice(root.length);
+    if(!known(part))return;
+    if(Object.keys(dirtyRows(part)).length)emit('pending',part);
+    if(event.newValue && event.oldValue) {
+      const prior=JSON.parse(event.oldValue);
+      const after=JSON.parse(event.newValue);
+      if(Object.keys(after).every(k=>same(after[k]?.[2],prior[k]?.[2])))return;
+    }
+    emit('progress',{part,refresh:changesPage(part)});
+  });
+  addEventListener('pageshow',event=>{
+    if(!event.persisted)return;
+    try {
+      if ((localStorage.getItem(active)||'')!==uid) location.reload();
+      else if (uid)emit('progress',{part:page,refresh:changesPage(page)});
+    }catch{}
+  });
+  window.studyStore=Object.freeze({
+    uid, getItem:read, setItem:write, removeItem:key=>write(key,null),
+    switchTo, pending, dirtyRows, combine, receive, offerImport, importGuest
+  });
+})();

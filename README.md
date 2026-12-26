@@ -13,7 +13,7 @@ Tìm câu hỏi bằng tiếng Việt có dấu hoặc không dấu. Nhấn **Ct
 
 ## Lưu tiến độ
 
-Trang lưu bài nháp, dấu trang, nét vẽ và kết quả bằng localStorage của trình duyệt. Bản HTML mở từ máy và trang GitHub Pages có vùng lưu riêng. Khi thi thử, đồng hồ vẫn tính thời gian nếu bạn chuyển trang.
+Ở chế độ khách, trang lưu bài nháp, dấu trang, nét vẽ và kết quả trong trình duyệt. Khi đã bật [đồng bộ Google](src/README.md), đăng nhập cùng tài khoản trên hai thiết bị để học tiếp. Sau lần đăng nhập đầu tiên, có thể nhập tiến độ khách trên máy vào tài khoản. Bản HTML mở từ máy và trang GitHub Pages có vùng lưu riêng. Khi thi thử, đồng hồ vẫn tính thời gian nếu bạn chuyển trang.
 
 ## Chạy trên máy
 

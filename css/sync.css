@@ -1,0 +1,42 @@
+@media screen {
+  .mast:has(.cloud-user:not([hidden])) .date {display:none}
+  .cloud-user[hidden], #cloud-panel [hidden], #cloud-update[hidden] { display:none!important }
+  .cloud-user,#cloud-panel button,#cloud-update {
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    font:600 14px/1.4 "Segoe UI Variable Text","Segoe UI",Arial,sans-serif;
+    color:var(--uit-ink,#15284b);background:var(--uit-paper,#fff);
+    padding:10px 15px;border:1px solid var(--uit-edge,#d6e1f4);
+    border-radius:10px;cursor:pointer;white-space:nowrap;margin:0;
+  }
+  .cloud-user:hover,#cloud-panel button:hover {background:var(--uit-tint,#f0f5ff);border-color:#98b5ec;color:var(--uit-blue,#2457d6)}
+  .cloud-user:disabled,#cloud-panel button:disabled {cursor:wait;opacity:.65}
+  .cloud-user.signed {padding:4px 8px;border-color:transparent;text-align:left}
+  .cloud-initial {display:grid;place-items:center;background:var(--uit-tint,#ecf3ff);color:var(--uit-blue,#2457d6);width:36px;height:36px;border-radius:50%;font-size:16px;font-weight:700}
+  .cloud-profile {display:grid;gap:1px;text-align:left}
+  .cloud-user .cloud-profile b {font:600 14px/1.4 "Segoe UI",sans-serif;color:inherit;max-width:168px;overflow:hidden;text-overflow:ellipsis}
+  .cloud-user .cloud-profile small {color:var(--uit-muted,#536889);font:500 12px/1.3 "Segoe UI",sans-serif}
+  .cloud-user.problem small,#cloud-panel .problem {color:#b45121}
+  .uit-list .cloud-user {margin:6px auto 0;border:0;border-top:1px solid var(--uit-edge);border-radius:0 0 8px 8px;padding:12px;width:100%}
+  .uit-list .cloud-user.signed {justify-content:flex-start}
+  #cloud-panel {width:min(425px,93vw);max-width:93vw;max-height:89dvh;margin:auto;padding:24px;border:1px solid var(--uit-edge,#e0e6f0);border-radius:18px;
+    font:15px/1.55 "Segoe UI Variable Text","Segoe UI",Arial,sans-serif;
+    color:var(--uit-ink,#15284b);background:var(--uit-paper,#fff);box-shadow:0 14px 70px #071c4933;overflow:auto;text-align:left}
+  #cloud-panel::backdrop {background:#0a1c4066}
+  #cloud-panel .cloud-top,#cloud-panel .cloud-buttons {display:flex;align-items:center;justify-content:space-between;gap:10px}
+  #cloud-panel h2,#cloud-panel h3 {margin:0;letter-spacing:-.025em;line-height:1.32}
+  #cloud-panel h2 {font-size:22px}
+  #cloud-panel h3 {font-size:16px}
+  #cloud-panel p {margin:10px 0;color:inherit;overflow-wrap:anywhere}
+  #cloud-panel #cloud-email {font-weight:600;color:var(--uit-blue,#2457d6)}
+  #cloud-panel #cloud-info {font-size:14px;color:var(--uit-muted,#596b85);margin:14px 0 20px}
+  #cloud-panel #cloud-close {font-size:24px;font-weight:400;border:0;padding:0;width:34px;height:34px}
+  #cloud-import {background:var(--uit-tint,#edf4ff);padding:16px;border-radius:12px;margin-top:16px;font-size:14px}
+  #cloud-panel .cloud-buttons {flex-wrap:wrap}
+  #cloud-panel #cloud-copy,#cloud-panel #cloud-now,#cloud-update {background:#2457d6;border-color:#2457d6;color:#fff}
+  #cloud-panel #cloud-copy:hover,#cloud-panel #cloud-now:hover,#cloud-update:hover {background:#1745b8}
+  #cloud-update {position:fixed;bottom:18px;right:4%;max-width:92vw;white-space:normal;z-index:20;box-shadow:0 4px 14px #173d7730}
+  @media(max-width:900px){.mast .cloud-long{display:none}.mast .cloud-user .cloud-profile b{max-width:112px}}
+  @media(max-width:710px){.mast .cloud-user {padding:8px 11px;font-size:13px}.mast .cloud-user.signed{padding:2px 0 2px 5px}.mast .cloud-initial{width:32px;height:32px}}
+  @media(max-width:360px){.mast .identity{margin:0}.mast .cloud-user.signed .cloud-profile{display:none}#cloud-panel{padding:16px}}
+}
+@media print{.cloud-user,#cloud-panel,#cloud-update{display:none!important}}

@@ -486,9 +486,9 @@ const I=(name,size=19,filled=false)=>`<svg width="${size}" height="${size}" aria
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)],fmt=i=>('0'+(i+1)).slice(-2)
 const main=$('#main'),modal=$('#modal'),key='ec312.r12.final.3'
 let db={},memory=false
-try{db=JSON.parse(localStorage.getItem(key))||{}}catch{memory=true}
+try{db=JSON.parse(studyStore.getItem(key))||{}}catch{memory=true}
 db={marks:{},done:{},draft:{},exam:{},...db}
-function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{memory=true;toast('Chỉ lưu trong phiên này. Hãy ghi bài ra giấy.')}}
+function save(){try{studyStore.setItem(key,JSON.stringify(db))}catch{memory=true;toast('Chỉ lưu trong phiên này. Hãy ghi bài ra giấy.')}}
 let toastid
 function toast(msg){$('#toast').textContent=msg;$('#toast').classList.add('show');clearTimeout(toastid);toastid=setTimeout(()=>$('#toast').classList.remove('show'),2800)}
 const btn=(target,txt,cls='btn',attrs='')=>`<button type="button" data-act="${target}" class="${cls}" ${attrs}>${txt}</button>`
@@ -551,9 +551,9 @@ function answer(q){
 const boards={}
 function boardData(id){
  if(boards[id])return boards[id]
- try{return boards[id]=JSON.parse(localStorage.getItem(key+'.'+id))||[]}catch{return boards[id]=[]}
+ try{return boards[id]=JSON.parse(studyStore.getItem(key+'.'+id))||[]}catch{return boards[id]=[]}
 }
-function eraseBoard(id){boards[id]=[];try{localStorage.removeItem(key+'.'+id)}catch{}}
+function eraseBoard(id){boards[id]=[];try{studyStore.removeItem(key+'.'+id)}catch{}}
 function boardLink(id,closed=false){
  const has=boardData(id).length>0
  return closed&&!has?'':btn((closed?'see':'board')+':'+id,I('pen',17)+(closed?' Xem hình đã vẽ':has?' Mở lại hình nháp':' Vẽ sơ đồ nháp'),'text drawLink')
@@ -594,7 +594,7 @@ function openBoard(id,read){
  }
  function store(){
   paint()
-  try{localStorage.setItem(key+'.'+id,JSON.stringify(d));$('#inkstate').textContent='Đã lưu trên máy'}catch{$('#inkstate').textContent='Bộ nhớ đầy. Hình chỉ còn trong phiên này, hãy chụp lại.'}
+  try{studyStore.setItem(key+'.'+id,JSON.stringify(d));$('#inkstate').textContent='Đã lưu trên máy'}catch{$('#inkstate').textContent='Bộ nhớ đầy. Hình chỉ còn trong phiên này, hãy chụp lại.'}
   const link=document.querySelector('[data-act="board:'+id+'"]')
   if(link)link.innerHTML=I('pen',17)+(d.length?' Mở lại hình nháp':' Vẽ sơ đồ nháp')
   reset=false;$('#clear').textContent='Xóa hết'
@@ -817,7 +817,7 @@ function render(){
  else if(pg==='aid')main.innerHTML=title('Sổ tay 4 mặt A4','Bài 7 cho phép 2 tờ A4 viết tay hai mặt. Dùng bản in này để học và chọn nội dung chép tay.',btn('aidprint',I('print')+' In bản tham khảo'))+`<div class="sheets">${sheets()}</div>`
  else if(pg==='refs')references()
  else home()
- main.insertAdjacentHTML('beforeend',`<footer class="basefoot">EC312.R12 · Thiết kế hệ thống thương mại điện tử <span>${memory?'Chưa lưu được tiến độ':'Tiến độ lưu trên trình duyệt này'}</span></footer>`)
+ main.insertAdjacentHTML('beforeend',`<footer class="basefoot">EC312.R12 · Thiết kế hệ thống thương mại điện tử <span>${memory?'Chưa lưu được tiến độ':'Tiến độ được lưu tự động'}</span></footer>`)
  window.scrollTo(0,0)
 }
 function printPage(i){
@@ -891,7 +891,7 @@ render()
  })
  document.addEventListener('focusin',e=>{if(!e.target.closest('.uit-pick')&&pick())pick().open=false})
  const remember=path=>{
-   try{localStorage.setItem('uit.last-subject',JSON.stringify({id,path}))}catch{}
+   try{studyStore.setItem('uit.last-subject',JSON.stringify({id,path}))}catch{}
    const nav=menu(),active=nav?.querySelector('.current,.on,.active')
    if(nav&&active&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=active.offsetLeft-nav.offsetLeft-(nav.clientWidth-active.offsetWidth)/2
  }

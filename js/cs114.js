@@ -12,8 +12,8 @@ if(tbl){html+='</table></div>';tbl=false}
 if(line==='!tree')html+='<div class="tree">Số giờ học ≤ 3,5?<br>↙ Có　　　　Không ↘<br>Rớt (3/3)　　　　Đậu (4/5)</div>';
 else if(line)html+=line[0]==='='?'<p class="math">'+esc(line.slice(1))+'</p>':'<p>'+esc(line)+'</p>'}
 return html}
-function memo(k){try{return localStorage.getItem('essay114.'+k)||cache[k]||''}catch{return cache[k]||''}}
-function note(el,k){cache[k]=el.value;try{localStorage.setItem('essay114.'+k,el.value);el.nextElementSibling.textContent='Đã lưu trong trình duyệt này'}catch{el.nextElementSibling.textContent='Chỉ lưu trong phiên đang mở'}}
+function memo(k){try{return studyStore.getItem('essay114.'+k)||cache[k]||''}catch{return cache[k]||''}}
+function note(el,k){cache[k]=el.value;try{studyStore.setItem('essay114.'+k,el.value);el.nextElementSibling.textContent='Đã lưu bài làm'}catch{el.nextElementSibling.textContent='Chỉ lưu trong phiên đang mở'}}
 function part([q,a],j,i,extra,read){let k=[i,+extra,j].join('-');return '<section class="paper"><div class="tag">'+(extra?'Tự luận mở rộng '+(2*i+j+1):'Ý '+(j+1))+'</div><h2>'+esc(q)+'</h2>'+(read?'':'<textarea aria-label="Bài làm ý '+(j+1)+'" placeholder="Viết bài làm của bạn tại đây hoặc làm trên giấy…" oninput="note(this,\''+k+'\')">'+esc(memo(k))+'</textarea><div class="saved"></div>')+'<details '+(read?'open':'')+'><summary>'+(extra?'Xem cách trả lời':'Xem lời giải từng bước')+'</summary>'+rich(a)+'</details></section>'}
 function sheet(i,read=false){let t=chapters[i],ex=mode===1;return '<div class="sheet"><div class="tag">Máy học &nbsp; · &nbsp; Câu '+(i+1)+' / 10 &nbsp; · &nbsp; '+t.en+'</div><h1>'+t.name+'</h1>'+(ex?'<p>Hai câu luyện thêm dựa trên nội dung câu '+(i+1)+'. Hãy nêu kết luận, giải thích cơ chế rồi dẫn một ví dụ.</p>':'<section class="paper"><div class="tag">Đề bài · Bản dịch tiếng Việt</div>'+rich(t.intro)+'</section>')+(read?'':'<div class="row"><button onclick="expand(true)">Mở hết lời giải câu này</button><button onclick="expand(false)">Ẩn lời giải</button></div>')+(ex?t.extra:t.qs).map((a,j)=>part(a,j,i,ex,read)).join('')+(read&&!ex?'<h3>Luyện thêm lý thuyết</h3>'+t.extra.map((a,j)=>part(a,j,i,true,true)).join(''):'')+'</div>'}
 function expand(x){document.querySelectorAll('#page details').forEach(d=>d.open=x)}
@@ -35,7 +35,7 @@ get('printing').innerHTML=chapters.map((t,i)=>sheet(i,true)).join('');
  })
  document.addEventListener('focusin',e=>{if(!e.target.closest('.uit-pick')&&pick())pick().open=false})
  const remember=path=>{
-   try{localStorage.setItem('uit.last-subject',JSON.stringify({id,path}))}catch{}
+   try{studyStore.setItem('uit.last-subject',JSON.stringify({id,path}))}catch{}
    const nav=menu(),active=nav?.querySelector('.current,.on,.active')
    if(nav&&active&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=active.offsetLeft-nav.offsetLeft-(nav.clientWidth-active.offsetWidth)/2
  }
@@ -48,7 +48,7 @@ get('printing').innerHTML=chapters.map((t,i)=>sheet(i,true)).join('');
  const valid=(n,max)=>Number.isInteger(n)&&n>=0&&n<max
 
  const button=document.querySelector('#cs-save')
- function marks(){try{return JSON.parse(localStorage.getItem('uit.cs114.bookmarks'))||{}}catch{return {}}}
+ function marks(){try{return JSON.parse(studyStore.getItem('uit.cs114.bookmarks'))||{}}catch{return {}}}
  function update(){
    const saved=!!marks()[index]
    button.setAttribute('aria-pressed',String(saved))
@@ -59,7 +59,7 @@ get('printing').innerHTML=chapters.map((t,i)=>sheet(i,true)).join('');
  button.addEventListener('click',()=>{
    const m=marks()
    if(m[index])delete m[index];else m[index]=true
-   try{localStorage.setItem('uit.cs114.bookmarks',JSON.stringify(m));update()}catch{alert('Không thể lưu dấu trang trên trình duyệt này.')}
+   try{studyStore.setItem('uit.cs114.bookmarks',JSON.stringify(m));update()}catch{alert('Không thể lưu dấu trang trên trình duyệt này.')}
  })
  const originalShow=show
  let updating=false

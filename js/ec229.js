@@ -1885,8 +1885,8 @@ const {notes,tests,links}=data, cases=tests.flatMap((e,n)=>e.cases.map((c,j)=>({
 const items=c=>notes.filter(x=>!c||c==x.c), doneN=c=>items(c).filter(x=>state.known[x.id]).length
 const key='ec229-r11-study-v1'
 let state={known:{},saved:{},q:{},runs:{},draft:{},math:{},last:1},failed=false,view='',route=[],timer,toastId,deck=null
-try{Object.assign(state,JSON.parse(localStorage.getItem(key))||{})}catch{failed=true}
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{failed=true;toast('Không lưu được trên thiết bị. Hãy giữ tab mở và in bài trước khi đóng.')}}
+try{Object.assign(state,JSON.parse(studyStore.getItem(key))||{})}catch{failed=true}
+function save(){try{studyStore.setItem(key,JSON.stringify(state))}catch{failed=true;toast('Không lưu được trên thiết bị. Hãy giữ tab mở và in bài trước khi đóng.')}}
 function toast(s){$('#snack').innerText=s;clearTimeout(toastId);toastId=setTimeout(()=>$('#snack').innerText='',3200)}
 function modal(name,body){dlg.innerHTML=`<div class="line"><h3>${name}</h3>${ib('close','close','Đóng')}</div>${body}`;if(!dlg.open)dlg.showModal()}
 function go(s){dlg.close();if(location.hash.slice(1)===s.replaceAll(' ','/'))render();else location.hash=s.replaceAll(' ','/')}
@@ -2110,7 +2110,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 window.addEventListener('hashchange',()=>render())
 window.addEventListener('beforeprint',()=>{if(!paper.innerHTML){if(view==='exam'&&state.runs[route[1]])printBody(state.runs[route[1]].end?'work':'exam',route[1]);else if(view==='study'&&+route[1])printBody('ch',route[1]);else printBody(view==='tax'?'tax':'notes')}})
 window.addEventListener('afterprint',()=>paper.innerHTML='')
-window.addEventListener('storage',e=>{if(e.key===key&&e.newValue){try{Object.assign(state,JSON.parse(e.newValue))}catch{}}})
+window.addEventListener('storage',e=>{if(!studyStore.uid&&e.key===key&&e.newValue){try{Object.assign(state,JSON.parse(e.newValue))}catch{}}})
 render()
 
 
@@ -2125,7 +2125,7 @@ render()
  })
  document.addEventListener('focusin',e=>{if(!e.target.closest('.uit-pick')&&pick())pick().open=false})
  const remember=path=>{
-   try{localStorage.setItem('uit.last-subject',JSON.stringify({id,path}))}catch{}
+   try{studyStore.setItem('uit.last-subject',JSON.stringify({id,path}))}catch{}
    const nav=menu(),active=nav?.querySelector('.current,.on,.active')
    if(nav&&active&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=active.offsetLeft-nav.offsetLeft-(nav.clientWidth-active.offsetWidth)/2
  }
@@ -2141,12 +2141,12 @@ render()
  const storeQuiz=()=>{
    if(!deck||!['quiz','card'].includes(view))return
    try{
-    localStorage.setItem(quizKey,JSON.stringify({...deck,l:deck.l.map(x=>x.id),miss:deck.miss.map(x=>x.id)}))
+    studyStore.setItem(quizKey,JSON.stringify({...deck,l:deck.l.map(x=>x.id),miss:deck.miss.map(x=>x.id)}))
    }catch{}
  }
  if(['quiz','card'].includes(view)&&!deck){
    try{
-    const last=JSON.parse(localStorage.getItem(quizKey))
+    const last=JSON.parse(studyStore.getItem(quizKey))
     const find=id=>notes.find(n=>n.id===id)
     if(last&&last.m===route()[2]&&last.f==route()[1]&&last.l.every(find)){
      deck={...last,l:last.l.map(find),miss:last.miss.map(find)}

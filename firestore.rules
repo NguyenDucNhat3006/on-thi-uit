@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    match /students/{uid}/progress/{part} {
+      allow read: if owner(uid);
+      allow create, update: if owner(uid)
+        && part.matches('^(ec229|is336|cs114|ec312|resume|board-[A-Za-z0-9_-]{1,60})$')
+        && request.resource.data.keys().hasOnly(['version', 'contents', 'savedAt'])
+        && request.resource.data.version == 1
+        && request.resource.data.contents is string
+        && request.resource.data.contents.size() <= 950000
+        && request.resource.data.savedAt == request.time;
+    }
+  }
+}

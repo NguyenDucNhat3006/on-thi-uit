@@ -2218,8 +2218,8 @@ const D={
  ]
 },$=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),mix=a=>{a=[...a];for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},range=n=>Array.from({length:n},(_,i)=>i),rand=n=>Math.floor(Math.random()*n),fmt=x=>Number(x.toFixed(3)).toLocaleString('vi-VN'),key='IS336-full-24',names=['Tổng quan','Sổ tay','Trắc nghiệm','Bài tính & Nợ Có','Thực hành','Tự luận','Thi thử','Sổ sai','Nguồn học'];
 const paths=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21','M4 5H20V21H4ZM8 12L11 15L17 9','M5 2H19V22H5ZM8 6H16M9 12H10M14 12H15M9 17H10M14 17H15','M8 3H16V9H8ZM12 9V13M5 17V13H19V17M2 17H8V22H2ZM16 17H22V22H16Z','M4 16L17 3L21 7L8 20L3 21ZM14 6L18 10','M12 6A8 8 0 1 0 12.1 6M12 6V2M9 2H15M12 10V15L16 17','M6 3H18V21L12 16L6 21Z','M4 5H20V19H4ZM8 10H16M8 14H14'];
-let S={seen:{},wrong:{},notes:{},history:[],stars:{},essay:{},case:{},known:{}},memory=false;try{Object.assign(S,JSON.parse(localStorage.getItem(key)||'{}'))}catch{memory=true}
-function save(){try{localStorage.setItem(key,JSON.stringify(S))}catch{memory=true;$('#crumb').textContent='Bộ nhớ tạm · Giữ tab này mở'}}
+let S={seen:{},wrong:{},notes:{},history:[],stars:{},essay:{},case:{},known:{}},memory=false;try{Object.assign(S,JSON.parse(studyStore.getItem(key)||'{}'))}catch{memory=true}
+function save(){try{studyStore.setItem(key,JSON.stringify(S))}catch{memory=true;$('#crumb').textContent='Bộ nhớ tạm · Giữ tab này mở'}}
 const btn=(txt,fn,c='')=>'<button class="'+c+'" onclick="'+fn+'">'+txt+'</button>',tile=(h,p,fn)=>btn(h+'<small>'+p+'</small>',fn,'tile'),sum=o=>Object.keys(o).length,tag=s=>'<span class=tag>'+s+'</span>',row=(a,b)=>'<div class=row>'+a+b+'</div>',note=s=>'<div class=note>'+s+'</div>',box=s=>'<article>'+s+'</article>',opts=s=>'<div class=opts>'+s+'</div>',select=(id,a,fn='')=>'<select id="'+id+'" onchange="'+fn+'">'+a.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')+'</select>',head=s=>'<h2>'+s+'</h2>',ids=k=>D.q.flatMap((v,i)=>v[0]===k?[i]:[]);
 let page=0,practice,mode='',deck,pos,round,timer,caseId;
 function frame(n,html){page=n;document.body.classList.toggle('lock',!!S.live);$('#menu').innerHTML=names.map((t,i)=>btn(t,'go('+i+')',i===n?'current':'')).join('');$('#crumb').textContent='IS336.R12　/　'+names[n];$('#clock').textContent=S.live?'':memory?'Chỉ lưu trong phiên':'Lưu trên trình duyệt này';app.innerHTML=html;scrollTo(0,0)}
@@ -2375,7 +2375,7 @@ setInterval(tick,1000);
  })
  document.addEventListener('focusin',e=>{if(!e.target.closest('.uit-pick')&&pick())pick().open=false})
  const remember=path=>{
-   try{localStorage.setItem('uit.last-subject',JSON.stringify({id,path}))}catch{}
+   try{studyStore.setItem('uit.last-subject',JSON.stringify({id,path}))}catch{}
    const nav=menu(),active=nav?.querySelector('.current,.on,.active')
    if(nav&&active&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=active.offsetLeft-nav.offsetLeft-(nav.clientWidth-active.offsetWidth)/2
  }
@@ -2411,7 +2411,7 @@ setInterval(tick,1000);
    originalDraw()
    const num=practice.ids[practice.i]
    try{
-     localStorage.setItem('uit.is336.practice',JSON.stringify(practice))
+     studyStore.setItem('uit.is336.practice',JSON.stringify(practice))
      replace('practice/'+num)
    }catch{replace('q/'+num)}
  }
@@ -2422,7 +2422,7 @@ setInterval(tick,1000);
    if(S.live){run();return}
    if(kind==='practice'&&valid(n,D.q.length)){
      try{
-       const last=JSON.parse(localStorage.getItem('uit.is336.practice'))
+       const last=JSON.parse(studyStore.getItem('uit.is336.practice'))
        if(last?.ids?.[last.i]===n&&last.ids.every(i=>valid(i,D.q.length))){practice=last;drawQ();return}
      }catch{}
      startQ([n])

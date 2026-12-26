@@ -7,7 +7,7 @@
  const url = (id,path='')=>id.toLowerCase()+'.html'+(path?'#'+path:'')
  const norm = value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replace(/[^\da-z]+/g,' ').trim()
  let restricted=false
- function read(key,fallback={}){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{restricted=true;return fallback}}
+ function read(key,fallback={}){try{return JSON.parse(studyStore.getItem(key))??fallback}catch{restricted=true;return fallback}}
  const count = obj=>Object.keys(obj||{}).length
  const values = obj=>Object.values(obj||{})
  const query=by('query'),results=by('results')
@@ -46,7 +46,7 @@
    if(id==='CS114'){
      for(const [i,chapter] of ml.entries()){
        for(let m=0;m<2;m++)for(let j=0;j<chapter[2+m];j++){
-         try{if(localStorage.getItem(`essay114.${i}-${m}-${j}`)?.trim()){if(m)extra++;else written++}}catch{restricted=true}
+         try{if(studyStore.getItem(`essay114.${i}-${m}-${j}`)?.trim()){if(m)extra++;else written++}}catch{restricted=true}
        }
      }
    }
@@ -120,6 +120,7 @@
  })
  addEventListener('hashchange',()=>{clearSearch();scrollTo(0,0)})
  addEventListener('storage',render)
+ addEventListener('uit-render',render)
  addEventListener('pageshow',e=>{if(e.persisted)render()})
  render()
 })()

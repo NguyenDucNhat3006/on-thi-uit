@@ -1,0 +1,10 @@
+{
+  "name": "on-thi-uit-cloud",
+  "private": true,
+  "scripts": {
+    "build": "esbuild firebase-driver.js --bundle --minify --format=esm --platform=browser --define:__EMULATOR__=false --legal-comments=external --outfile=../js/firebase-driver.js",
+    "test": "node test-rules.cjs"
+  },
+  "dependencies": { "firebase": "12.19.0" },
+  "devDependencies": { "esbuild": "0.28.2", "@firebase/rules-unit-testing": "5.0.2" }
+}
