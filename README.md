@@ -2,7 +2,9 @@
 
 [Chọn môn học](https://nguyenducnhat3006.github.io/on-thi-uit/)
 
-Tìm câu hỏi bằng tiếng Việt có dấu hoặc không dấu. Nhấn **Ctrl K** trên trang chủ để tìm nhanh. Trong mỗi môn, chọn mã môn ở thanh trên cùng để chuyển sang môn khác.
+Trên điện thoại, dùng thanh dưới cùng để chuyển giữa **Chọn môn**, **Tiến độ** và **Đã lưu**. Nút cạnh tiêu đề **Chọn môn học** chuyển giữa danh sách gọn và thẻ minh họa. Trình duyệt ghi nhớ lựa chọn riêng cho từng kích thước màn hình.
+
+Tìm bằng tiếng Việt có dấu hoặc không dấu. Trên máy tính, nhấn **Ctrl K** để tìm nhanh. Khi kết quả hoặc dấu trang thuộc nhiều môn, dùng bộ lọc để chọn một môn. Trong bài học, vuốt trở lên để hiện thanh điều hướng và bấm mã môn để chuyển môn.
 
 | Môn | Nội dung |
 | --- | --- |

@@ -95,3 +95,15 @@
 }
 
 }
+
+@media screen and (max-width:620px){
+ .filters{margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;overflow:visible}
+ .filters .chip{display:flex;grid-column:span 2;justify-content:center;border-radius:11px;min-height:40px;font-size:13px;padding-inline:3px}
+ .filters .chip:nth-child(n+4){grid-column:span 3}
+ .pLink .ib,.pLink button,.qrow .ib{min-width:42px;min-height:42px}
+ .meta{font-size:12px}
+}
+@media screen and (min-width:460px) and (max-width:620px){
+ .filters{display:flex;flex-wrap:wrap}
+ .filters .chip{padding-inline:8px;flex:auto}
+}

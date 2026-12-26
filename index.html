@@ -9,10 +9,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.google.com/images/cleardot.gif; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://www.googleapis.com https://apis.google.com https://www.gstatic.com https://*.firebaseapp.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://apis.google.com; base-uri 'none'; object-src 'none'; form-action 'self'">
 <meta name="robots" content="noindex, nofollow">
 <title>Ôn thi UIT · Học kỳ 5</title>
-<link rel="stylesheet" href="css/index.css">
-<link rel="stylesheet" href="css/sync.css">
-<script src="js/study-store.js"></script>
-<script type="module" src="js/cloud.js?v=1"></script>
+<link rel="stylesheet" href="css/index.css?v=2">
+<link rel="stylesheet" href="css/sync.css?v=2">
+<link rel="modulepreload" href="js/firebase-driver.js?v=2">
+<script defer src="js/study-store.js"></script>
+<script type="module" src="js/cloud.js?v=2"></script>
 </head>
 <body>
 <header class="mast">
@@ -23,7 +24,7 @@
       <a href="#tien-do"><svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M3 3v18h18M8 16v-4m5 4V5m5 11V9"/></svg>Tiến độ</a>
       <a href="#da-luu"><svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Đã lưu<span id="saved-count"></span></a>
     </nav>
-    <div class="date"><svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M6 5h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V8q0-3 3-3ZM7 3v4m10-4v4M3 10h18"/></svg><time id="today"></time></div>
+    <div class="date" hidden><svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M6 5h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V8q0-3 3-3ZM7 3v4m10-4v4M3 10h18"/></svg><time id="today"></time></div>
   </div>
 </header>
 <main class="bounds">
@@ -93,7 +94,7 @@
      <span class="semester">Năm 3 <i></i> Học kỳ 5</span>
      <h1 id="welcome-title">Ôn thi cuối kỳ</h1>
      <form role="search" id="finder">
-       <svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M18.5 10.5A8 8 0 1 1 2.5 10.5a8 8 0 1 1 16 0ZM16 16l5 5"/></svg><input type="search" autocomplete="off" id="query" name="q" placeholder="Tìm môn học, chủ đề, câu hỏi…" aria-label="Tìm môn học, chủ đề, câu hỏi" aria-controls="results">
+       <svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M18.5 10.5A8 8 0 1 1 2.5 10.5a8 8 0 1 1 16 0ZM16 16l5 5"/></svg><input type="search" autocomplete="off" id="query" name="q" enterkeyhint="search" spellcheck="false" placeholder="Tìm môn học, chủ đề, câu hỏi…" aria-label="Tìm môn học, chủ đề, câu hỏi" aria-controls="results">
        <kbd>Ctrl K</kbd>
        <button type="button" id="clear" aria-label="Xóa tìm kiếm" hidden><svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
      </form>
@@ -101,8 +102,15 @@
  </section>
  <div id="running"></div>
  <section aria-labelledby="section-title">
-  <div class="section-head"><h2 id="section-title" aria-live="polite">Chọn môn học</h2><div id="continue"></div></div>
+  <div class="section-head"><h2 id="section-title" aria-live="polite">Chọn môn học</h2><div id="continue"></div>
+   <button type="button" id="layout" title="Đổi bố cục" aria-label="Hiển thị dạng danh sách" aria-pressed="false">
+    <svg class="ui rows-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5h12m-12 7h12m-12 7h12M3.5 5H4m-.5 7H4m-.5 7H4"/></svg>
+    <svg class="ui tiles-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></svg>
+   </button>
+   <select id="filter-course" hidden aria-label="Lọc theo môn học"></select>
+  </div>
   <div id="results"></div>
+  <button type="button" id="more" hidden>Xem thêm</button>
  </section>
  <footer><svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M3 4h18v12H3zM12 16v4M8 20h8"/></svg><span id="storage">Tiến độ và bài làm được lưu trên trình duyệt này.</span></footer>
 </main>
@@ -258,6 +266,6 @@
 </g>
 <path d="M136 49v16m-8-8h16m205 140v14m-7-7h14M46 43v8m-4-4h8m399 79v11m-5-5h10" stroke="#168674" stroke-width="2.6"/>
 </svg></template></div>
-<script src="js/index.js"></script>
+<script defer src="js/index.js?v=2"></script>
 </body>
 </html>

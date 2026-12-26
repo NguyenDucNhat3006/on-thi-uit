@@ -160,3 +160,11 @@ h3{letter-spacing:-.02em}
  }
 
 }
+
+@media screen and (max-width:710px){
+ .uit-bar #menu .erp-more{min-height:44px}
+ .uit-first:before{display:block}
+ .hero button{min-height:44px}
+ .hero button:last-child{min-height:40px;margin-top:5px}
+ .hero{padding-bottom:11px}
+}

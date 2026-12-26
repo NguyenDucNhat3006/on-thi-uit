@@ -49,7 +49,7 @@
  crm.questions.forEach(([c,t],i)=>addCrm(t,(i<210?'Trắc nghiệm':'Tự luận')+' · '+crm.topics[c-1],'q/'+i,String(i)))
  function card(id){
    const {name,time,desc}=courses[id]
-   return `<a class="course" data-id="${id}" href="${url(id)}"><span class="subject-art">${by('pic-'+id).innerHTML}</span><div class="info"><span class="code">${id}</span><span class="reading">${time?'<svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M21.5 12A9.5 9.5 0 1 1 2.5 12a9.5 9.5 0 1 1 19 0ZM12 6.8V12l3.5 2"/></svg> '+time:'<svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="m4 16 13-13 4 4-13 13-5 1ZM14 6l4 4"/></svg> Tự luận'}</span></div><h3>${name}</h3><p>${desc}</p><span class="enter">Vào ôn tập <svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M3.5 12h17m-7-7 7 7-7 7"/></svg></span></a>`
+   return `<a class="course" data-id="${id}" href="${url(id)}"><span class="subject-art">${by('pic-'+id).innerHTML}</span><div class="info"><span class="code">${id}</span><span class="reading">${time?'<svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M21.5 12A9.5 9.5 0 1 1 2.5 12a9.5 9.5 0 1 1 19 0ZM12 6.8V12l3.5 2"/></svg> '+time:'<svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="m4 16 13-13 4 4-13 13-5 1ZM14 6l4 4"/></svg> Tự luận'}</span></div><h3>${name}</h3><p>${desc}</p><span class="enter"><span>Vào ôn tập</span><svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M3.5 12h17m-7-7 7 7-7 7"/></svg></span></a>`
  }
  function progress(id,data){
    const law=data.EC229,erp=data.IS336,design=data.EC312
@@ -73,19 +73,79 @@
  function row({id,path,title,type}){
    return `<a class="result" href="${url(id,path)}"><span class="code">${id}</span><span><b>${esc(title)}</b><small>${esc(type)}</small></span><svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>`
  }
- function render(){
-   const date=new Date()
-   const day=date.toLocaleDateString('vi-VN',{weekday:'long'})
-   by('today').textContent=day.charAt(0).toUpperCase()+day.slice(1)+', '+date.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'})
+ const layout=by('layout'),filter=by('filter-course'),more=by('more')
+ const phone=matchMedia('(max-width:710px)')
+ const displayKey='uit.course-layout.'
+ const pageSize=24
+ let visible=pageSize,matched=[],currentSearch='',source=null
+ function layoutKey(){return displayKey+(phone.matches?'phone':'desktop')}
+ function setLayout(list){
+   results.classList.toggle('compact',list)
+   layout.setAttribute('aria-pressed',String(list))
+   layout.title=list?'Xem dạng thẻ':'Xem dạng danh sách'
+ }
+ function loadLayout(){
+   let pref
+   try{pref=localStorage.getItem(layoutKey())}catch{}
+   setLayout(pref?pref==='list':phone.matches)
+ }
+ layout.onclick=()=>{
+   const list=!results.classList.contains('compact')
+   setLayout(list)
+   try{localStorage.setItem(layoutKey(),list?'list':'cards')}catch{}
+ }
+ loadLayout()
+ phone.addEventListener('change',loadLayout)
+
+ function matchingRows(rows){
+   const ids=keys.filter(id=>rows.some(item=>item.id===id))
+   const selected=filter.value
+   filter.hidden=ids.length<2
+   filter.replaceChildren(new Option('Tất cả môn',''),...ids.map(id=>new Option(id,id)))
+   if(ids.includes(selected))filter.value=selected
+   matched=filter.value?rows.filter(item=>item.id===filter.value):rows
+   more.hidden=visible>=matched.length
+   return `<div class="result-set">${matched.slice(0,visible).map(row).join('')}</div>`
+ }
+ filter.onchange=()=>{visible=pageSize;render()}
+ more.onclick=()=>{
+   const set=results.querySelector('.result-set')
+   const next=matched.slice(visible,visible+pageSize)
+   const old=set.children.length
+   set.insertAdjacentHTML('beforeend',next.map(row).join(''))
+   visible+=pageSize
+   more.hidden=visible>=matched.length
+   set.children[old]?.focus({preventScroll:true})
+ }
+ function snapshot(){
    const data={EC229:read('ec229-r11-study-v1'),IS336:read('IS336-full-24'),CS114:read('uit.cs114.bookmarks'),EC312:read('ec312.r12.final.3'),EC213:read('ec213.crm.study.1')}
    const marks={EC229:data.EC229.saved,IS336:data.IS336.stars,CS114:data.CS114,EC312:data.EC312.marks,EC213:Object.fromEntries((data.EC213.saved||[]).map(i=>[i,true]))}
    const saved=index.filter(t=>t.marker&&marks[t.id]?.[t.marker]).sort((a,b)=>keys.indexOf(a.id)-keys.indexOf(b.id))
    by('saved-count').textContent=saved.length||''
    const last=read('uit.last-subject')
+   return {data,saved,last}
+ }
+ function render(event){
+
+   if(!source||event?.type!=='input')source=snapshot()
+   const {data,saved,last}=source
+   const date=new Date()
+   const day=date.toLocaleDateString('vi-VN',{weekday:'long'})
+   by('today').textContent=day.charAt(0).toUpperCase()+day.slice(1)+', '+date.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'})
    const id=keys.includes(last.id)?last.id:null
    const hash=['#tien-do','#da-luu'].includes(location.hash)?location.hash:'#chon-mon'
    let title=hash==='#da-luu'?'Đã lưu':hash==='#tien-do'?'Tiến độ ôn tập':'Chọn môn học'
-   let search=query.value.trim()
+   const search=query.value.trim()
+   const view=search?'search:'+search:hash
+   if(view!==currentSearch){
+     filter.value=''
+     currentSearch=view
+     visible=pageSize
+   }
+   more.hidden=filter.hidden=true
+   layout.hidden=!!search||hash!=='#chon-mon'
+   by('running').hidden=!!search
+
    by('clear').hidden=!search
    by('finder').querySelector('kbd').hidden=!!search
    for(const link of document.querySelectorAll('nav a')){
@@ -110,12 +170,13 @@
    if(search){
      let key=norm(search),terms=key.split(' ').filter(Boolean)
      const hits=index.filter(t=>terms.length&&terms.every(x=>t.search.includes(x)))
-     title=hits.length+' kết quả'
-     html=hits.length?`<div class="result-set">${hits.map(row).join('')}</div>`:`<div class="guide"><svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M18.5 10.5A8 8 0 1 1 2.5 10.5a8 8 0 1 1 16 0ZM16 16l5 5"/></svg><h3>Chưa tìm thấy bài phù hợp</h3><p>Thử tìm bằng mã môn hoặc từ khóa ngắn hơn, như “thuế”, “ERP” hay “KNN”.</p><button class="resume" id="reset">Xem lại các môn</button></div>`
+
+     html=hits.length?matchingRows(hits):`<div class="guide"><svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M18.5 10.5A8 8 0 1 1 2.5 10.5a8 8 0 1 1 16 0ZM16 16l5 5"/></svg><h3>Chưa tìm thấy bài phù hợp</h3><p>Thử tìm bằng mã môn hoặc từ khóa ngắn hơn, như “thuế”, “ERP” hay “KNN”.</p><button class="resume" id="reset">Xem lại các môn</button></div>`
+     title=(hits.length?matched.length:0)+' kết quả'
    }else if(hash==='#da-luu'){
-     html=saved.length?`<div class="result-set">${saved.map(row).join('')}</div>`:`<div class="guide"><svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg><h3>Bạn chưa lưu bài nào</h3><p>Chọn dấu trang hoặc nút “Lưu câu” trong từng môn để ôn lại tại đây.</p><a class="resume" href="#chon-mon">Chọn môn học <svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M3.5 12h17m-7-7 7 7-7 7"/></svg></a></div>`
+     html=saved.length?matchingRows(saved):`<div class="guide"><svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg><h3>Bạn chưa lưu bài nào</h3><p>Chọn dấu trang hoặc nút “Lưu câu” trong từng môn để ôn lại tại đây.</p><a class="resume" href="#chon-mon">Chọn môn học <svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M3.5 12h17m-7-7 7 7-7 7"/></svg></a></div>`
    }else{
-     html=`<div class="grid">${keys.map(id=>hash==='#tien-do'?progress(id,data):card(id)).join('')}</div>`
+     html=`<div class="grid${hash==='#chon-mon'?' courses':''}">${keys.map(id=>hash==='#tien-do'?progress(id,data):card(id)).join('')}</div>`
    }
    by('section-title').textContent=title
    results.innerHTML=html
@@ -130,7 +191,11 @@
    else if(e.key==='Escape'&&query.value){clearSearch();query.focus()}
  })
  document.addEventListener('click',e=>{
-   if(e.target.closest('.mast a, #reset'))clearSearch()
+   if(e.target.closest('.mast a, #reset')){
+     query.blur()
+     clearSearch()
+     scrollTo(0,0)
+   }
    if(e.target.closest('#reset'))location.hash='chon-mon'
  })
  addEventListener('hashchange',()=>{clearSearch();scrollTo(0,0)})

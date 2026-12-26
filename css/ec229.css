@@ -20,3 +20,8 @@
 }
 
 }
+
+@media screen and (max-width:710px){
+ .uit-head .uit-bar .tools .ghost{min-width:42px;min-height:42px}
+ main .actions .btn{min-height:44px}
+}

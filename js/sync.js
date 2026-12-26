@@ -1,4 +1,4 @@
-import {connect} from './firebase-driver.js';
+import {connect} from './firebase-driver.js?v=2';
 import {firebaseConfig} from './firebase-config.js?v=1';
 
 const store=window.studyStore;
@@ -57,7 +57,7 @@ function draw(){
     account.innerHTML=google+'<span>'+(busy?'Đang đăng nhập…':'Đăng nhập<span class="cloud-long"> bằng Google</span>')+'</span>';
     account.setAttribute('aria-label','Đăng nhập bằng Google');
   }
-  if(footer) footer.textContent=signed?state:'Tiến độ lưu trên trình duyệt này. Đăng nhập để đồng bộ giữa các thiết bị.';
+  if(footer) footer.textContent=signed?state:'Đăng nhập để đồng bộ tiến độ giữa các thiết bị.';
   el('state').textContent=state;
   el('email').textContent=signed?user.email:'';
   el('email').hidden=!signed;

@@ -75,3 +75,28 @@
  .uit-bar .uit-first details.uit-pick{position:static}
  .uit-bar .uit-first details.uit-pick .uit-list{left:0;width:min(355px,92vw);top:calc(100% + 6px)}
 }
+
+@media screen and (max-width:710px) {
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  .uit-head{box-shadow:0 3px 10px #16377206}
+  .uit-bar .uit-first summary,.uit-bar .uit-home,.uit-bar .uit-actions button,.uit-bar .tools button{min-height:42px;touch-action:manipulation}
+  .uit-head .uit-first summary{gap:5px}
+  .uit-first .uit-list a{min-height:48px;line-height:1.4}
+  .uit-first .uit-list{overscroll-behavior:contain}
+  .uit-bar .uit-nav{height:48px}
+  .uit-head .uit-bar{padding-top:8px;row-gap:1px}
+  .uit-bar .uit-nav :is(a,button,select){touch-action:manipulation}
+  .uit-bar .uit-nav :is(a,button){letter-spacing:-.01em}
+  .hero .actions :is(a,button),.hero button.primary{min-height:44px}
+  main textarea,main input:not([type=checkbox],[type=radio],[type=range],[type=color]),dialog textarea,dialog input:not([type=checkbox],[type=radio]){font-size:16px}
+  main textarea{line-height:1.6;scroll-margin-block:112px 48px}
+  button,a,summary{touch-action:manipulation}
+  .uit-head .tools button:has(>svg:only-child){min-width:42px}
+}
+@media screen and (max-width:710px) and (min-height:560px){
+  body:not(.lock):not(:has(.examBar,.examtop,.quizhead,.drawing canvas))>.uit-head{
+    position:sticky;top:0;transition:transform .16s ease-out
+  }
+  .uit-head.reading-down:not(:has(:focus-visible,details[open])){transform:translateY(-102%)}
+  main :where(a,button,select,summary,input,[id]){scroll-margin-top:112px}
+}
