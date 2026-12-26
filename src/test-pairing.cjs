@@ -1,0 +1,83 @@
+const {initializeTestEnvironment,assertFails,assertSucceeds}=require('@firebase/rules-unit-testing');
+const {doc,setDoc,getDoc,deleteDoc,updateDoc,writeBatch,serverTimestamp,collection,getDocs,Timestamp}=require('firebase/firestore');
+const fs=require('node:fs');
+const {randomBytes}=require('node:crypto');
+(async()=>{
+  const env=await initializeTestEnvironment({projectId:'demo-uit-study',firestore:{host:'127.0.0.1',port:18080,rules:fs.readFileSync('../firestore.rules','utf8')}});
+  try{
+    const client=(id,provider='google.com')=>env.authenticatedContext(id,{email_verified:provider==='google.com',firebase:{sign_in_provider:provider}}).firestore();
+    const uid='owner'+randomBytes(5).toString('hex'), device='pc'+uid;
+    const phone=client(uid),other=client('other'),pc=client(device,'anonymous'),foreign=client('foreign','anonymous');
+    const token=randomBytes(16).toString('hex'), qr=randomBytes(16).toString('hex');
+    const code=String(Math.floor(100000+Math.random()*900000));
+    const c='pairCodes/'+code, r='pairRequests/'+token, grant='students/'+uid+'/devices/'+device, study='students/'+uid+'/progress';
+    const time=serverTimestamp, owner={owner:uid,key:'',created:time()};
+    const req={device,code,check:'009321',owner:'',created:time()};
+    function claim(db){
+      const b=writeBatch(db);
+      b.update(doc(db,c),{key:token});
+      b.set(doc(db,r),req);
+      return b.commit();
+    }
+    function approve(db,who=uid,key=token,id=device){
+      const b=writeBatch(db);
+      b.update(doc(db,'pairRequests/'+key),{owner:who});
+      b.set(doc(db,'students/'+who+'/devices/'+id),{key,started:time()});
+      return b.commit();
+    }
+    const seed=(p,v)=>env.withSecurityRulesDisabled(ctx=>setDoc(doc(ctx.firestore(),p),v));
+    const past=seconds=>Timestamp.fromMillis(Date.now()-seconds*1000);
+    const row={contents:'{}',version:1,savedAt:time()};
+    await assertSucceeds(setDoc(doc(phone,study+'/ec213'),row));
+    await assertFails(setDoc(doc(pc,c),owner));
+    await assertSucceeds(setDoc(doc(phone,c),owner));
+    await assertFails(setDoc(doc(other,c),{...owner,owner:'other'}));
+    await assertFails(getDoc(doc(pc,c)));
+    await assertFails(getDoc(doc(other,c)));
+    await assertFails(getDocs(collection(phone,'pairCodes')));
+    await assertFails(claim(pc));
+    await assertSucceeds(setDoc(doc(pc,'pairAttempts/'+device),{code,created:time()}));
+    await assertFails(setDoc(doc(pc,'pairAttempts/'+device),{code:'432100',created:time()}));
+    await assertFails(updateDoc(doc(pc,c),{key:token}));
+    await assertSucceeds(claim(pc));
+    await assertSucceeds(getDoc(doc(phone,r)));
+    await assertFails(getDoc(doc(other,r)));
+    await assertFails(getDoc(doc(foreign,r)));
+    await assertFails(getDocs(collection(pc,study)));
+    await assertFails(setDoc(doc(pc,grant),{key:token,started:time()}));
+    await assertFails(setDoc(doc(phone,grant),{key:token,started:time()}));
+    await assertFails(updateDoc(doc(phone,r),{owner:uid}));
+    await assertFails(approve(other,'other'));
+    await assertFails(approve(phone,uid,token,'foreign'));
+    await assertSucceeds(approve(phone));
+    await assertSucceeds(getDocs(collection(pc,study)));
+    await assertSucceeds(setDoc(doc(pc,study+'/ec229'),row));
+    await assertFails(setDoc(doc(pc,study+'/fake'),row));
+    await assertFails(getDoc(doc(foreign,study+'/ec213')));
+    await assertFails(getDocs(collection(pc,'students/'+uid+'/devices')));
+    await assertFails(deleteDoc(doc(foreign,grant)));
+    await assertSucceeds(deleteDoc(doc(phone,grant)));
+    await assertFails(getDoc(doc(pc,study+'/ec213')));
+    await assertFails(approve(phone));
+    await assertFails(claim(pc));
+    await assertSucceeds(deleteDoc(doc(phone,c)));
+    await assertSucceeds(deleteDoc(doc(pc,r)));
+    const qrpath='pairRequests/'+qr;
+    await assertSucceeds(setDoc(doc(pc,qrpath),{...req,code:''}));
+    await assertFails(getDocs(collection(phone,'pairRequests')));
+    await assertSucceeds(getDoc(doc(phone,qrpath)));
+    await assertFails(approve(pc,device,qr));
+    await assertSucceeds(approve(phone,uid,qr));
+    await assertFails(approve(other,'other',qr));
+    await assertSucceeds(getDoc(doc(pc,study+'/ec213')));
+    await seed(grant,{key:qr,started:past(28810)});
+    await assertFails(getDoc(doc(pc,study+'/ec213')));
+    await assertFails(setDoc(doc(pc,study+'/ec229'),row));
+    await assertSucceeds(deleteDoc(doc(pc,grant)));
+    await seed(qrpath,{...req,code:'',created:past(310)});
+    await assertFails(approve(phone,uid,qr));
+    await seed(c,{...owner,created:past(310)});
+    await assertFails(claim(pc));
+    console.log('Pairing checks passed: ownership, cooldown, blind claims, QR, expiry, revocation, replay and isolation.');
+  } finally {await env.cleanup()}
+})().catch(e=>{console.error(e);process.exitCode=1});

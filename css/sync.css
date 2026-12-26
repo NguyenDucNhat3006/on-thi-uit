@@ -40,3 +40,44 @@
   @media(max-width:360px){.mast .identity{margin:0}.mast .cloud-user.signed .cloud-profile{display:none}#cloud-panel{padding:16px}}
 }
 @media print{.cloud-user,#cloud-panel,#cloud-update{display:none!important}}
+@media screen {
+  #cloud-panel {width:min(440px,93vw);color:var(--u-ink,#15284b);background:var(--u-paper,var(--uit-paper,#fff));border-color:var(--u-edge,#d9e4f4);box-sizing:border-box}
+  #cloud-panel .cloud-top {margin-bottom:12px}
+  #cloud-panel :is(.cloud-top h2,h3){color:inherit}
+  #cloud-panel button {min-height:42px}
+  #cloud-panel #cloud-close {min-height:34px}
+  #cloud-panel #cloud-login,#cloud-panel #pair-issue,#cloud-panel .pair-primary,#cloud-panel #pair-deny {width:100%;min-height:46px}
+  #cloud-panel #cloud-login {margin-top:6px}
+  #cloud-panel .pair-primary {background:#2255dc;color:#fff;border-color:#2255dc}
+  #cloud-panel .pair-primary:enabled:hover {background:#1544c2;color:white}
+  #cloud-panel #pair-issue {background:var(--u-pale,#eff5ff);color:var(--u-blue,#2155d9);margin:12px 0 0}
+  #cloud-panel .pair-or {display:flex;align-items:center;gap:10px;font-size:13px;color:var(--u-dim,#546887);margin:18px 0 15px;justify-content:center;text-align:center}
+  #cloud-panel .pair-or:before,#cloud-panel .pair-or:after {content:'';flex:1;height:1px;background:var(--u-edge,#d9e4f4)}
+  #cloud-panel .pair-choices {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #cloud-panel .pair-choices button {padding:12px 4px;gap:6px;background:var(--u-pale,#eef4ff);color:var(--u-blue,#2155d9)}
+  #cloud-panel .pair-sub {font-size:14px;line-height:1.5;color:var(--u-dim,#546887);margin:14px 0 0}
+  #cloud-panel #pair-options p {font-size:13px;text-align:center}
+  #cloud-panel .pair-count {margin:4px 0 15px}
+  #cloud-panel #pair-screen {text-align:center}
+  #cloud-panel .pair-number,#cloud-panel #pair-digits {
+    display:block;width:100%;box-sizing:border-box;border-radius:12px;margin:16px auto;padding:12px 0;
+    background:var(--u-pale,#eef4ff);color:var(--u-blue,#2155d9);text-align:center;
+    font:700 clamp(25px,7vw,33px)/1.3 "Segoe UI",sans-serif;letter-spacing:.15em;font-variant-numeric:tabular-nums
+  }
+  #cloud-panel #pair-digits {text-indent:.15em;border:1px solid var(--u-edge,#d9e4f4)}
+  #cloud-panel #pair-digits:focus {outline:2px solid var(--u-blue,#2155d9);outline-offset:2px}
+  #cloud-panel #pair-digits::placeholder {color:var(--u-dim,#546887);opacity:.42}
+  #cloud-panel #pair-canvas {display:block;width:min(214px,100%,34dvh);height:auto;aspect-ratio:1;image-rendering:pixelated;margin:12px auto;border-radius:12px;border:1px solid var(--u-edge,#d9e4f4)}
+  #cloud-panel #pair-alert,#cloud-panel .pair-msg:not(:empty) {padding:10px 12px;border-radius:10px;background:var(--u-pale,#eef4ff);color:var(--u-ink,#142650);font-size:14px}
+  #cloud-panel #pair-back {border:none;background:none;color:var(--u-blue,#2155d9);margin-top:4px}
+  #cloud-panel #pair-deny {margin-top:10px}
+  #cloud-panel #pair-devices {border-top:1px solid var(--u-edge,#d9e4f4);margin-top:18px;padding-top:15px}
+  #cloud-panel .pair-device {display:flex;align-items:center;gap:12px;margin-top:12px;font-size:14px}
+  #cloud-panel .pair-device small {display:block;font-size:13px;color:var(--u-dim,#546887)}
+  #cloud-panel .pair-device button {margin-left:auto}
+  #cloud-panel .pair-loading {margin:28px auto;border:3px solid var(--u-edge,#d9e4f4);border-top-color:#2255dc;width:28px;height:28px;border-radius:50%;animation:uit-spin .85s linear infinite}
+  @keyframes uit-spin {to {transform:rotate(1turn)}}
+  @media(max-width:410px){#cloud-panel{padding:16px}#cloud-panel .pair-choices button{font-size:13px;gap:4px}}
+  @media(max-width:355px){#cloud-panel .pair-choices{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){#cloud-panel .pair-loading{animation:none}}
+}

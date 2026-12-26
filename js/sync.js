@@ -1,7 +1,16 @@
-import {connect} from './firebase-driver.js?v=2';
+import {connect} from './firebase-driver.js?v=3';
+import {linkUI} from './link-ui.js?v=1';
 import {firebaseConfig} from './firebase-config.js?v=1';
 
 const store=window.studyStore;
+const link=store.link;
+let linking,stopAccess,ending=false;
+function endSession(message){
+  if(ending)return;
+  ending=true;
+  stopAccess?.();unsubscribe?.();
+  store.endLink(message);
+}
 const google=`<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.56c2.08-1.92 3.28-4.74 3.28-8.1Z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.65l-3.56-2.77c-.98.66-2.23 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.16v2.84A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.84 14.11a6.64 6.64 0 0 1 0-4.22V7.05H2.16a11 11 0 0 0 0 9.9l3.68-2.84Z"/><path fill="#EA4335" d="M12 5.36c1.62 0 3.07.56 4.21 1.65l3.15-3.15A10.56 10.56 0 0 0 12 1a11 11 0 0 0-9.84 6.05l3.68 2.84C6.71 7.29 9.14 5.36 12 5.36Z"/></svg>`;
 const home=!!document.querySelector('.mast');
 const account=document.createElement('button');
@@ -12,7 +21,7 @@ const panel=document.createElement('dialog');
 panel.id='cloud-panel';
 panel.setAttribute('aria-labelledby','cloud-title');
 panel.innerHTML=`<div class="cloud-top"><h2 id="cloud-title">Đồng bộ tiến độ</h2><button type="button" id="cloud-close" aria-label="Đóng">×</button></div>
-  <p id="cloud-email"></p>
+  <div id="cloud-main"><p id="cloud-email"></p>
   <p id="cloud-state" role="status"></p>
   <div id="cloud-import" hidden>
     <h3>Tiến độ trên máy này</h3>
@@ -24,7 +33,7 @@ panel.innerHTML=`<div class="cloud-top"><h2 id="cloud-title">Đồng bộ tiến
     <button type="button" id="cloud-login">${google}Đăng nhập bằng Google</button>
     <button type="button" id="cloud-now">Đồng bộ ngay</button>
     <button type="button" id="cloud-logout">Đăng xuất</button>
-  </div>`;
+  </div></div>`;
 const update=document.createElement('button');
 update.type='button';
 update.id='cloud-update';
@@ -54,8 +63,8 @@ function draw(){
     account.querySelector('small').textContent=short;
     account.setAttribute('aria-label','Tài khoản và đồng bộ · '+short);
   } else {
-    account.innerHTML=google+'<span>'+(busy?'Đang đăng nhập…':'Đăng nhập<span class="cloud-long"> bằng Google</span>')+'</span>';
-    account.setAttribute('aria-label','Đăng nhập bằng Google');
+    account.innerHTML=`<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg>`+'<span>'+(busy?'Đang đăng nhập…':'Đăng nhập')+'</span>';
+    account.setAttribute('aria-label','Đăng nhập');
   }
   if(footer) footer.textContent=signed?state:'Đăng nhập để đồng bộ tiến độ giữa các thiết bị.';
   el('state').textContent=state;
@@ -63,6 +72,12 @@ function draw(){
   el('email').hidden=!signed;
   el('state').classList.toggle('problem',!!error);
   el('info').textContent=signed?'Dùng cùng tài khoản Google trên các thiết bị. Khi đăng xuất, bạn sẽ trở lại tiến độ riêng của chế độ khách.':'Bạn vẫn có thể học ở chế độ khách. Nếu trình duyệt chặn cửa sổ Google, hãy cho phép cửa sổ bật lên rồi thử lại.';
+  el('info').hidden=!signed;
+  if(link) {
+    el('email').textContent='Máy tạm · '+link.device.slice(-4);
+    el('info').textContent='Hết hạn lúc '+new Date(link.until).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+'. Trước khi rời máy, chờ đồng bộ xong rồi ngắt kết nối để xóa dữ liệu phiên.';
+    el('logout').textContent='Ngắt kết nối';
+  }
   el('login').hidden=signed;
   el('login').disabled=!ready||busy;
   el('now').hidden=!signed;
@@ -84,11 +99,11 @@ if(!home){
 function showPanel(){
   const picker=account.closest('details');
   if(picker)picker.open=false;
-  if(!panel.open)panel.showModal();
+  if(!panel.open){linking.open();panel.showModal();}
 }
 el('close').onclick=()=>panel.close();
 panel.onclick=e=>{if(e.target===panel && (e.clientX<panel.getBoundingClientRect().left||e.clientX>panel.getBoundingClientRect().right))panel.close()};
-account.onclick=()=>active()||error?showPanel():login();
+linking=linkUI({panel,account,show:showPanel,backend:()=>backend,signed:()=>!!active(),link});
 el('login').onclick=login;
 async function login(){
   if(busy||!ready||!backend)return;
@@ -111,6 +126,7 @@ async function login(){
 }
 function failure(e){
   if(!active())return;
+  if(link && e?.code==='permission-denied')return endSession('Máy này đã bị ngắt kết nối.');
   error=e?.code==='permission-denied'?'Tài khoản không có quyền truy cập dữ liệu này.':
     e?.message==='part too large'?'Một phần bài làm quá lớn để đồng bộ. Bản trên máy vẫn được giữ.':
     'Chưa kết nối được với dịch vụ đồng bộ. Bài làm vẫn được lưu trên máy.';
@@ -129,7 +145,7 @@ function listen(){
     connected=true;
     if(!writing)error='';
     draw();
-    if(first&&store.offerImport())showPanel();
+    if(first&&store.offerImport()&&!panel.open)showPanel();
     first=false;
     if(store.pending().length)schedule(220);
   },failure);
@@ -169,13 +185,15 @@ el('copy').onclick=async()=>{
 };
 el('logout').onclick=async()=>{
   if(!active()||busy)return;
-  if((store.pending().length||writing)&&!confirm('Một số thay đổi chưa đồng bộ. Chúng sẽ được gửi khi bạn đăng nhập lại trên máy này. Vẫn đăng xuất?'))return;
+  if((store.pending().length||writing)&&!confirm(link?'Bài chưa đồng bộ sẽ mất khi ngắt kết nối. Vẫn tiếp tục?':'Một số thay đổi chưa đồng bộ. Chúng sẽ được gửi khi bạn đăng nhập lại trên máy này. Vẫn đăng xuất?'))return;
   busy=true;
   draw();
   try{
-    unsubscribe?.();
+    stopAccess?.();unsubscribe?.();
     await backend.logout();
+    if(link)endSession();
   }catch(e){
+    if(link)return endSession();
     busy=false;listen();error='Đăng xuất chưa thành công. Hãy thử lại.';draw();
   }
 };
@@ -206,7 +224,7 @@ addEventListener('uit-progress',e=>{
   }
 });
 try{
-  backend=connect(firebaseConfig);
+  backend=connect(firebaseConfig,link);
   backend.watchUser(current=>{
     if((current?.uid||'')!==store.uid){
       unsubscribe?.();
@@ -215,8 +233,18 @@ try{
     }
     user=current;
     ready=true;
-    if(active())listen();
-    else draw();
+    if(active()){
+      if(link){
+        backend.pairing().then(service=>{
+          stopAccess=service.watchAccess(ok=>{
+            if(!ok)endSession('Liên kết đã kết thúc. Dữ liệu phiên đã được xóa.');
+            else if(!connected && !ending)listen();
+          },failure);
+        }).catch(failure);
+        draw();
+      }else listen();
+    } else draw();
+    linking.ready();
   });
 }catch(e){
   error='Trình duyệt không thể khởi tạo đồng bộ. Hãy kiểm tra quyền lưu dữ liệu.';

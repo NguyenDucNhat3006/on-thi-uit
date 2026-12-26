@@ -3,8 +3,34 @@
 (() => {
   'use strict';
   const active = 'uit.cloud.uid.v1';
+  const marker='uit.link.v1';
+  function clearLink() {
+    for(const k of Object.keys(sessionStorage)){
+      if(k===marker || k===active || k.startsWith('uit.cloud.v1:') || k.endsWith(':uit-temporary'))
+        sessionStorage.removeItem(k);
+    }
+  }
+  function beginLink(data) {
+    sessionStorage.setItem(marker,JSON.stringify(data));
+    sessionStorage.setItem(active,data.uid);
+    location.reload();
+  }
+  function endLink(reason) {
+    clearLink();
+    if(reason)sessionStorage.setItem('uit.link.notice',reason);
+    location.reload();
+  }
+  let link=null;
+  try {
+    const data=JSON.parse(sessionStorage.getItem(marker));
+    if(data && data.uid===sessionStorage.getItem(active) && data.device && data.key && data.until>Date.now()){
+      link=Object.freeze(data);
+      setTimeout(()=>endLink('Phiên tạm đã hết 8 giờ. Hãy liên kết lại để tiếp tục.'),Math.min(28800000,data.until-Date.now()));
+    }else if(data)clearLink();
+  }catch{}
+  const storage=link?sessionStorage:localStorage;
   let uid = '';
-  try { uid = localStorage.getItem(active) || ''; } catch {}
+  try { uid = storage.getItem(active) || ''; } catch {}
   const root = 'uit.cloud.v1:' + uid + ':';
   const groups = {
     'ec229-r11-study-v1': 'ec229',
@@ -33,8 +59,8 @@
   const known = part => /^(ec229|is336|cs114|ec312|ec213|resume|board-[A-Za-z0-9_-]{1,60})$/.test(part);
   const page = location.pathname.split('/').pop().split('.')[0];
   const emit = (event,detail) => dispatchEvent(new CustomEvent('uit-'+event,{detail}));
-  const readPart = part => JSON.parse(localStorage.getItem(root+part) || '{}');
-  const partNames = () => Object.keys(localStorage)
+  const readPart = part => JSON.parse(storage.getItem(root+part) || '{}');
+  const partNames = () => Object.keys(storage)
     .filter(k=>k.startsWith(root)).map(k=>k.slice(root.length)).filter(known);
   const changesPage = part => page===part || (page==='ec312' && part.startsWith('board-'));
   const safe = name => typeof name==='string' && !['__proto__','prototype','constructor'].includes(name);
@@ -91,7 +117,7 @@
   function read(key) {
     const part=group(key);
     if (!part) return null;
-    const value=uid ? toRaw(key,readPart(part)) : localStorage.getItem(key);
+    const value=uid ? toRaw(key,readPart(part)) : storage.getItem(key);
     cached.set(key,value);
     return value;
   }
@@ -99,11 +125,11 @@
     const part=group(key);
     if (!part) throw Error('Unknown study key');
     if(!uid) {
-      if(value===null) localStorage.removeItem(key);
-      else localStorage.setItem(key,value);
+      if(value===null) storage.removeItem(key);
+      else storage.setItem(key,value);
       return;
     }
-    if (localStorage.getItem(active)!==uid) throw Error('Account changed');
+    if (storage.getItem(active)!==uid) throw Error('Account changed');
     const entries=readPart(part);
     const before=flatten(key,importing?null:cached.has(key)?cached.get(key):toRaw(key,entries));
     const after=flatten(key,value);
@@ -118,7 +144,7 @@
       changed=true;
     }
     if (changed) {
-      localStorage.setItem(root+part,JSON.stringify(entries));
+      storage.setItem(root+part,JSON.stringify(entries));
       emit('pending',part);
     }
     if(!importing)cached.set(key,value);
@@ -138,7 +164,7 @@
     return out;
   }
   function receive(part,incoming,confirmed) {
-    if(!uid || !known(part) || localStorage.getItem(active)!==uid)return;
+    if(!uid || !known(part) || storage.getItem(active)!==uid)return;
     const rows=readPart(part);
     let changed=false, stored=false;
     for (const [path,r] of Object.entries(incoming)) {
@@ -152,35 +178,37 @@
       stored=true;
       rows[path]=r;
     }
-    if(stored)localStorage.setItem(root+part,JSON.stringify(rows));
+    if(stored)storage.setItem(root+part,JSON.stringify(rows));
     if(changed)emit('progress',{part,refresh:changesPage(part)});
   }
-  const guestKeys=()=>Object.keys(localStorage).filter(k=>group(k)&&localStorage.getItem(k));
+  const guestKeys=()=>Object.keys(storage).filter(k=>group(k)&&storage.getItem(k));
   const imported='uit.cloud.imported.v1';
   function offerImport(){
-    return !!uid && !localStorage.getItem(imported) && guestKeys().some(k=>group(k)!=='resume');
+    return !link && !!uid && !storage.getItem(imported) && guestKeys().some(k=>group(k)!=='resume');
   }
   function importGuest() {
-    if(!uid)return;
-    for(const key of guestKeys())write(key,localStorage.getItem(key),true);
-    localStorage.setItem(imported,'yes');
+    if(!uid||link)return;
+    for(const key of guestKeys())write(key,storage.getItem(key),true);
+    storage.setItem(imported,'yes');
     emit('progress',{part:'import',refresh:false});
   }
   function switchTo(next) {
-    if(next)localStorage.setItem(active,next);
-    else localStorage.removeItem(active);
+    if(link)return endLink();
+    if(next)storage.setItem(active,next);
+    else storage.removeItem(active);
     // Signed-out users return to the untouched guest namespace. Discard only
     // account records already confirmed by Firestore, never offline changes.
     if(uid && uid!==next) {
       for(const part of partNames()) {
-        if(!Object.keys(dirtyRows(part)).length)localStorage.removeItem(root+part);
+        if(!Object.keys(dirtyRows(part)).length)storage.removeItem(root+part);
       }
     }
     location.reload();
   }
   addEventListener('storage',event=>{
+    if(event.storageArea!==storage)return;
     if(event.key===active || event.key===null) {location.reload();return;}
-    if(!uid || localStorage.getItem(active)!==uid || !event.key?.startsWith(root))return;
+    if(!uid || storage.getItem(active)!==uid || !event.key?.startsWith(root))return;
     const part=event.key.slice(root.length);
     if(!known(part))return;
     if(Object.keys(dirtyRows(part)).length)emit('pending',part);
@@ -194,12 +222,12 @@
   addEventListener('pageshow',event=>{
     if(!event.persisted)return;
     try {
-      if ((localStorage.getItem(active)||'')!==uid) location.reload();
+      if (link || sessionStorage.getItem(marker) || (storage.getItem(active)||'')!==uid) location.reload();
       else if (uid)emit('progress',{part:page,refresh:changesPage(page)});
     }catch{}
   });
   window.studyStore=Object.freeze({
-    uid, getItem:read, setItem:write, removeItem:key=>write(key,null),
+    uid, link, beginLink, endLink, getItem:read, setItem:write, removeItem:key=>write(key,null),
     switchTo, pending, dirtyRows, combine, receive, offerImport, importGuest
   });
 })();

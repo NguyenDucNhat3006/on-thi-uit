@@ -3,8 +3,14 @@
   "private": true,
   "scripts": {
     "build": "esbuild firebase-driver.js --bundle --splitting --chunk-names=cloud/[name]-[hash] --minify --format=esm --platform=browser --define:__EMULATOR__=false --legal-comments=external --outdir=../js",
-    "test": "node test-rules.cjs"
+    "test": "node test-rules.cjs && node test-pairing.cjs"
   },
-  "dependencies": { "firebase": "12.19.0" },
-  "devDependencies": { "esbuild": "0.28.2", "@firebase/rules-unit-testing": "5.0.2" }
+  "dependencies": {
+    "firebase": "12.19.0",
+    "qrcode-generator": "2.0.4"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "5.0.2",
+    "esbuild": "0.28.2"
+  }
 }

@@ -1,21 +1,110 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function owner(uid) {
-      return request.auth != null && request.auth.uid == uid
-        && request.auth.token.firebase.sign_in_provider == 'google.com'
+    function google() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com'
         && request.auth.token.email_verified == true;
     }
+    function owner(uid) { return google() && request.auth.uid == uid; }
+    function guest() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+    function temporary(device) { return guest() && request.auth.uid == device; }
+    function allowed(uid) {
+      return owner(uid) || (guest() &&
+        get(/databases/$(database)/documents/students/$(uid)/devices/$(request.auth.uid)).data.started
+          + duration.value(8, 'h') > request.time);
+    }
+    function fresh(data) { return data.created + duration.value(5, 'm') > request.time; }
+    function digits(s) { return s is string && s.matches('^[0-9]{6}$'); }
+    function validKey(key) { return key is string && key.matches('^[a-f0-9]{32}$'); }
 
     match /students/{uid}/progress/{part} {
-      allow read: if owner(uid);
-      allow create, update: if owner(uid)
+      allow read: if allowed(uid);
+      allow create, update: if allowed(uid)
         && part.matches('^(ec229|is336|cs114|ec312|ec213|resume|board-[A-Za-z0-9_-]{1,60})$')
         && request.resource.data.keys().hasOnly(['version', 'contents', 'savedAt'])
         && request.resource.data.version == 1
         && request.resource.data.contents is string
         && request.resource.data.contents.size() <= 950000
         && request.resource.data.savedAt == request.time;
+    }
+
+    // Each guess must first be registered independently of whether the code exists.
+    match /pairAttempts/{device} {
+      function attempt(data) {
+        return temporary(device) && data.keys().hasOnly(['code','created'])
+          && digits(data.code) && data.created == request.time;
+      }
+      allow create: if attempt(request.resource.data);
+      allow update: if attempt(request.resource.data)
+        && resource.data.created + duration.value(5,'s') <= request.time;
+      allow delete: if temporary(device) && resource.data.created + duration.value(5,'s') <= request.time;
+    }
+
+    // The computer can only make a blind claim. It cannot read the code or its owner.
+    match /pairCodes/{code} {
+      function issue(data) {
+        return owner(data.owner) && digits(code) && data.created == request.time
+          && data.key == '' && data.keys().hasOnly(['owner','created','key']);
+      }
+      function claim(key) {
+        let attempt = get(/databases/$(database)/documents/pairAttempts/$(request.auth.uid)).data;
+        let req = getAfter(/databases/$(database)/documents/pairRequests/$(key)).data;
+        return attempt.code == code && attempt.created + duration.value(30,'s') > request.time
+          && req.device == request.auth.uid && req.code == code && req.created == request.time;
+      }
+      allow create: if issue(request.resource.data);
+      allow update: if (!fresh(resource.data) && issue(request.resource.data))
+        || (guest() && fresh(resource.data) && resource.data.key == ''
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['key'])
+          && validKey(request.resource.data.key) && claim(request.resource.data.key));
+      allow get, delete: if owner(resource.data.owner);
+    }
+
+    function codeOwner(code,key) {
+      let ticket = get(/databases/$(database)/documents/pairCodes/$(code)).data;
+      return owner(ticket.owner) && ticket.key == key && fresh(ticket);
+    }
+    function canApprove(data,key) {
+      return google() && data.owner == '' && fresh(data)
+        && (data.code == '' || codeOwner(data.code,key));
+    }
+    match /pairRequests/{key} {
+      function pairedCode(code) {
+        return getAfter(/databases/$(database)/documents/pairCodes/$(code)).data.key == key
+          && get(/databases/$(database)/documents/pairCodes/$(code)).data.key == '';
+      }
+      function opening(data) {
+        return temporary(data.device) && validKey(key) && data.created == request.time
+          && data.owner == '' && digits(data.check)
+          && data.keys().hasOnly(['device','created','owner','check','code'])
+          && (data.code == '' || (digits(data.code) && pairedCode(data.code)));
+      }
+      function approving(data) {
+        let grant = getAfter(/databases/$(database)/documents/students/$(request.auth.uid)/devices/$(data.device)).data;
+        return grant.key == key && grant.started == request.time;
+      }
+      allow create: if opening(request.resource.data);
+      allow get, delete: if temporary(resource.data.device) || owner(resource.data.owner)
+        || canApprove(resource.data,key);
+      allow update: if canApprove(resource.data,key) && owner(request.resource.data.owner)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['owner'])
+        && approving(resource.data);
+    }
+
+    // Approval and consumption are atomic. Only an approved session can use progress.
+    match /students/{uid}/devices/{device} {
+      function grant(key) {
+        let path = /databases/$(database)/documents/pairRequests/$(key);
+        let req = get(path).data;
+        return req.device == device && canApprove(req,key) && getAfter(path).data.owner == uid;
+      }
+      allow create: if owner(uid) && request.resource.data.keys().hasOnly(['key','started'])
+        && request.resource.data.started == request.time && validKey(request.resource.data.key)
+        && grant(request.resource.data.key);
+      allow get, delete: if owner(uid) || temporary(device);
+      allow list: if owner(uid);
     }
   }
 }

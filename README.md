@@ -16,11 +16,22 @@ Tìm bằng tiếng Việt có dấu hoặc không dấu. Trên máy tính, nh�
 
 ## Lưu tiến độ
 
-1. Trên thiết bị đang có bài làm, mở [trang chủ](https://nguyenducnhat3006.github.io/on-thi-uit/) và chọn **Đăng nhập bằng Google**. Nếu đang ở trong một môn, bấm mã môn để mở menu tài khoản.
+1. Trên thiết bị đang có bài làm, mở [trang chủ](https://nguyenducnhat3006.github.io/on-thi-uit/) và chọn **Đăng nhập → Đăng nhập bằng Google**. Nếu đang ở trong một môn, bấm mã môn để mở menu tài khoản.
 2. Nếu đã ôn trên trang web ở chế độ khách, chọn **Nhập tiến độ từ máy này**. Bản khách vẫn còn trên máy. Nếu một mục đã có trên tài khoản, trang sẽ giữ bản đó.
 3. Chờ trạng thái **Đã đồng bộ** rồi mở trang trên thiết bị khác và đăng nhập cùng tài khoản. Nếu đang làm bài, chọn **Cập nhật** khi có thay đổi từ thiết bị khác.
 
 Bản HTML mở trực tiếp từ máy lưu riêng với trang GitHub Pages. Mỗi trình duyệt có dữ liệu khách riêng. Khi thi thử, đồng hồ vẫn chạy nếu bạn chuyển trang. Trên máy dùng chung, hãy đăng xuất sau khi học.
+
+## Học trên máy dùng chung
+
+Trên máy mới, bấm **Đăng nhập** và chọn một trong hai cách sau.
+
+- **Nhập mã 6 số**. Trên điện thoại đã đăng nhập Google, bấm vào tài khoản, chọn **Liên kết thiết bị** và giữ màn hình đó mở. Nhập mã vào máy mới rồi bấm **Tiếp tục**.
+- **Hiện mã QR**. Dùng camera điện thoại quét mã trên máy mới. Mở liên kết trong trình duyệt đã đăng nhập Ôn thi UIT trên điện thoại.
+
+Mã có hiệu lực trong 5 phút. Đối chiếu số trên hai màn hình và chỉ bấm **Trùng khớp, cho phép** nếu bạn đang ở trước máy đó. Máy được xác nhận có thể đọc và sửa bài làm cả 5 môn trong thẻ hiện tại, tối đa 8 giờ.
+
+Trước khi rời máy, chờ **Đã đồng bộ** rồi chọn **Máy tạm → Ngắt kết nối**. Nếu đã rời máy, mở tài khoản trên điện thoại, tìm **Thiết bị đã liên kết** và bấm **Ngắt**. Máy đang ngoại tuyến sẽ nhận thông báo thu hồi khi kết nối lại. Trình duyệt có thể khôi phục thẻ đã đóng nên hãy ngắt kết nối chủ động trên máy dùng chung.
 
 [Xem cách lưu và đồng bộ dữ liệu](src/README.md)
 

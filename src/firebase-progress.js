@@ -3,9 +3,14 @@ import {
   connectFirestoreEmulator
 } from 'firebase/firestore';
 
-export function connectProgress(app,auth) {
+import {devices} from './device-link.js';
+const live=new WeakSet();
+export function connectProgress(app,auth,link) {
   const db = getFirestore(app);
-  if (__EMULATOR__) connectFirestoreEmulator(db, '127.0.0.1', 18080);
+  if (__EMULATOR__ && !live.has(db)) {
+    connectFirestoreEmulator(db, '127.0.0.1', 18080);
+    live.add(db);
+  }
   const parts = uid => collection(db, 'students', uid, 'progress');
   const unpack = snapshot => {
     if (!snapshot.exists()) return {};
@@ -14,6 +19,7 @@ export function connectProgress(app,auth) {
     return JSON.parse(data.contents);
   };
   return {
+    pair: devices(db,auth.currentUser,link),
     watch(uid, received, failed) {
       return onSnapshot(parts(uid), {includeMetadataChanges:true}, snap => {
         if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
@@ -27,7 +33,7 @@ export function connectProgress(app,auth) {
     save(uid, part, combine) {
       const ref = doc(parts(uid), part);
       return runTransaction(db, async tx => {
-        if (auth.currentUser?.uid !== uid) throw new Error('account changed');
+        if (auth.currentUser?.uid !== (link?.device||uid)) throw new Error('account changed');
         const old = unpack(await tx.get(ref));
         const next = combine(old);
         const contents = JSON.stringify(next);
