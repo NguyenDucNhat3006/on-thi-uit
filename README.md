@@ -14,7 +14,13 @@ Tìm câu hỏi bằng tiếng Việt có dấu hoặc không dấu. Nhấn **Ct
 
 ## Lưu tiến độ
 
-Ở chế độ khách, trang lưu bài nháp, dấu trang, nét vẽ và kết quả trong trình duyệt. Khi đã bật [đồng bộ Google](src/README.md), đăng nhập cùng tài khoản trên hai thiết bị để học tiếp. Sau lần đăng nhập đầu tiên, có thể nhập tiến độ khách trên máy vào tài khoản. Bản HTML mở từ máy và trang GitHub Pages có vùng lưu riêng. Khi thi thử, đồng hồ vẫn tính thời gian nếu bạn chuyển trang.
+1. Trên thiết bị đang có bài làm, mở [trang chủ](https://nguyenducnhat3006.github.io/on-thi-uit/) và chọn **Đăng nhập bằng Google**. Nếu đang ở trong một môn, bấm mã môn để mở menu tài khoản.
+2. Nếu đã ôn trên trang web ở chế độ khách, chọn **Nhập tiến độ từ máy này**. Bản khách vẫn còn trên máy. Nếu một mục đã có trên tài khoản, trang sẽ giữ bản đó.
+3. Chờ trạng thái **Đã đồng bộ** rồi mở trang trên thiết bị khác và đăng nhập cùng tài khoản. Nếu đang làm bài, chọn **Cập nhật** khi có thay đổi từ thiết bị khác.
+
+Bản HTML mở trực tiếp từ máy lưu riêng với trang GitHub Pages. Mỗi trình duyệt có dữ liệu khách riêng. Khi thi thử, đồng hồ vẫn chạy nếu bạn chuyển trang. Trên máy dùng chung, hãy đăng xuất sau khi học.
+
+[Xem cách lưu và đồng bộ dữ liệu](src/README.md)
 
 ## Chạy trên máy
 
