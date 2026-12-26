@@ -274,9 +274,9 @@ function modal(title,body,actions=''){
 D.addEventListener("close",()=>{if(!D.open)D.innerHTML=""})
 D.onclick=e=>{if(e.target===D)D.close()}
 function header(){
- document.documentElement.classList.toggle('dark',db.dark)
+ UIT.theme(db.dark)
  $('header').innerHTML=`<nav class="uit-nav" aria-label="Ôn thi CRM">${['Đề thi thử','Ôn theo chương','Flashcard','Lịch sử'].map((x,i)=>`<button class="navbtn ${page===i?'on':''}" ${page===i?'aria-current="page"':''} onclick="navTo(${i})">${I(['paper','book','cards','history'][i])}${x}</button>`).join('')}</nav>
- <div class="tools"><button onclick="formulas()" aria-label="Công thức">${I('calc')}<span>Công thức</span></button><b></b><button class="icon" aria-label="Đổi giao diện sáng tối" onclick="db.dark=!db.dark;save();header()">${I(db.dark?'sun':'moon')}</button></div>`
+ <div class="tools"><button onclick="formulas()" aria-label="Công thức">${I('calc')}<span>Công thức</span></button><b></b>${UIT.modeButton('onclick="db.dark=UIT.flip();save()"')}</div>`
 }
 function view(html,top=true){header();main.innerHTML=(volatile?'<p class="notice">Trình duyệt không cho lưu lâu dài. Dữ liệu chỉ được giữ khi trang còn mở.</p>':'')+html+`<footer><button onclick="sourcesInfo()">${I('info')} Tài liệu tham khảo và cách tính điểm</button></footer>`;if(top)window.scrollTo(0,0)}
 function navTo(i){D.close();cur=null;review=false;page=i;[home,chapters,flash,historyView][i]()}

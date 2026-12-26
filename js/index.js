@@ -51,7 +51,7 @@
    const {name,time,desc}=courses[id]
    return `<a class="course" data-id="${id}" href="${url(id)}"><span class="subject-art">${by('pic-'+id).innerHTML}</span><div class="info"><span class="code">${id}</span><span class="reading">${time?'<svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M21.5 12A9.5 9.5 0 1 1 2.5 12a9.5 9.5 0 1 1 19 0ZM12 6.8V12l3.5 2"/></svg> '+time:'<svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="m4 16 13-13 4 4-13 13-5 1ZM14 6l4 4"/></svg> Tự luận'}</span></div><h3>${name}</h3><p>${desc}</p><span class="enter"><span>Vào ôn tập</span><svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M3.5 12h17m-7-7 7 7-7 7"/></svg></span></a>`
  }
- function progress(id,data){
+ function stats(id,data){
    const law=data.EC229,erp=data.IS336,design=data.EC312
    let written=0,extra=0
    if(id==='CS114'){
@@ -68,6 +68,10 @@
      EC213:[new Set((data.EC213.done||[]).filter(s=>s.exam&&s.code>=0).map(s=>s.code)).size,6,'Đề thi thử đã nộp',(data.EC213.known||[]).length+'/45 thẻ đã thuộc · '+(data.EC213.errors||[]).length+' câu sai'],
      EC312:[values(design.done).filter(v=>v===1).length,129,'Bài đã nắm',values(design.exam).filter(e=>e.scored).length+'/12 đề đã chấm']
    }[id]
+   return {n,total,label,info,extra}
+ }
+ function progress(id,data){
+   const {n,total,label,info}=stats(id,data)
    return `<a class="record" href="${url(id)}"><div class="summary-head"><span class="code">${id}</span><svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M3.5 12h17m-7-7 7 7-7 7"/></svg></div><h3>${courses[id].name}</h3><div class="summary-count"><span>${label}</span><b>${n} / ${total}</b></div><div class="track"><span style="width:${Math.min(100,n/total*100)}%"></span></div><small>${info}</small></a>`
  }
  function row({id,path,title,type}){
@@ -80,6 +84,7 @@
  let visible=pageSize,matched=[],currentSearch='',source=null
  function layoutKey(){return displayKey+(phone.matches?'phone':'desktop')}
  function setLayout(list){
+   by('hub').classList.toggle('with-list',list)
    results.classList.toggle('compact',list)
    layout.setAttribute('aria-pressed',String(list))
    layout.title=list?'Xem dạng thẻ':'Xem dạng danh sách'
@@ -87,7 +92,7 @@
  function loadLayout(){
    let pref
    try{pref=localStorage.getItem(layoutKey())}catch{}
-   setLayout(pref?pref==='list':phone.matches)
+   setLayout(pref?pref==='list':true)
  }
  layout.onclick=()=>{
    const list=!results.classList.contains('compact')
@@ -144,6 +149,24 @@
    }
    more.hidden=filter.hidden=true
    layout.hidden=!!search||hash!=='#chon-mon'
+   by('hub').classList.toggle('choosing',!layout.hidden)
+   if(!layout.hidden){
+     const study=keys.map(k=>stats(k,data))
+     const submitted=values(data.EC229.runs).filter(r=>r.end).length+(data.IS336.history||[]).length+
+       values(data.EC312.exam).filter(e=>e.closed).length+(data.EC213.done||[]).filter(s=>s.exam).length
+     const practiced={
+       EC229:count(data.EC229.q)+count(data.EC229.runs)+count(data.EC229.draft),
+       IS336:count(data.IS336.essay)+count(data.IS336.case)+(data.IS336.live?1:0),
+       CS114:study[keys.indexOf('CS114')].extra,
+       EC312:count(data.EC312.exam)+count(data.EC312.done)+count(data.EC312.draft),
+       EC213:count(data.EC213.done)+count(data.EC213.active)+count(data.EC213.known)
+     }
+     const started=keys.filter((k,i)=>study[i].n>0||practiced[k]>0||saved.some(t=>t.id===k)).length
+     by('overview-stats').innerHTML=UIT.progress(started,keys.length,'Môn có tiến độ','Đề đã nộp',submitted,
+       UIT.quick('Xem tiến độ','chart',0,'href="#tien-do"')+UIT.quick('Bài đã lưu','save',3,'href="#da-luu"',saved.length),'Đã ôn')+
+       UIT.panel('Tiến độ từng môn',keys.map((key,i)=>UIT.quick(key,['book','layers','pen','paper','cards'][i],i,
+         'href="'+url(key)+'" title="'+esc(study[i].label)+'"',study[i].n+' / '+study[i].total)).join(''))
+   }
    by('running').hidden=!!search
 
    by('clear').hidden=!search

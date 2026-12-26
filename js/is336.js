@@ -2222,10 +2222,35 @@ let S={seen:{},wrong:{},notes:{},history:[],stars:{},essay:{},case:{},known:{}},
 function save(){try{studyStore.setItem(key,JSON.stringify(S))}catch{memory=true;$('#crumb').textContent='Bộ nhớ tạm · Giữ tab này mở'}}
 const btn=(txt,fn,c='')=>'<button class="'+c+'" onclick="'+fn+'">'+txt+'</button>',tile=(h,p,fn)=>btn(h+'<small>'+p+'</small>',fn,'tile'),sum=o=>Object.keys(o).length,tag=s=>'<span class=tag>'+s+'</span>',row=(a,b)=>'<div class=row>'+a+b+'</div>',note=s=>'<div class=note>'+s+'</div>',box=s=>'<article>'+s+'</article>',opts=s=>'<div class=opts>'+s+'</div>',select=(id,a,fn='')=>'<select id="'+id+'" onchange="'+fn+'">'+a.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')+'</select>',head=s=>'<h2>'+s+'</h2>',ids=k=>D.q.flatMap((v,i)=>v[0]===k?[i]:[]);
 let page=0,practice,mode='',deck,pos,round,timer,caseId;
-function frame(n,html){page=n;document.body.classList.toggle('lock',!!S.live);$('#menu').innerHTML=names.map((t,i)=>btn(t,'go('+i+')',i===n?'current':'')).join('');$('#crumb').textContent='IS336.R12　/　'+names[n];$('#clock').textContent=S.live?'':memory?'Chỉ lưu trong phiên':'Lưu trên trình duyệt này';app.innerHTML=html;scrollTo(0,0)}
+function frame(n,html){page=n;document.body.classList.toggle('lock',!!S.live);$('#menu').innerHTML=names.map((t,i)=>btn(UIT.icon(['home','book','mc','calc','layers','pen','clock','wrong','paper'][i])+t,'go('+i+')',i===n?'current':'')).join('');$('#crumb').textContent='IS336.R12　/　'+names[n];$('#clock').textContent=S.live?'':memory?'Chỉ lưu trong phiên':'Lưu trên trình duyệt này';app.innerHTML=html;scrollTo(0,0)}
 function go(n){if(S.live)return run();[home,book,quiz,calc,lab,essay,exams,errors,source][n]()}
-function home(){let num=sum(S.seen),miss=sum(S.wrong),best=S.history.filter(x=>x.checked).map(x=>x.total);
-frame(0,'<div class=hero><div>'+tag('IS336.R12 · Ôn thi cuối kỳ')+'<h1>Hoạch định nguồn lực <br>doanh nghiệp</h1><p>ERP · 75 phút, không dùng tài liệu. Trắc nghiệm 7 điểm, tự luận và tình huống 3 điểm.</p>'+btn('Luyện 10 câu','startQ(core(),10)','primary')+btn('Chọn đề thi','exams()')+btn('Bám sát đề cương','courseMap()')+'</div>'+$('#art').innerHTML+'</div><div class=cols><div>'+head('Luyện theo chủ đề')+box(row('<b>Đã trả lời đúng lần gần nhất</b>',tag((num-miss)+' / '+D.q.length))+D.t.map((t,k)=>{let a=ids(k),n=a.filter(i=>S.seen[i]&&!S.wrong[i]).length;return btn(t+'<progress max="'+a.length+'" value="'+n+'"></progress><small>'+n+'/'+a.length+'</small>','startQ(ids('+k+'))','topic')}).join(''))+'</div><div>'+head('Buổi học của bạn')+tile('Sổ sai · '+miss+' câu',miss?'Làm lại để xóa lỗi đã sửa':'Câu sai và bỏ trống sẽ xuất hiện ở đây','errors()')+tile('4 đề độc lập · 140 câu',best.length?'Điểm tốt nhất '+Math.max(...best).toFixed(1)+'/10':'Không lặp câu giữa bốn đề cố định','exams()')+tile('Tự luận & tình huống','20 câu đề cương · 8 tình huống có thang điểm','essay()')+tile('Luyện nghiệp vụ','Tính số, định khoản, ghép cặp và xếp quy trình','lab()')+tile('Bài kế toán ABC','Theo dõi từ góp vốn tới báo cáo cuối kỳ','book(1)')+'</div></div>')}
+function home(){
+ const num=sum(S.seen),miss=sum(S.wrong),best=S.history.filter(x=>x.checked).map(x=>x.total)
+ const right=D.q.filter((_,i)=>S.seen[i]&&!S.wrong[i]).length
+ const rows=D.t.map((t,i)=>{
+   const list=ids(i),n=list.filter(k=>S.seen[k]&&!S.wrong[k]).length
+   const active=list.some(k=>S.seen[k]||S.wrong[k]),done=n===list.length
+   return UIT.entry({i,title:t,meta:[['mc',list.length+' câu trắc nghiệm'],['check',n+' câu đúng']],
+     action:`onclick="startQ(ids(${i}))"`,status:done?'Đã đúng hết':active?'Đang ôn':'Chưa làm',
+     kind:done?'done':active?'active':'new',label:active?'Luyện lại':'Bắt đầu'})
+ })
+ const progress=UIT.progress(num,D.q.length,'Câu đã làm','Trả lời đúng',right+' / '+D.q.length,
+   UIT.quick('Sổ sai','wrong',4,'onclick="errors()"',miss)+
+   UIT.quick('Câu đã lưu','save',3,sum(S.stars)?'onclick="startQ(Object.keys(S.stars).map(Number))"':'onclick="quiz()"',sum(S.stars)))
+ const more=UIT.panel('Ôn tập trọng tâm',
+   UIT.quick('Tự luận và tình huống','pen',1,'onclick="essay()"',D.e.length+D.cases.length)+
+   UIT.quick('Bài tính và định khoản','calc',2,'onclick="calc()"')+
+   UIT.quick('Luyện nghiệp vụ','layers',3,'onclick="lab()"')+
+   UIT.quick('Kế toán ABC','paper',4,'onclick="book(1)"')+
+   UIT.quick('Thẻ ghi nhớ','cards',0,'onclick="book(3)"',D.term.length)+
+   UIT.quick('Bám sát đề cương','book',5,'onclick="courseMap()"'))
+ const exam=UIT.panel('Thi thử 75 phút','<p>4 đề cố định gồm 140 câu trắc nghiệm không lặp. Trắc nghiệm 7 điểm, tự luận và tình huống 3 điểm. Không dùng tài liệu.</p>'+
+   (best.length?'<p>Điểm cao nhất <b>'+Math.max(...best).toFixed(1)+'/10</b></p>':''))
+ frame(0,UIT.cover('IS336','Hoạch định nguồn lực doanh nghiệp','Ôn thi cuối kỳ ERP',
+   '4 đề thi thử · '+D.q.length+' câu trắc nghiệm · '+D.e.length+' câu tự luận',
+   [['Luyện 10 câu','zap','onclick="startQ(core(),10)"'],['Chọn đề thi','paper','onclick="exams()"']])+
+   UIT.overview('Luyện theo chủ đề',rows,progress+more+exam))
+}
 const core=()=>D.papers.flat();
 function book(i=0){frame(1,head('Sổ tay ERP')+opts(['Ba quy trình','Kế toán ABC','Bản đồ kiến thức','Thẻ nhớ'].map((x,k)=>btn(x,'book('+k+')',k===i?'sel':'')).join(''))+'<div id=reader></div>');if(i===3){deck=mix(range(D.term.length));pos=0;return flash()}
 let intro='<article><h3>Từ nhu cầu đến thu tiền</h3><p><b>Mua</b>　Nhu cầu → PR → RFQ → PO → GR → IR → trả tiền. Nhà cung cấp giao thiếu thì ghi thực nhận, theo dõi lượng giao bù, đối chiếu lượng và giá trước khi chi.</p><p><b>Sản xuất</b>　Dự báo → S&OP → lịch sản xuất chính → MRP → lập lịch → MO → xuất vật tư → công đoạn → nhập thành phẩm. BOM trả lời cần gì, Routing trả lời làm thế nào, Work Center cho biết làm ở đâu và đủ công suất không.</p><p><b>Bán</b>　Chào giá → SO → kiểm tra khả dụng → giao và GI → hóa đơn → thu tiền. Nếu trả hàng, liên kết phiếu xuất gốc với phiếu nhập trả và điều chỉnh hóa đơn.</p></article>';

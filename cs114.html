@@ -16,11 +16,29 @@
 <link rel="modulepreload" href="js/firebase-driver.js?v=2">
 <script defer src="js/study-store.js"></script>
 <script type="module" src="js/cloud.js?v=2"></script>
+<link rel="stylesheet" href="css/uit.css?v=3">
+<script defer src="js/uit-ui.js?v=3"></script>
 </head>
-<body>
-<header class="uit-head" id="csbar"><div class="uit-bar"><div class="uit-first"><a class="uit-home" title="Về trang chủ" aria-label="Trang chủ" href="./"><span><svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M1.7 9 12 3.5 22.3 9 12 14.4 1.7 9ZM5 11v5.8q7 5 14 0V11m3-2v7"/></svg></span><span>Trang chủ</span></a><details class="uit-pick"><summary title="Chuyển môn" aria-label="Chuyển môn, đang học CS114">CS114 <svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><div class="uit-list"><a href="ec229.html"><b>EC229</b>Pháp luật trong thương mại điện tử</a><a href="is336.html"><b>IS336</b>Hoạch định nguồn lực doanh nghiệp</a><a href="cs114.html" aria-current="page"><b>CS114</b>Máy học</a><a href="ec312.html"><b>EC312</b>Thiết kế hệ thống TMĐT</a><a href="ec213.html"><b>EC213</b>Quản trị quan hệ khách hàng và nhà cung cấp</a></div></details></div><nav class="uit-nav" aria-label="Ôn thi Máy học"><button onclick="switchMode(0)">Giải đề gốc</button><button onclick="switchMode(1)">Luyện lý thuyết</button><button onclick="switchMode(2)">Đọc toàn bộ</button></nav><div class="uit-actions"><button class="uit-button" id="cs-save"><svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg><span>Lưu câu</span></button><button class="uit-button" id="csprint" title="In / PDF" aria-label="In / PDF" onclick="window.print()"><svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6Zm11-2h1"/></svg> <span>In / PDF</span></button></div></div></header>
-<main><aside id="menu"></aside><select id="mobile" aria-label="Chọn câu" onchange="show(+this.value)"></select><article id="page"></article></main><div id="printing"></div>
-<script defer src="js/cs114.js"></script>
+<body class="ui-cs114">
+<header class="uit-head" id="csbar"><div class="uit-bar"><div class="uit-first"><a class="uit-home" title="Về trang chủ" aria-label="Trang chủ" href="./"><span><svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M1.7 9 12 3.5 22.3 9 12 14.4 1.7 9ZM5 11v5.8q7 5 14 0V11m3-2v7"/></svg></span><span>Trang chủ</span></a><details class="uit-pick"><summary title="Chuyển môn" aria-label="Chuyển môn, đang học CS114">CS114 <svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><div class="uit-list"><a href="ec229.html"><b>EC229</b>Pháp luật trong thương mại điện tử</a><a href="is336.html"><b>IS336</b>Hoạch định nguồn lực doanh nghiệp</a><a href="cs114.html" aria-current="page"><b>CS114</b>Máy học</a><a href="ec312.html"><b>EC312</b>Thiết kế hệ thống TMĐT</a><a href="ec213.html"><b>EC213</b>Quản trị quan hệ khách hàng và nhà cung cấp</a></div></details></div><nav class="uit-nav" aria-label="Ôn thi Máy học"><a href="#home" id="cs-overview-link"></a><button onclick="switchMode(0)">Giải đề gốc</button><button onclick="switchMode(1)">Luyện lý thuyết</button><button onclick="switchMode(2)">Đọc toàn bộ</button></nav><div class="uit-actions"><button class="uit-button" id="cs-save"><svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg><span>Lưu câu</span></button><button class="uit-button" id="csprint" title="In / PDF" aria-label="In / PDF" onclick="window.print()"><svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6Zm11-2h1"/></svg> <span>In / PDF</span></button><div class="u-switch" data-theme-slot></div></div></header>
+<template id="art"><svg viewBox="0 0 420 270" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<ellipse cx="217" cy="237" rx="181" ry="17" fill="#dce8ff"/><circle cx="214" cy="135" r="118" fill="#e6efff"/>
+<g stroke="#193d86" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<rect x="83" y="38" width="258" height="169" rx="14" fill="#2d58bd"/>
+<rect x="96" y="50" width="232" height="143" rx="5" fill="#fff"/>
+<path d="M83 204h258l45 24v7q-4 7-16 7H51q-12 0-13-7v-7Z" fill="#6e9df4"/>
+<path d="M83 204h258l45 24H38Z" fill="#c6d9ff"/>
+<path d="M172 228h77l-6 7h-64Z" fill="#658fe6" stroke-width="2"/>
+<path d="M110 213h205M93 220h239" stroke="#587cc9" stroke-width="3" stroke-dasharray="9 7"/>
+<g stroke="#e0eafe" stroke-width="2.5"><path d="M122 97h168M122 132h168M163 71v99M205 71v99M247 71v99"/></g>
+<path d="M118 70v101h186" stroke-width="3.6" stroke="#8da7d7"/>
+<path d="m133 155 154-76" stroke="#3262cf" stroke-width="5"/>
+<g fill="#ffa841" stroke="#ce7220" stroke-width="2.4"><circle cx="146" cy="135" r="6"/><circle cx="191" cy="144" r="6"/><circle cx="173" cy="120" r="6"/><circle cx="208" cy="106" r="6"/><circle cx="229" cy="121" r="6"/><circle cx="247" cy="85" r="6"/><circle cx="270" cy="101" r="6"/></g>
+<g transform="translate(321 92)"><circle r="48" fill="#e8f0ff"/><g stroke="#3b63cc" stroke-width="3"><path d="M-23-14 0-24l22 24L-1 24l-22-10 23-38v48l-22-38L22 0l-45 14"/><g fill="#fff"><circle cx="-23" cy="-14" r="6"/><circle cx="-23" cy="14" r="6"/><circle cy="-24" r="6"/><circle cy="24" r="6"/><circle cx="22" r="6" fill="#ffc85c"/></g></g></g>
+<g transform="translate(59 105)"><path d="m0-17 5 12 10 5L5 5 0 17-5 5-15 0l10-5Z" fill="#ffbd4d" stroke="#efa039" stroke-width="2"/></g>
+</g></svg></template>
+<main><div id="cs-overview" hidden></div><aside id="menu"></aside><select id="mobile" aria-label="Chọn câu" onchange="show(+this.value)"></select><article id="page"></article></main><div id="printing"></div>
+<script defer src="js/cs114.js?v=3"></script>
 <script defer src="js/mobile.js?v=2"></script>
 </body>
 </html>

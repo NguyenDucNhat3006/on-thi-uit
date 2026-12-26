@@ -61,6 +61,46 @@ get('printing').innerHTML=chapters.map((t,i)=>sheet(i,true)).join('');
    if(m[index])delete m[index];else m[index]=true
    try{studyStore.setItem('uit.cs114.bookmarks',JSON.stringify(m));update()}catch{alert('Không thể lưu dấu trang trên trình duyệt này.')}
  })
+ get('cs-overview-link').innerHTML=UIT.icon('home')+'Tổng quan'
+ document.querySelectorAll('.uit-nav button').forEach((b,i)=>b.insertAdjacentHTML('afterbegin',UIT.icon(['paper','pen','book'][i])))
+ function setOverview(open){
+   document.body.classList.toggle('cs-overview',open)
+   get('cs-overview').hidden=!open
+   button.hidden=open
+   get('cs-overview-link').classList.toggle('on',open)
+ }
+ function overview(){
+   setOverview(true)
+   mode=0
+   document.querySelectorAll('.uit-nav button').forEach(b=>b.classList.remove('on'))
+   const count=(i,extra)=>chapters[i][extra?'extra':'qs'].filter((_,j)=>memo(i+'-'+Number(extra)+'-'+j).trim()).length
+   const items=chapters.map((ch,i)=>({done:count(i,false),total:ch.qs.length,extra:count(i,true)}))
+   const written=items.reduce((n,t)=>n+t.done,0),extra=items.reduce((n,t)=>n+t.extra,0)
+   const rows=chapters.map((ch,i)=>{
+     const {done,total}=items[i],finished=done===total
+     return UIT.entry({i,title:'Câu '+UIT.number(i+1)+' · '+ch.name,
+       meta:[['pen',done+' / '+total+' ý đã viết'],['book',ch.en]],
+       status:finished?'Đã viết đủ':done?'Đang làm':'Chưa làm',
+       kind:finished?'done':done?'active':'new',action:'href="#0/'+i+'"',label:finished?'Xem lại':done?'Tiếp tục':'Bắt đầu'})
+   })
+   const ongoing=items.findIndex(t=>t.done>0&&t.done<t.total)
+   const next=ongoing>=0?ongoing:Math.max(0,items.findIndex(t=>t.done<t.total))
+   const saved=Object.keys(marks()).filter(id=>marks()[id]&&valid(+id,chapters.length))
+   const progress=UIT.progress(written,items.reduce((n,t)=>n+t.total,0),'Ý trong đề gốc','Lý thuyết đã viết',extra+' / 20',
+     UIT.quick('Câu đã lưu','save',3,'onclick="document.getElementById(`cs-saved`).toggleAttribute(`hidden`)"',saved.length)+
+     '<div id="cs-saved" hidden>'+ (saved.map(id=>UIT.quick(chapters[id].name,'paper',0,'href="#0/'+id+'"')).join('')||'<p>Mở một câu và bấm Lưu câu để xem lại ở đây.</p>')+'</div>','Đã viết')
+   const tools=UIT.panel('Ôn tập trọng tâm',
+      UIT.quick('Luyện lý thuyết','pen',1,'href="#1/0"',20)+
+      UIT.quick('Đọc toàn bộ lời giải','book',2,'href="#2/0"',10)+
+      UIT.quick('In hoặc lưu PDF','paper',0,'onclick="window.print()"'))
+   get('cs-overview').innerHTML=UIT.cover('CS114','Máy học','Ôn thi cuối kỳ Máy học',
+    '10 câu gốc · 36 ý tự luận · 20 câu lý thuyết',
+    [[ongoing>=0?'Tiếp tục câu '+UIT.number(next+1):'Mở câu '+UIT.number(next+1),'pen','href="#0/'+next+'"'],
+    ['Luyện lý thuyết','zap','href="#1/0"']])+
+    UIT.overview('Danh sách câu hỏi',rows,progress+tools,[['all','Tất cả trạng thái'],['new','Chưa làm'],['active','Đang làm'],['done','Đã viết đủ']])
+   scrollTo(0,0)
+   remember('home')
+ }
  const originalShow=show
  let updating=false
  window.addEventListener('scroll',()=>{
@@ -80,8 +120,9 @@ get('printing').innerHTML=chapters.map((t,i)=>sheet(i,true)).join('');
     }
   })
  },{passive:true})
- show=function(i){originalShow(i);update();replace(mode+'/'+i)}
+ show=function(i){setOverview(false);originalShow(i);update();replace(mode+'/'+i)}
  function open(){
+   if(!path()||path()==='home')return overview()
    let [m,i]=route().map(Number)
    mode=valid(m,3)?m:0
    show(valid(i,chapters.length)?i:0)

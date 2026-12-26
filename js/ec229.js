@@ -1904,7 +1904,7 @@ route=(/^[a-zA-Z0-9_/-]*$/.test(path)?path:'home').split('/');view=route[0]||'ho
 const [v,a,b,c]=route, active=({topic:'study',tax:'study',review:'practice',quiz:'practice',card:'practice',case:'practice',math:'practice',exam:'exams',saved:'study'})[view]||view
 $('.nav').innerHTML=nav.map(([u,t,k])=>btn('go '+u,t,k,u==active?'on':'',u==active?'aria-current="page"':'')).join('')
 
-$('.tools').innerHTML=ib('search','search','Tìm kiếm (Ctrl K)')+ib('go saved','save','Đã đánh dấu',countSaved()>0)+btn('prints','<span>In tài liệu</span>','print')
+$('.tools').innerHTML=ib('search','search','Tìm kiếm (Ctrl K)')+ib('go saved','save','Đã đánh dấu',countSaved()>0)+btn('prints','<span>In tài liệu</span>','print')+UIT.modeButton()
 let body
 try{switch(view){
 case 'home':body=home();break
@@ -1927,12 +1927,32 @@ if(view==='exam'&&state.runs[a]&&!state.runs[a].end){tick();timer=setInterval(ti
 function chapter(c){const [i,col,p]=colors[c],d=doneN(c),l=items(c).length
 return `<button class="chapter" data-a="go study ${c}" style="--c:${col};--p:${p}"><span class="tile">${icon(i)}</span><span class="grow"><span>Chương ${c}</span><strong>${titles[c]}</strong></span><small>${d?d+' / '+l+' đã nhớ':l+' chủ đề'}</small><span class="arr">${icon(d===l?'check':'next')}</span></button>`}
 function index(){return `<div class="list">${titles.slice(1).map((_,i)=>chapter(i+1)).join('')}</div>`}
-function home(){const d=doneN(),pct=Math.round(d/notes.length*100),resume=Object.keys(state.runs).find(k=>!state.runs[k].end)
-return `<section class="hero">${$('#art').innerHTML}<span class="tag">EC229.R11 <i class="dot"></i> Ôn thi cuối kỳ</span><h1>Pháp luật trong<br>thương mại điện tử</h1><div class="flex facts"><span>${icon('book')}6 chương</span><span>${icon('exam')}3 câu tự luận</span><span>${icon('time')}60 phút</span></div><div class="actions">${btn('go study '+state.last,d?'Tiếp tục ôn tập':'Bắt đầu ôn tập','book','btn')}${btn(resume?'go exam '+resume:'go exams',resume?'Tiếp tục thi':'Thi thử 60 phút','time')}</div></section>
-<div class="cols"><section><div class="line sectionhead"><h2>Nội dung ôn tập</h2>${btn('go practice','Luyện tập '+icon('arrow'),'','text')}</div>${index()}</section>
-<aside class="stack"><section class="box progress"><h3>Tiến độ của bạn</h3><div class="flex"><div class="ring" style="--a:${pct*3.6}deg"><b>${pct}%</b></div><div class="metrics">${[['Đã nhớ',d,60],['Trả lời đúng',correct(),60],['Đề đã nộp',runN(),12]].map(([l,n,m])=>`<div class="pair">${l}<b>${n}/${m}</b></div>`).join('')}</div></div><div class="line">${btn('go saved','Đã lưu ('+countSaved()+')','save','text')}${btn('go practice wrong','Câu sai ('+wrong().length+')','','text')}</div></section>
-<section class="box accent"><h3 class="flex">${icon('fire')}Trọng tâm thuế</h3><p>Ôn cách xác định doanh thu, khấu trừ qua sàn và chọn đúng thông tư thuế.</p>${btn('go tax','Ôn chuyên đề thuế '+icon('arrow'),'','text')}</section>
-<section class="box guide"><h3>Phân bổ 60 phút</h3><p><b>3 phút</b> đọc đề, khoanh chủ thể và mốc thời gian.</p><p><b>54 phút</b> cho 3 câu, mỗi ý khoảng 6 phút.</p><p><b>3 phút</b> soát đủ 9 ý và căn cứ.</p><p class="minor">Được mang tài liệu giấy. Không dùng tài liệu điện tử trong phòng thi.</p>${btn('go practice sample','Xem bài mẫu trên lớp '+icon('arrow'),'','text')}</section></aside></div>`}
+function home(){
+ const n=doneN(),resume=Object.keys(state.runs).find(k=>!state.runs[k].end&&/^\d+$/.test(k))
+ const rows=titles.slice(1).map((title,i)=>{
+   const c=i+1,done=doneN(c),total=items(c).length
+   const active=done>0 || items(c).some(x=>Object.hasOwn(state.q,x.id))
+   return UIT.entry({i,title:'Chương '+c+' · '+title,style:'chapter',action:`data-a="go study ${c}"`,
+     meta:[['book',total+' chủ đề'],['check',done+' đã nhớ'],['paper','Slide chương '+c]],
+     status:done===total?'Đã nhớ':active?'Đang ôn':'Chưa ôn',
+     kind:done===total?'done':active?'active':'new',label:done===total?'Ôn lại':active?'Tiếp tục':'Bắt đầu'})
+ })
+ const progress=UIT.progress(n,notes.length,'Chủ đề đã nhớ','Đề đã nộp',runN()+' / '+tests.length,
+   UIT.quick('Câu trả lời sai','wrong',4,'data-a="go practice wrong"',wrong().length)+
+   UIT.quick('Nội dung đã lưu','save',3,'data-a="go saved"',countSaved()),'Đã nhớ')
+ const extra=UIT.panel('Ôn tập trọng tâm',
+   UIT.quick('Trắc nghiệm','mc',0,'data-a="go practice"',correct()+' đúng')+
+   UIT.quick('Tình huống tự luận','pen',1,'data-a="go practice case"',cases.length)+
+   UIT.quick('Chuyên đề thuế','book',2,'data-a="go tax"')+
+   UIT.quick('Bài tính thuế','calc',3,'data-a="go math"')+
+   UIT.quick('Bài mẫu trên lớp','paper',4,'data-a="go practice sample"'))
+ const guide=UIT.panel('Phân bổ 60 phút','<p><b>3 phút</b> đọc đề, xác định chủ thể và mốc thời gian.</p><p><b>54 phút</b> cho 3 câu, mỗi ý khoảng 6 phút.</p><p><b>3 phút</b> soát đủ 9 ý và căn cứ.</p><p>Được mang tài liệu giấy. Không dùng tài liệu điện tử trong phòng thi.</p>')
+ return UIT.cover('EC229','Pháp luật trong thương mại điện tử','Ôn thi cuối kỳ Pháp luật',
+   '6 chương · 12 đề thi thử · 3 câu tự luận trong 60 phút',
+   [[n?'Tiếp tục ôn tập':'Bắt đầu ôn tập','book','data-a="go study '+(Number(state.last)||1)+'"'],
+    [resume?'Tiếp tục thi':'Thi thử 60 phút','clock','data-a="go '+(resume?'exam '+resume:'exams')+'"']])+
+   UIT.overview('Nội dung ôn tập',rows,progress+extra+guide,[['all','Tất cả trạng thái'],['new','Chưa ôn'],['active','Đang ôn'],['done','Đã nhớ']])
+}
 function note(x,open=false){return `<details id="note${x.id}" class="topic jump" ${open?'open':''}><summary><span class="${state.known[x.id]?'ok':'arr'}">${icon(state.known[x.id]?'check':'circle')}</span><span class="grow">${x.t}</span><span class="arr">${icon('next')}</span></summary><div class="body"><p>${x.a}</p><p class="hint">${x.ex}</p><div class="ref">${x.r}</div><div class="line"><div class="flex">${btn('slide '+x.c+' '+parseInt(x.p),'C'+x.c+' · PDF tr. '+x.p,'out','text')}</div><div class="flex">${mark('n'+x.id)}${learn(x.id)}</div></div></div></details>`}
 function learn(i){return btn('learn '+i,state.known[i]?'Đã nhớ':'Đánh dấu đã nhớ','check',state.known[i]?'ghost sm done':'ghost sm')}
 function study(c,open){if(!c)return `<div class="page narrow">${head('Kiến thức theo chương','60 chủ đề kèm ví dụ, căn cứ và slide gốc.',btn('go tax','Ôn thuế','calc','btn'))}${index()}${btn('go saved','Xem nội dung đã lưu','save')}</div>`
