@@ -1,0 +1,97 @@
+@media screen{
+ :root{--ink:var(--uit-ink);--dim:var(--uit-muted);--sub:#607392;--teal:#2457d6;--hot:#2457d6;--edge:var(--uit-edge);--paper:#fff;--ground:#f6f8fc;--wash:#ecf3ff;--soft:#f3f7ff;--ring:#76a3ff}
+
+ :root.dark{--ink:var(--uit-ink);--dim:var(--uit-muted);--sub:#adc2e3;--teal:#9cbaff;--hot:#2c5fcf;--edge:var(--uit-edge);--paper:var(--uit-paper);--ground:var(--uit-page);--wash:#223f6c;--soft:#1d3458;--ring:#82acff}
+
+ body{font-size:16px;line-height:1.58}
+
+ main{width:min(1144px,92%);padding-top:28px}
+
+ .heroText{padding:36px 0 38px 42px}
+
+ .hero h1{font-size:clamp(34px,3.5vw,47px);margin:13px 0 18px}
+
+ .kicker{display:inline-flex;padding:6px 13px;background:#d8e7ff;border-radius:20px;font-size:13px;color:#2452ac;line-height:1.35}
+
+ .kicker span{background:currentColor}
+
+ .dark .kicker{background:#315087}
+
+ .meta{color:#354e73}
+.meta span+span:before{background:#bed1f2}
+
+ .meta b{background:#d0e3ff;color:#2154a6}
+
+ .meta svg{color:#3a62ad}
+
+ .hero .actions{margin-top:24px}
+
+ .hero .btn.outline{border-color:#c6d8f7;color:#15284b;background:white}
+
+ .hero .btn.outline:hover{color:#2457d6}
+
+ .btn:not(.outline):hover{background:#1745b8}
+
+ .saved{font-weight:600}
+
+ .examrow:hover{border-color:#9cbcf4}
+
+ #toast{background:#15284b}
+
+ h2{letter-spacing:-.025em}
+
+ .layout{gap:27px;margin-top:28px}
+
+ .pLink p,.progressBox p,.subject small{font-size:14px}
+
+ .chip{font-size:14px;font-weight:600}
+
+ .c0{background:#e6efff;color:#2457d6}
+
+ @media(max-width:1060px){.heroText{padding-left:27px}
+.hero h1{font-size:35px}
+}
+
+ @media(max-width:890px){.heroText{padding:26px 20px}
+.hero h1{font-size:31px}
+.layout{gap:19px}
+}
+
+ @media(max-width:660px){
+  main{padding-top:17px}
+
+  .heroText{padding:20px 16px}
+
+  .hero h1{font-size:clamp(21px,6vw,32px);margin:11px 0 19px}
+
+  .kicker{font-size:12px;padding:5px 10px;gap:5px}
+
+  .kicker svg{display:none}
+
+  .hero .actions{margin-top:18px}
+
+  .hero .btn{font-size:13px}
+
+  .pLink p,.chip,.subject small{font-size:13px}
+
+  .uit-bar .uit-nav{gap:12px}
+
+  .meta{font-size:12px}
+
+ }
+
+ @media(max-width:400px){.uit-bar .uit-nav{gap:7px}
+.uit-bar .uit-nav>a{font-size:12px}
+.meta{font-size:11px}
+.hero h1{font-size:21px}
+.hero .btn{font-size:12px}
+}
+
+ @media(max-width:355px){.uit-bar .uit-nav>a{font-size:11px}
+.hero .btn svg{display:none}
+.kicker{font-size:11px}
+.hero h1{font-size:19px}
+.meta b{display:none}
+}
+
+}

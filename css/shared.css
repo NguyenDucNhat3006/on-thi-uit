@@ -1,0 +1,77 @@
+@media screen{
+ :root{--uit-blue:#2457d6;--uit-ink:#15284b;--uit-edge:#e0e6f0;--uit-muted:#596b85;--uit-tint:#ecf3ff;--uit-paper:#fff;--uit-page:#f6f8fc}
+ :root.dark{--uit-blue:#9cbaff;--uit-ink:#e8efff;--uit-edge:#334667;--uit-muted:#b2c4e5;--uit-tint:#273f69;--uit-paper:#192b48;--uit-page:#0f1d34}
+ body{font-family:"Segoe UI Variable Text","Segoe UI",Arial,sans-serif;background:var(--uit-page);color:var(--uit-ink)}
+ h1,h2,h3,.hero h1{font-family:"Segoe UI Variable Display","Segoe UI",Arial,sans-serif}
+ .ui{width:19px;height:19px;flex:none;vertical-align:middle;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+ a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #77a4ff;outline-offset:3px}
+ .uit-head{width:100%;background:var(--uit-paper);border-bottom:1px solid var(--uit-edge);position:relative;z-index:8}
+ .uit-bar{display:flex;align-items:center;justify-content:space-between;width:min(1144px,92%);height:74px;margin:auto;gap:18px}
+ .uit-first{display:flex;align-items:center;gap:16px;white-space:nowrap}
+ .uit-first .uit-home{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--uit-ink);font-weight:650;font-size:15px}
+ .uit-first .uit-home:hover{color:var(--uit-blue)}
+ .uit-home>span:first-child{display:grid;place-items:center;width:41px;height:41px;background:#2457d6;color:white;border-radius:12px}
+ .uit-home .ui{width:28px;height:28px}
+ .uit-first:before{content:"";order:1;height:26px;width:1px;background:var(--uit-edge)}
+ .uit-first details.uit-pick{position:relative;order:2;background:none;margin:0;padding:0;border:0;overflow:visible}
+ .uit-pick summary{display:flex;align-items:center;gap:7px;list-style:none;padding:6px 0;font-size:19px;letter-spacing:-.03em;line-height:1.3;font-weight:700;color:var(--uit-ink);cursor:pointer;margin:0!important;border:0!important}
+ .uit-pick summary::-webkit-details-marker{display:none}
+ .uit-pick summary .ui{width:17px;height:17px}
+ .uit-pick summary:is(:hover,:focus-visible),.uit-pick[open] summary{color:var(--uit-blue)}
+ .uit-pick[open] summary .ui{transform:rotate(180deg)}
+ .uit-pick .uit-list{position:absolute;left:0;top:calc(100% + 9px);width:min(355px,94vw);padding:7px;background:var(--uit-paper);border:1px solid var(--uit-edge);border-radius:14px;box-shadow:0 9px 36px #142f641f;z-index:10;white-space:normal}
+ .uit-list a{display:flex;align-items:center;gap:14px;padding:12px 10px;border-radius:9px;color:var(--uit-ink);font-size:14px;font-weight:500;line-height:1.4;text-decoration:none}
+ .uit-list a b{font-family:inherit;letter-spacing:0;font-size:14px;color:var(--uit-blue);min-width:50px}
+ .uit-list a:hover,.uit-list a[aria-current]{background:var(--uit-tint);color:var(--uit-blue)}
+ .uit-bar .uit-nav{margin:0 auto;display:flex;align-items:stretch;gap:24px;height:100%;flex-wrap:nowrap}
+ .uit-bar .uit-nav>:is(button,a){display:flex;align-items:center;justify-content:center;white-space:nowrap;font-weight:600;font-size:15px;color:var(--uit-muted);padding:3px 1px 0;margin:0;border:0;border-radius:0;background:none;height:100%;border-bottom:3px solid transparent;line-height:1.35}
+ .uit-nav>:is(button,a):is(.on,.active,.current,:hover,:focus-visible){color:var(--uit-blue)}
+ .uit-nav>:is(button,a):is(.on,.active,.current){border-bottom-color:currentColor}
+ .uit-nav a.active::after{display:none}
+ .uit-button{display:inline-flex;justify-content:center;align-items:center;gap:8px;border:1px solid var(--uit-edge);background:var(--uit-paper);color:var(--uit-ink);padding:10px 16px;border-radius:10px;line-height:1.35;font-size:14px;font-weight:600;min-height:42px;white-space:nowrap}
+ .uit-button:hover,.uit-button[aria-pressed=true]{color:var(--uit-blue);background:var(--uit-tint);border-color:#a5bfee}
+ .uit-button[aria-pressed=true] .ui{fill:currentColor}
+ .uit-button .ui{width:18px;height:18px}
+ .hero{background:linear-gradient(108deg,#edf5ff 2%,#e9f2ff 48%,#dae9ff);border:1px solid #d6e5ff;border-radius:22px}
+ .hero h1{letter-spacing:-.045em;color:#112e60;font-weight:750;line-height:1.13}
+ .dark .hero{background:linear-gradient(108deg,#1b355e,#294674);border-color:#375484;color:var(--uit-ink)}
+ .dark .hero :is(h1,.meta,.meta svg,.kicker){color:#e7efff}
+ @media(max-width:1120px){
+   .uit-bar .uit-nav{gap:15px}
+   .uit-bar .uit-nav>:is(button,a){font-size:14px}
+   .uit-first{gap:12px}
+   .uit-home>span:last-child{display:none}
+   .uit-bar{gap:10px}
+   .uit-pick summary{font-size:18px}
+ }
+ @media(max-width:940px){
+   .uit-bar{height:auto;flex-wrap:wrap;gap:4px;padding-top:12px}
+   .uit-home>span:last-child{display:inline}
+   .uit-home>span:first-child{width:36px;height:36px;border-radius:11px}
+   .uit-home .ui{width:24px;height:24px}
+   .uit-bar .uit-nav{order:4;position:static;display:flex;gap:21px;width:100%;height:47px;overflow-x:auto;scrollbar-width:thin;justify-content:space-between;flex-direction:row;background:none;border:0;padding:0;scrollbar-color:#cfdef5 transparent}
+   .uit-nav :is(button,a) svg{display:none}
+   .uit-bar .uit-nav>:is(button,a){display:flex;flex-direction:row;border-top:none;font-size:14px}
+   .uit-first .uit-home{font-size:14px}
+   .uit-list{max-height:70dvh;overflow:auto}
+   main{margin-inline:auto}
+ }
+ @media(max-width:620px){
+   .uit-first:before,.uit-home>span:last-child{display:none}
+   .uit-first{gap:10px}
+   .uit-bar .uit-nav{gap:14px;scrollbar-width:none;height:45px}
+   .uit-bar .uit-nav>:is(button,a){font-size:13px;padding-inline:0}
+   .uit-bar .uit-pick .uit-list{left:-46px;width:min(355px,92vw)}
+   .uit-button{font-size:13px;padding:9px 11px;min-height:38px;gap:6px}
+   .uit-button .ui{width:17px;height:17px}
+   .hero{border-radius:17px}
+ }
+ @media(max-width:380px){.uit-bar .uit-nav{gap:12px}.uit-bar .uit-nav>:is(button,a){font-size:12px}}
+ @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+}
+@media print{.uit-head,.uit-button,.uit-first{display:none!important}}
+@media screen and (max-width:620px){
+ .uit-bar .uit-first{position:relative}
+ .uit-bar .uit-first details.uit-pick{position:static}
+ .uit-bar .uit-first details.uit-pick .uit-list{left:0;width:min(355px,92vw);top:calc(100% + 6px)}
+}

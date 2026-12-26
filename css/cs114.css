@@ -1,0 +1,71 @@
+@media screen{
+ #csbar{max-width:none;padding:0}
+
+ .uit-actions{display:flex;align-items:center;gap:9px}
+
+ .uit-bar .uit-nav{margin-inline:auto}
+
+ main{width:min(1144px,92%);margin:28px auto 0;padding-inline:0;gap:28px;grid-template-columns:270px minmax(0,1fr)}
+
+ body{font-size:16px;line-height:1.65}
+
+ aside{border:1px solid var(--uit-edge);background:white;border-radius:17px;padding:15px 12px 20px;scrollbar-width:thin}
+
+ aside .tag{padding:4px 11px 13px;display:block;font-size:17px;font-weight:700;color:var(--uit-ink)}
+
+ aside button{padding:11px;gap:12px;font-size:15px;font-weight:550;border-radius:9px;align-items:baseline}
+
+ aside button b{color:#657fa8;font-size:14px}
+
+ aside button.on,aside button:hover{background:var(--uit-tint);color:var(--uit-blue);font-weight:650}
+
+ aside .tip{padding:15px 11px 0;margin:13px 0 0;font-size:14px}
+
+ .tag{color:var(--uit-blue);font-size:14px;font-weight:650;letter-spacing:0;text-transform:none}
+
+ .sheet>.tag{background:#e5efff;display:inline-block;border-radius:8px;font-size:13px;padding:4px 10px}
+
+ h1{font-size:clamp(30px,3.3vw,40px);font-weight:750;letter-spacing:-.04em;color:#112e60}
+
+ h2{font-size:23px;letter-spacing:-.02em}
+
+ .paper{border:1px solid var(--uit-edge);padding:24px 27px;border-radius:17px}
+
+ .paper p{line-height:1.68}
+
+ .paper .math{font-family:"Cambria Math",Cambria,serif;line-height:1.6;color:#193e78;border-radius:0 9px 9px 0}
+
+ textarea,select{border:1px solid #ccdaee;border-radius:10px}
+
+ textarea::placeholder{color:#687c97}
+
+ .row button{color:var(--uit-ink);border-color:#d2deef;font-size:14px;border-radius:10px}
+
+ .row button:hover:enabled{color:var(--uit-blue);background:var(--uit-tint);border-color:#a5bfee}
+
+ .row .end,.row .end:hover:enabled{background:var(--uit-blue);color:white}
+
+ summary{padding-block:10px}
+
+ @media(max-width:940px){.uit-bar .uit-nav{justify-content:start;gap:28px}
+ main{grid-template-columns:239px minmax(0,1fr);gap:21px}
+}
+
+ @media(max-width:840px){main{margin-top:17px}
+.paper{padding:17px;margin:14px 0}
+h2{font-size:21px}
+#mobile{margin-bottom:17px;color:#15284b}
+}
+
+ @media(max-width:620px){.uit-bar .uit-nav{gap:12px;justify-content:space-between}
+#csprint span{display:none}
+#csprint{padding:9px}
+.row button{font-size:13px}
+.row{gap:7px}
+.uit-actions{gap:5px}
+}
+
+ @media(max-width:360px){#cs-save span{display:none}
+}
+
+}

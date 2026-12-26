@@ -1,0 +1,22 @@
+@media screen{
+ .uit-head .tools{gap:6px}
+
+ @media(max-width:620px){.hero .art{right:0;width:32%}
+}
+
+ @media(max-width:940px){.uit-head .tools .ghost span{display:inline}
+.uit-head .tools .ghost{padding:9px 13px}
+}
+
+ @media(max-width:790px){body{padding-bottom:0}
+.uit-bar .nav{z-index:auto}
+}
+
+ @media(max-width:620px){.uit-head .tools{gap:0}
+.uit-head .tools .ghost span{display:none}
+.uit-head .tools .ghost{padding:8px 11px;min-height:38px}
+.uit-head .nav{gap:8px}
+.uit-head .nav button{font-size:clamp(11px,3.15vw,14px)}
+}
+
+}
