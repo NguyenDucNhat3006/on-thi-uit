@@ -40,7 +40,7 @@ function draw(){
   const signed=!!active();
   const count=signed?store.pending().length:0;
   const short=!navigator.onLine?'Ngoại tuyến':error?'Cần kiểm tra':writing||count?'Đang lưu…':connected?'Đã đồng bộ':'Đang kết nối…';
-  const state=error||(!signed?'Đăng nhập để lưu tiến độ của cả bốn môn và học tiếp trên thiết bị khác.':
+  const state=error||(!signed?'Đăng nhập để lưu tiến độ của cả năm môn và học tiếp trên thiết bị khác.':
     !navigator.onLine?'Đang ngoại tuyến. Bài làm sẽ được đồng bộ khi có mạng.':
     writing||count?'Đang lưu thay đổi lên tài khoản…':connected?'Tiến độ trên máy này đã được đồng bộ.':'Đang tải tiến độ từ tài khoản…');
   account.hidden=false;
@@ -192,7 +192,7 @@ function refreshIfSafe(){
   if(!changed||document.hidden)return;
   refresh=setTimeout(()=>{
     const typing=document.activeElement.matches('textarea,input,select,[contenteditable]')||document.querySelector('dialog[open]');
-    const answering=document.querySelector('.examBar,.examtop,body.lock,.drawing canvas,#app .opt,details.essay[open]');
+    const answering=document.querySelector('.examBar,.examtop,#main .quizhead,#main .card,body.lock,.drawing canvas,#app .opt,details.essay[open]');
     if(typing||answering||scrollY>85||document.querySelector('details[open]')){update.hidden=false;return}
     location.reload();
   },600);

@@ -13,9 +13,13 @@
     'uit.is336.practice': 'is336',
     'uit.cs114.bookmarks': 'cs114',
     'ec312.r12.final.3': 'ec312',
+    'ec213.crm.study.1': 'ec213',
     'uit.last-subject': 'resume'
   };
+  const crmKey='ec213.crm.study.1'
+  const crmSets=['known','saved','errors']
   const sections = {
+    [crmKey]: ['active','pairs','situations'],
     'ec229-r11-study-v1': ['known','saved','q','runs','draft','math'],
     'IS336-full-24': ['seen','wrong','notes','stars','essay','case','known'],
     'ec312.r12.final.3': ['marks','done','draft','exam']
@@ -26,7 +30,7 @@
     const m = /^ec312\.r12\.final\.3\.([A-Za-z0-9_-]{1,60})$/.exec(key);
     return m && 'board-' + m[1];
   }
-  const known = part => /^(ec229|is336|cs114|ec312|resume|board-[A-Za-z0-9_-]{1,60})$/.test(part);
+  const known = part => /^(ec229|is336|cs114|ec312|ec213|resume|board-[A-Za-z0-9_-]{1,60})$/.test(part);
   const page = location.pathname.split('/').pop().split('.')[0];
   const emit = (event,detail) => dispatchEvent(new CustomEvent('uit-'+event,{detail}));
   const readPart = part => JSON.parse(localStorage.getItem(root+part) || '{}');
@@ -50,7 +54,11 @@
       for (const [id,marked] of Object.entries(obj)) add([id],marked);
     } else if (Object.hasOwn(sections,key)) {
       for (const [name,value] of Object.entries(obj)) {
-        if (sections[key].includes(name)) {
+        if(key===crmKey && crmSets.includes(name)) {
+          for(const id of value)add([name,String(id)],true);
+        } else if(key===crmKey && name==='done') {
+          for(const run of value)add([name,String(run.start)],run);
+        } else if (sections[key].includes(name)) {
           for (const [id,item] of Object.entries(value)) add([name,id],item);
         } else if (name==='history') {
           for (const exam of value) add(['history',String(exam.end)],exam);
@@ -71,6 +79,10 @@
       if (id===undefined) obj[name]=value;
       else if(safe(id)) (obj[name]??={})[id]=value;
       found=true;
+    }
+    if(key===crmKey){
+      for(const name of crmSets)if(obj[name])obj[name]=Object.keys(obj[name]).map(Number);
+      if(obj.done)obj.done=Object.values(obj.done).sort((a,b)=>b.date-a.date);
     }
     if (key==='IS336-full-24' && obj.history)
       obj.history=Object.values(obj.history).sort((a,b)=>b.end-a.end).slice(0,15);

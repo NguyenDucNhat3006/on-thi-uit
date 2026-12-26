@@ -343,3 +343,20 @@ nav .ui{display:none}
 .course p{margin-bottom:9px}
 
 }
+
+@media(min-width:1070px){
+ .grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .grid>:is(.course,.record){grid-column:span 2}
+ .grid>:is(.course,.record):nth-child(-n+2){grid-column:span 3}
+ .course:nth-child(n+3){padding-inline:20px}
+ .course:nth-child(n+3) h3{font-size:20px;max-width:74%;text-wrap:pretty}
+ .course:nth-child(n+3) p{font-size:14px;margin-bottom:14px}
+ .course:nth-child(n+3) .subject-art{width:30%;right:1%;height:60%;top:3%}
+}
+@media(min-width:711px) and (max-width:1069px){
+ .grid>:last-child{grid-column:1/-1}
+ .course[data-id="EC213"] .subject-art{height:92%;max-width:220px}
+}
+@media(max-width:710px){
+ .course[data-id="EC213"] .subject-art{height:71%;top:4%}
+}

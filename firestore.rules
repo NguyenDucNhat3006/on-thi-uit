@@ -10,7 +10,7 @@ service cloud.firestore {
     match /students/{uid}/progress/{part} {
       allow read: if owner(uid);
       allow create, update: if owner(uid)
-        && part.matches('^(ec229|is336|cs114|ec312|resume|board-[A-Za-z0-9_-]{1,60})$')
+        && part.matches('^(ec229|is336|cs114|ec312|ec213|resume|board-[A-Za-z0-9_-]{1,60})$')
         && request.resource.data.keys().hasOnly(['version', 'contents', 'savedAt'])
         && request.resource.data.version == 1
         && request.resource.data.contents is string

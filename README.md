@@ -10,6 +10,7 @@ Tìm câu hỏi bằng tiếng Việt có dấu hoặc không dấu. Nhấn **Ct
 | [IS336](https://nguyenducnhat3006.github.io/on-thi-uit/is336.html) | Hoạch định nguồn lực doanh nghiệp |
 | [CS114](https://nguyenducnhat3006.github.io/on-thi-uit/cs114.html) | Máy học |
 | [EC312](https://nguyenducnhat3006.github.io/on-thi-uit/ec312.html) | Thiết kế hệ thống thương mại điện tử |
+| [EC213](https://nguyenducnhat3006.github.io/on-thi-uit/ec213.html) | Quản trị quan hệ khách hàng và nhà cung cấp (CRM) |
 
 ## Lưu tiến độ
 

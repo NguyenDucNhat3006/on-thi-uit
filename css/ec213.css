@@ -1,0 +1,32 @@
+@media screen{
+ :root,:root.dark{--bg:var(--uit-page);--card:var(--uit-paper);--blue:var(--uit-blue);--line:var(--uit-edge);--wash:var(--uit-tint);--soft:var(--uit-muted);--ink:var(--uit-ink)}
+ #header{display:contents}
+ .wrap{width:min(1144px,92%)}
+ .uit-head .uit-list a{justify-content:flex-start}
+ .uit-bar .uit-nav{margin-block:0}
+ .uit-nav .navbtn.on:after{display:none}
+ .hero h1{margin:14px 0 12px}
+ .hero .code{font-size:14px}
+ .hero .btn.primary{background:#2457d6}
+ .row h3{font-size:18px}
+ .tools button{font-size:14px}
+ .question .opt,.answer,textarea{font-size:16px}
+ .question h2{line-height:1.45}
+ .tools .icon,.uit-head a{-webkit-tap-highlight-color:transparent}
+ @media(max-width:940px){
+  .uit-bar .uit-nav .navbtn{flex:none}
+  .uit-bar .uit-nav .navbtn svg{display:none}
+ }
+ @media(max-width:650px){
+  .hero .code{font-size:12px}
+  .row h3{font-size:15px}
+  .tools button{font-size:13px}
+  .question h2{font-size:18px}
+  .hero h1{max-width:66%}
+  .hero .actions{gap:7px}
+ }
+ @media(max-width:385px){
+  .hero .actions .btn{padding-inline:10px}
+  .uit-bar .uit-nav{gap:10px}
+ }
+}
