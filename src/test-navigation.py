@@ -101,10 +101,10 @@ def check(b,w):
         click('#dlg .primary')
         end=p.evaluate('cur.end')
         click('.opt')
-        p.evaluate('go(3)')
+        click('#side .square:nth-child(4)')
         back('#rows');forward('.opt')
         assert p.evaluate('[idx,cur.end,Object.keys(cur.answers).length]')==[3,end,1]
-        p.evaluate('submitNow()')
+        click('#side .primary');click('#dlg .primary')
         assert h().startswith('#result/')
         back('#rows'); assert p.evaluate('db.done.length===1 && !db.active.exam0')
         print(w,'CRM chapters, cards, resume, submitted work OK')
@@ -117,16 +117,16 @@ def check(b,w):
         forward('input[type=radio]');assert h()==entry
         back('.u-cover')
         click('.u-actions button:nth-child(2)')
-        click('button[onclick="begin(0)"]')
+        click('button[data-paper="0"]')
         click('input[type=radio]')
         timer=p.evaluate('S.live.end')
-        back('button[onclick="run()"]')
+        back('button[data-erp="resume"]')
         assert p.evaluate('S.live.end')==timer
         forward('input[type=radio]:checked')
         assert p.evaluate('S.live.end')==timer
-        click('button[onclick="finish(false)"]')
+        click('button[data-erp="finish"]')
         assert h().startswith('#result/')
-        back('button[onclick="begin(0)"]')
+        back('button[data-paper="0"]')
         assert not p.evaluate('!!S.live')
         forward('#points')
         print(w,'ERP timed exam and practice OK')

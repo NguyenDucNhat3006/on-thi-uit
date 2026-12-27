@@ -1884,7 +1884,7 @@ const nav=[['home','Tổng quan','home'],['study','Kiến thức','book'],['prac
 const {notes,tests,links}=data, cases=tests.flatMap((e,n)=>e.cases.map((c,j)=>({...c,n,j,id:n*3+j})))
 const items=c=>notes.filter(x=>!c||c==x.c), doneN=c=>items(c).filter(x=>state.known[x.id]).length
 const key='ec229-r11-study-v1'
-let state={known:{},saved:{},q:{},runs:{},draft:{},math:{},last:1},failed=false,view='',route=[],timer,toastId,deck=null
+let state={known:{},saved:{},q:{},runs:{},draft:{},math:{},last:1},failed=false,view='',route=[],toastId
 try{Object.assign(state,JSON.parse(studyStore.getItem(key))||{})}catch{failed=true}
 function save(){try{studyStore.setItem(key,JSON.stringify(state))}catch{failed=true;toast('Không lưu được trên thiết bị. Hãy giữ tab mở và in bài trước khi đóng.')}}
 function toast(s){$('#snack').innerText=s;clearTimeout(toastId);toastId=setTimeout(()=>$('#snack').innerText='',3200)}
@@ -1897,7 +1897,7 @@ const runN=()=>Object.values(state.runs).filter(r=>r.end).length
 const correct=()=>Object.values(state.q).filter(a=>a===true).length
 const mark=k=>ib('mark '+k,'save',state.saved[k]?'Bỏ đánh dấu':'Đánh dấu để ôn lại',state.saved[k])
 function render(keep=false){
-clearInterval(timer);dlg.close()
+dlg.close()
 let y=scrollY
 const path=location.hash.slice(1)
 route=(/^[a-zA-Z0-9_/-]*$/.test(path)?path:'home').split('/');view=route[0]||'home'
@@ -1912,18 +1912,17 @@ case 'study':body=study(+a||0,+b);break
 case 'tax':body=tax();break
 case 'saved':body=saved();break
 case 'practice':body=practice(a||'quiz',b||'0');break
-case 'quiz':case 'card':body=round(view,a||'0',b);break
+case 'quiz':case 'card':body=paperUI.restore(a||'0',b)?paperUI.outlet:practice(b||'quiz',a||'0');break
 case 'math':body=calc(+a||0);break
-case 'case':body=oneCase(+a);break
-case 'exams':body=exams();break
-case 'exam':body=exam(+a);break
+case 'case':case 'exams':case 'exam':body=paperUI.outlet;break
 case 'sources':body=sources();break
 default:return go('home')
 }}catch(e){console.error(e);body=`<div class="box stack">Mục này không khả dụng. ${back()}</div>`}
 app.innerHTML=(failed?'<p class="notice">Trình duyệt đang chặn lưu cục bộ. Tiến độ chỉ có trong tab này.</p>':'')+body
 if(view==='home')home()
 if(keep)scrollTo(0,y);else if(view==='study'&&b!==undefined&&$('#note'+b))$('#note'+b).scrollIntoView({block:'start'});else scrollTo(0,0)
-if(view==='exam'&&state.runs[a]&&!state.runs[a].end){tick();timer=setInterval(tick,500)}
+if((view==='quiz'||view==='card')&&body===paperUI.outlet)paperUI.showRound()
+if(['case','exams','exam'].includes(view))paperUI.show(view,+a)
 }
 function chapter(c){const [i,col,p]=colors[c],d=doneN(c),l=items(c).length
 return `<button class="chapter" data-a="go study ${c}" style="--c:${col};--p:${p}"><span class="tile">${icon(i)}</span><span class="grow"><span>Chương ${c}</span><strong>${titles[c]}</strong></span><small>${d?d+' / '+l+' đã nhớ':l+' chủ đề'}</small><span class="arr">${icon(d===l?'check':'next')}</span></button>`}
@@ -1960,21 +1959,6 @@ return `<div class="page narrow">${head('Luyện tập','Chọn dạng bài đ�
 ${['wrong','math','sample'].includes(m)?'':`<div class="line">${filter(f)}<small>${f=='tax'?'Chuyên đề thuế':+f?titles[f]:'Ôn tổng hợp'}</small></div>`}
 ${m=='sample'?classWork():m=='case'?caseList(cases.filter(x=>f=='0'||x.tags.includes(f=='tax'?'6':f))):m=='math'?`<div class="list">${sums.map((x,i)=>btn('go math '+i,`<span class="tile">${pad(i+1)}</span><span class="grow">${x[0]}<small>${state.math[i]===true?'Đã giải đúng':state.math[i]===false?'Cần ôn lại':'Nhập kết quả · có lời giải'}</small></span>${icon('next')}`,'','entry')).join('')}</div>`:`<section class="box stack"><div class="line"><h2>${m==='card'?'Tự kiểm tra trí nhớ':m==='wrong'?'Ôn lại câu sai':'Đúng / sai và trắc nghiệm'}</h2>${tag(l.length+' câu')}</div><p>${m==='card'?'Tự nói câu trả lời trước khi lật thẻ. Chọn “Đã nhớ” để cập nhật tiến độ chương.':m==='wrong'?(l.length?'Các câu trả lời sai gần nhất sẽ được loại khỏi danh sách khi bạn làm đúng.':'Chưa có câu sai. Thử một lượt hỏi nhanh để kiểm tra những điểm dễ nhầm.'):'Mỗi câu có giải thích, ví dụ và căn cứ. Kết quả gần nhất được lưu để bạn luyện lại câu chưa đúng.'}</p>
 ${l.length?`<div class="actions">${[10,20,0].filter(n=>n<l.length).map(n=>btn(`start ${m} ${f} ${n}`,n?n+' câu':'Cả bộ '+l.length+' câu','play',n===10||l.length<=10?'btn':'ghost')).join('')}</div>`:btn('go practice quiz','Hỏi nhanh','layers','btn')}</section>${m==='wrong'&&l.length?`<div class="list">${l.map(x=>btn('go study '+x.c+' '+x.id,`<span class="grow">${x.q}<small>Xem kiến thức chương ${x.c}</small></span>${icon('next')}`,'','entry')).join('')}</div>`:''}`}</div>`}
-function shuffle(l){l=l.slice();for(let i=l.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l}
-function start(m,f,n){let l=shuffle(m=='wrong'?wrong():notes.filter(x=>group(f,x)));if(!l.length)return go('practice quiz')
-deck={m,f,n,l:l.slice(0,+n||l.length),i:0,sc:0,miss:[],show:false}
-go(`${m=='card'?'card':'quiz'} ${f} ${m}`)}
-function round(v,f,m){
-if(!deck||deck.m!==m||deck.f!=f)return practice(m||'quiz',f)
-let {l,i,show,sc,miss}=deck,x=l[i],isCard=m=='card'
-let ret=back(`practice ${m} ${f}`,'Luyện tập')
-if(!x)return `<div class="page narrow">${ret}<div class="box stack"><h2>Hoàn thành lượt ôn</h2><p>${isCard?'Đã nhớ':'Đúng'} <strong>${sc}/${l.length}</strong> câu.</p><div class="actions">${btn(`start ${m} ${f} ${deck.n}`,'Luyện lượt mới','play','btn')}${miss.length?btn('retry','Làm lại '+miss.length+' câu','layers'):''}${btn('go practice case '+f,'Luyện tự luận','edit')}</div></div>${miss.map(t=>note(t)).join('')}</div>`
-const opts=x.opts.length===1?['Đúng','Sai']:x.opts,key=x.opts.length===1?(+x.opts[0]?0:1):0
-if(!deck.order)deck.order=opts.length==2?[0,1]:shuffle([0,1,2,3])
-return `<div class="page narrow">${ret}<div class="box stack"><div class="line">${tag('Chương '+x.c)}<b>Câu ${i+1} / ${l.length}</b>${mark('n'+x.id)}</div><div class="bar"><i style="width:${100*(i+1)/l.length}%"></i></div>
-${isCard?`<div class="flash"><h2>${x.t}</h2>${!show?btn('flip','Lật thẻ','layers','btn'):''}</div>`:`<h2>${x.q}</h2><div class="stack topics">${deck.order.map((idx,j)=>btn('pick '+idx,`<span>${'ABCD'[j]}.</span> ${opts[idx]}`,show&&key===idx?'check':'',`opt ${show?(key===idx?'yes':deck.pick===idx?'no':''):''}`,show?'disabled':'')).join('')}</div>`}
-${show?`<div class="answer stack">${!isCard?`<b class="${deck.pick===key?'ok':'bad'}">${deck.pick===key?'Chính xác':'Đáp án đúng là '+opts[key]}</b>`:''}<p>${x.a}</p><p>${x.ex}</p><small>${x.r}</small></div><div class="actions">${isCard?btn('rate 0','Cần ôn lại')+btn('rate 1','Đã nhớ','check','btn'):btn('advance',i+1===l.length?'Xem kết quả':'Câu tiếp theo','arrow','btn')}${btn('slide '+x.c+' '+parseInt(x.p),'Slide tr. '+x.p,'out','text')}</div>`:''}</div></div>`}
-function advance(){deck.i++;deck.show=false;deck.order=null;render()}
 const sums=[
 ['Doanh thu trước phí','Bán 200 triệu, phí sàn 20 triệu, không có giảm giá, trả hàng hoặc điều chỉnh khác. Doanh thu bán là bao nhiêu?',200,'Doanh thu 200, tiền sau phí 180. Phí là một khoản riêng.','C6 tr. 22'],
 ['Đơn hủy và hoàn','Bảng đơn 420 triệu gồm đơn hủy 25 và hàng trả hợp lệ 15, hai nhóm tách biệt. Doanh thu còn lại trước phí?',380,'420 − 25 − 15 = 380 triệu. Giữ chứng từ cho từng đơn.','NĐ 252 Điều 45'],
@@ -1996,34 +1980,15 @@ if(check){state.math[+route[1]||0]=ok;save()}
 $('#solution').innerHTML=`<div class="answer stack"><b class="${!check||ok?'ok':'bad'}">${check?(ok?'Chính xác. ':'Chưa đúng. '):''}Kết quả ${num(ans)} triệu đồng</b><p>${work}</p><small>${r}</small></div>`}
 
 
-const blank=()=>({txt:Array(9).fill(''),scores:Array(9).fill(null),end:0,due:Date.now()+3600000})
-const stats=r=>r?`${r.txt.filter(t=>t.trim()).length}/9 ý đã viết`:'Chưa làm'
-const points=r=>`${r.scores.reduce((a,b)=>a+(b??0),0)}/18 điểm tự chấm`
-function exams(){return `<div class="page">${head('12 đề thi thử','Mỗi đề 3 câu tự luận, mỗi câu 3 ý. Thời gian 60 phút.',btn('print exams','In 12 đề','print'))}<p class="band">Mỗi đề mô phỏng phối hợp 5 trong 6 chương, luôn có thuế để luyện trọng tâm. Bạn có thể viết trên giấy hoặc nhập tại đây. Đồng hồ vẫn chạy khi rời trang. Đáp án chỉ hiện trong bài thi sau khi nộp. Thang tự chấm do bộ ôn đề xuất.</p><div class="grid">${tests.map((e,n)=>{const r=state.runs[n],chs=[...new Set(e.cases.map(t=>t.tags).join(''))].sort()
-return `<div class="test"><div class="line">${tag('Đề '+pad(n+1))}<small>${r?.end?'<b class="ok">Đã nộp</b>':r?(r.due<=Date.now()?'Hết giờ':'Đang làm'):'Chương '+chs.join(', ')}</small></div><h3>${e.t}</h3><p>${e.cases.map(x=>x.t).join(' · ')}</p><div class="line">${btn(r?'go exam '+n:'begin '+n,r?r.end?'Xem bài':r.due<=Date.now()?'Xem kết quả':'Tiếp tục':'Bắt đầu thi',r?.end?'exam':'time','btn sm')}<div class="flex">${r?.end?btn('restart '+n,'Làm lại','','text'):''}${btn('print exam '+n,'In đề','print','ghost sm')}</div></div></div>`}).join('')}</div></div>`}
-function qa(c,mode,r=null){
-let timed=mode==='exam',end=timed&&r.end
-return `<section class="box case jump" id="case${c.j}"><div class="line"><h2>${timed?'Câu '+(c.j+1)+'. ':''}${c.t}</h2>${mark('c'+c.id)}</div>${!timed||end?`<small>${c.src} · Chương ${[...c.tags].join(', ')}</small>`:''}<p class="prompt">${c.p}</p>
-${c.a.map(([q,a,ref],k)=>{let j=3*c.j+k,id=timed?'e'+c.n+'-'+j:'c'+c.id+'-'+k,txt=timed?r.txt[j]:state.draft[id],l='abc'[k];return `<div class="question"><label for="${id}">${l}) ${q}</label><textarea id="${id}" ${end?'readonly':''} placeholder="${end?'Bạn chưa nhập câu trả lời cho ý này.':'Viết lập luận, căn cứ và kết luận của bạn…'}">${esc(txt)}</textarea>
-${timed&&!end?'':`<details ${end?'open':''}><summary>Gợi ý trả lời ${icon('next')}</summary><div class="answer"><p>${a}</p><p class="ref">${ref}</p></div></details>`}
-${end?`<div class="scoreline" data-score="${j}"><small>Tự chấm</small>${[0,1,2].map(i=>btn(`score ${j} ${i}`,i+' điểm','','ghost sm '+(r.scores[j]===i?'on':''))).join('')}</div>`:''}</div>`}).join('')}</section>`}
-function oneCase(id){let c=cases[id];return `<div class="page narrow">${back('practice case','Ngân hàng 36 tình huống')}<div class="line"><small>Tình huống ${pad(id+1)} / 36 · Gợi ý 18 phút</small>${btn('print case '+id,'In bài','print','ghost sm')}</div>${qa(c,'practice')}<div class="actions">${btn('go exams','Luyện đề đầy đủ','time')}${btn('go case '+((id+1)%36),'Tình huống tiếp theo','arrow','btn')}</div></div>`}
-function begin(n){state.runs[n]=blank();save();go('exam '+n)}
-function exam(n){let r=state.runs[n];if(!r)return `<div class="page narrow">${back('exams','Danh sách đề')}${head('Đề '+pad(n+1)+' · '+tests[n].t,'60 phút · 9 ý tự luận')}${btn('begin '+n,'Bắt đầu tính giờ','time','btn')}</div>`
-if(!r.end&&r.due<=Date.now()){r.end=r.due;save()}
-return `<div class="page narrow">${back('exams','Danh sách đề')}${head('Đề '+pad(n+1)+' · '+tests[n].t,r.end?'Bài đã nộp · '+stats(r):'Giấy được phép sử dụng. Tự luyện không tra tài liệu điện tử trong 60 phút.')}
-${r.end?`<div class="box stack"><div class="line"><h3 id="points">${points(r)}</h3><small id="scored">Đã chấm ${r.scores.filter(x=>x!==null).length}/9 ý</small></div><p>Với mỗi ý, chọn 0 nếu chưa trả lời hoặc sai trọng tâm, 1 nếu đúng một phần, 2 nếu nêu đúng căn cứ và áp dụng đủ dữ kiện. Đây là thang tự chấm tham khảo.</p><div class="actions">${btn('print key '+n,'In đáp án','print')}${btn('print work '+n,'In bài của bạn','file')}${btn('restart '+n,'Làm lại','time','text')}</div></div>`:`<div class="line examBar"><div class="flex">${icon('time')}<span class="time" id="time">60:00</span><span id="filled" class="desk">${stats(r)}</span></div><div class="actions">${[1,2,3].map(i=>btn('jump '+(i-1),`<span class="desk">Câu</span>${i}`,'','icoBtn')).join('')}${btn('submit','Nộp bài','','ghost sm')}</div></div>`}
-${cases.filter(c=>c.n===n).map(c=>qa(c,'exam',r)).join('')}${r.end?btn('go exams','Chọn đề khác','arrow','btn'):btn('submit','Nộp bài và xem gợi ý','check','btn')}</div>`}
-function tick(){const r=state.runs[route[1]];if(!r||r.end||!$('#time'))return clearInterval(timer)
-let t=Math.ceil((r.due-Date.now())/1000)
-if(t<=0){finish();toast('Hết 60 phút, bài đã được lưu và nộp.');return}
-$('#time').textContent=pad(Math.floor(t/60))+':'+pad(t%60);$('#time').classList.toggle('urgent',t<=180)}
-function finish(){const r=state.runs[route[1]];r.end=Math.min(Date.now(),r.due);save();render()}
-function confirmSubmit(){let r=state.runs[route[1]];modal('Nộp bài thi?',`<div class="stack"><p>${stats(r)}. Sau khi nộp, bài sẽ được khóa để bạn đối chiếu với đáp án. Nếu viết trên giấy, bạn vẫn có thể nộp và tự chấm.</p><div class="actions">${btn('close','Tiếp tục làm')}${btn('finish','Nộp bài','check','btn')}</div></div>`)}
-function score(j,i){let r=state.runs[route[1]];r.scores[j]=+i;save()
-document.querySelectorAll(`[data-score="${j}"] button`).forEach((b,k)=>b.classList.toggle('on',k==i));$('#points').innerText=points(r);$('#scored').innerText=`Đã chấm ${r.scores.filter(x=>x!==null).length}/9 ý`}
-
-
+const paperUI=UIT.exam({
+ state,tests,cases,paths,notes,group,slide,dialog:dlg,go,save,toast,redraw:()=>render(),
+ print:(kind,i)=>{printBody(kind,i);window.print()},
+ mark:k=>{
+   state.saved[k]=!state.saved[k];save()
+   $('.tools .icoBtn:nth-child(2)').classList.toggle('selected',countSaved()>0)
+   toast(state.saved[k]?'Đã lưu vào mục đánh dấu':'Đã bỏ đánh dấu')
+ }
+})
 const abbr=[['TM','Luật Thương mại điện tử 122/2025/QH15'],['GD','Luật Giao dịch điện tử 20/2023/QH15'],['DS','Bộ luật Dân sự 91/2015/QH13'],['NTD','Luật Bảo vệ quyền lợi người tiêu dùng 19/2023/QH15'],['DL','Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15'],['SHTT','Luật Sở hữu trí tuệ 2005 đã sửa đổi, gồm Luật 131/2025/QH15'],['QC','Luật Quảng cáo 2012 sửa đổi bởi Luật 75/2025/QH15'],['AI','Luật Trí tuệ nhân tạo 134/2025/QH15'],['GTGT','Giá trị gia tăng (VAT)'],['TNCN','Thu nhập cá nhân (PIT)'],['TNDN','Thu nhập doanh nghiệp (CIT)']]
 function linkList(rows){return `<div class="linklist">${rows.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}${icon('out')}</a>`).join('')}</div>`}
 function sources(){return `<div class="page narrow">${head('Tra cứu tài liệu','Bản ôn tập theo EC229.R11 · Học kỳ cuối năm 2026',btn('search','Tìm nhanh','search','btn'))}
@@ -2080,6 +2045,7 @@ function classWork(){return `<div class="stack"><section class="box stack"><h2>M
 
 
 document.addEventListener('click',e=>{
+if(e.target.closest('#exam-root'))return
 let el=e.target.closest('button[data-a]');if(!el)return
 let [op,a,b,c]=el.dataset.a.split(' ')
 switch(op){
@@ -2092,26 +2058,12 @@ case 'mark':state.saved[a]=!state.saved[a];save();el.outerHTML=mark(a);$('.tools
 case 'learn':{state.known[a]=!state.known[a];save();const it=el.closest('.topic').querySelector('summary span');it.innerHTML=icon(state.known[a]?'check':'circle');it.className=state.known[a]?'ok':'arr';el.outerHTML=learn(a);break}
 case 'expand':{let on=el.textContent==='Mở tất cả';document.querySelectorAll('.topic').forEach(d=>d.open=on);el.innerText=on?'Thu gọn':'Mở tất cả';break}
 case 'slide':slide(+a,+b);break
-case 'start':start(a,b,c);break
-case 'retry':deck={...deck,l:shuffle(deck.miss),i:0,miss:[],sc:0,show:false,order:null};render();break
-case 'advance':advance();break
-case 'pick':{if(deck.show)break;let x=deck.l[deck.i],right=x.opts.length===1?(+x.opts[0]?0:1):0;deck.pick=+a;state.q[x.id]=+a===right;if(+a===right)deck.sc++;else deck.miss.push(x);save();deck.show=true;render(true);break}
-case 'flip':deck.show=true;render(true);break
-case 'rate':{let x=deck.l[deck.i];state.known[x.id]=!!+a;if(+a)deck.sc++;else deck.miss.push(x);save();advance();break}
+case 'start':paperUI.startRound(a,b,c);break
 case 'reveal':result(false);break
-case 'jump':$('#case'+a)?.scrollIntoView();break
-case 'begin':begin(+a);break
-case 'submit':confirmSubmit();break
-case 'finish':finish();break
-case 'restart':modal('Làm lại đề '+pad(+a+1)+'?',`<div class="stack"><p>Bài làm và điểm tự chấm của đề này sẽ được thay bằng lượt mới.</p><div class="actions">${btn('close','Giữ bài cũ')}${btn('begin '+a,'Làm lại','time','btn')}</div></div>`);break
-case 'score':score(a,b);break
 }})
 document.addEventListener('change',e=>{if(e.target.id=='filter')go('practice '+(view==='practice'?(route[1]||'quiz'):(route[2]||'quiz'))+' '+e.target.value)})
 document.addEventListener('submit',e=>{if(e.target.id=='calc'){e.preventDefault();result(true)}})
-document.addEventListener('input',e=>{let t=e.target;if(t.id==='query')matches(t.value)
-if(t.tagName!=='TEXTAREA')return
-if(t.id[0]==='e'){let [n,j]=t.id.slice(1).split('-'),r=state.runs[n];if(r.end||r.due<=Date.now()){tick();return}r.txt[j]=t.value;$('#filled').textContent=stats(r)}else state.draft[t.id]=t.value
-save()})
+document.addEventListener('input',e=>{if(e.target.id==='query')matches(e.target.value)})
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();search()}})
 window.addEventListener('hashchange',()=>render())
 window.addEventListener('beforeprint',()=>{if(!paper.innerHTML){if(view==='exam'&&state.runs[route[1]])printBody(state.runs[route[1]].end?'work':'exam',route[1]);else if(view==='study'&&+route[1])printBody('ch',route[1]);else printBody(view==='tax'?'tax':'notes')}})
@@ -2132,25 +2084,7 @@ render()
  const route=()=>path().split('/')
  const valid=(n,max)=>Number.isInteger(n)&&n>=0&&n<max
 
- const quizKey='uit.ec229.practice'
- const storeQuiz=()=>{
-   if(!deck||!['quiz','card'].includes(view))return
-   try{
-    studyStore.setItem(quizKey,JSON.stringify({...deck,l:deck.l.map(x=>x.id),miss:deck.miss.map(x=>x.id)}))
-   }catch{}
- }
- if(['quiz','card'].includes(view)&&!deck){
-   try{
-    const last=JSON.parse(studyStore.getItem(quizKey))
-    const find=id=>notes.find(n=>n.id===id)
-    if(last&&last.m===route()[2]&&last.f==route()[1]&&last.l.every(find)){
-     deck={...last,l:last.l.map(find),miss:last.miss.map(find)}
-     render()
-    }
-   }catch{}
- }
- const record=()=>{remember(path());storeQuiz()}
- document.addEventListener('click',storeQuiz)
+ const record=()=>remember(path())
  addEventListener('hashchange',record)
  record()
 

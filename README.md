@@ -52,7 +52,8 @@ Vite in địa chỉ mở trang trong trình duyệt. Lệnh `npm run check` ki�
 - `app/home/` chứa trang chủ React, tìm kiếm và tổng hợp tiến độ.
 - `app/shared/` chứa thanh điều hướng, lịch sử trình duyệt, bộ lọc, giao diện sáng tối và các thành phần dùng chung.
 - `app/ml/` chứa phần tự luận Máy học, đọc lời giải và in PDF. `app/courses/` chứa bốn trang tổng quan còn lại.
-- `app/engines/` giữ các bộ câu hỏi, đồng hồ, chấm bài và vẽ sơ đồ bằng JavaScript. Vite chỉ tải bộ tương ứng khi mở môn đó. React quản lý khung trang và tổng quan. Khi vào bài, từng môn quản lý vùng làm bài riêng.
+- `app/exams/` chứa các màn hình React và logic TypeScript cho quá trình làm đề của EC213, EC229, EC312 và IS336. Phần này xử lý chọn đề, lưu đáp án, đồng hồ, nộp bài, xem lại và chấm điểm. `Board.tsx` quản lý bảng vẽ EC312.
+- `app/engines/` cung cấp dữ liệu, định tuyến theo môn, học liệu, in ấn và các công cụ ôn tập riêng bằng JavaScript. Mỗi trang chỉ tải mã làm bài và dữ liệu của môn tương ứng.
 - `css/` và `assets/` chứa giao diện, slide và sơ đồ. Các liên kết học liệu bên ngoài có thể yêu cầu đăng nhập UIT.
 - `js/` chứa bộ lưu và đồng bộ hiện có. Xem [cách kiểm thử Firebase](src/README.md) trước khi sửa phần này.
 
@@ -68,8 +69,9 @@ Chạy các kiểm thử sau với Python, Playwright và Google Chrome. Chúng 
 python -m pip install playwright
 python src/test-navigation.py
 python src/test-upgrade.py
+python src/test-exams.py
 ```
 
-Bài kiểm tra nâng cấp dùng Git để đọc bản `b95ed8a` trong lịch sử repo, tạo bài làm trên bản cũ rồi mở bản mới tại cùng địa chỉ. Cần bản sao repo có commit này. Sau khi kiểm tra, commit cả mã nguồn và tệp phát hành, rồi đẩy lên `main` để GitHub Pages cập nhật.
+Bài kiểm tra nâng cấp dùng Git để đọc bản `b95ed8a` trong lịch sử repo, tạo bài làm trên bản cũ rồi mở bản mới tại cùng địa chỉ. Bài kiểm tra làm đề mở những bài đang làm trên bản `55ffba4` và kiểm tra cả hạn nộp, đáp án đã trộn, cờ, bài tự luận, nét vẽ và điểm. Cần bản sao repo có cả hai commit này. Sau khi kiểm tra, commit cả mã nguồn và tệp phát hành, rồi đẩy lên `main` để GitHub Pages cập nhật.
 
 Tài liệu ôn tập cá nhân, dùng để tham khảo và đối chiếu với nội dung giảng viên cung cấp.

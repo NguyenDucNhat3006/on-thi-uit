@@ -483,7 +483,7 @@ SOFTWARE.
 const ico={"store": "<path d=\"M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5\" />\n  <path d=\"M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244\" />\n  <path d=\"M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05\" />", "layers": "<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\" />\n  <path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\" />\n  <path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" />\n  <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" />\n  <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" />\n  <circle cx=\"9\" cy=\"7\" r=\"4\" />", "classes": "<rect x=\"16\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\" />\n  <rect x=\"2\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\" />\n  <rect x=\"9\" y=\"2\" width=\"6\" height=\"6\" rx=\"1\" />\n  <path d=\"M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3\" />\n  <path d=\"M12 12V8\" />", "seq": "<path d=\"M8 3 4 7l4 4\" />\n  <path d=\"M4 7h16\" />\n  <path d=\"m16 21 4-4-4-4\" />\n  <path d=\"M20 17H4\" />", "pen": "<path d=\"M13 21h8\" />\n  <path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" />", "book": "<path d=\"M12 5v16\" />\n  <path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\" />", "bug": "<path d=\"M12 20v-9\" />\n  <path d=\"M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z\" />\n  <path d=\"M14.12 3.88 16 2\" />\n  <path d=\"M21 21a4 4 0 0 0-3.81-4\" />\n  <path d=\"M21 5a4 4 0 0 1-3.55 3.97\" />\n  <path d=\"M22 13h-4\" />\n  <path d=\"M3 21a4 4 0 0 1 3.81-4\" />\n  <path d=\"M3 5a4 4 0 0 0 3.55 3.97\" />\n  <path d=\"M6 13H2\" />\n  <path d=\"m8 2 1.88 1.88\" />\n  <path d=\"M9 7.13V6a3 3 0 1 1 6 0v1.13\" />", "video": "<path d=\"m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5\" />\n  <rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"2\" />", "heart": "<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" />", "return": "<path d=\"M9 14 4 9l5-5\" />\n  <path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11\" />", "bolt": "<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\" />", "calendar": "<path d=\"M8 2v3\" />\n  <path d=\"M16 2v3\" />\n  <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" />\n  <path d=\"M3 9h18\" />\n  <path d=\"M8 13h.01\" />\n  <path d=\"M12 13h.01\" />\n  <path d=\"M16 13h.01\" />\n  <path d=\"M8 17h.01\" />\n  <path d=\"M12 17h.01\" />\n  <path d=\"M16 17h.01\" />", "market": "<path d=\"M10 12h4\" />\n  <path d=\"M10 8h4\" />\n  <path d=\"M14 21v-3a2 2 0 0 0-4 0v3\" />\n  <path d=\"M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2\" />\n  <path d=\"M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\" />", "truck": "<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\" />\n  <path d=\"M15 18H9\" />\n  <path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\" />\n  <circle cx=\"17\" cy=\"18\" r=\"2\" />\n  <circle cx=\"7\" cy=\"18\" r=\"2\" />", "repeat": "<path d=\"m17 2 4 4-4 4\" />\n  <path d=\"M3 11v-1a4 4 0 0 1 4-4h14\" />\n  <path d=\"m7 22-4-4 4-4\" />\n  <path d=\"M21 13v1a4 4 0 0 1-4 4H3\" />", "hammer": "<path d=\"m14 13-8.381 8.38a1 1 0 0 1-3.001-3l8.384-8.381\" />\n  <path d=\"m16 16 6-6\" />\n  <path d=\"m21.5 10.5-8-8\" />\n  <path d=\"m8 8 6-6\" />\n  <path d=\"m8.5 7.5 8 8\" />", "gift": "<path d=\"M12 7v14\" />\n  <path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\" />\n  <path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\" />\n  <rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\" />", "case": "<path d=\"M12 12h.01\" />\n  <path d=\"M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2\" />\n  <path d=\"M22 13a18.15 18.15 0 0 1-20 0\" />\n  <rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\" />", "arrow": "<path d=\"M5 12h14\" />\n  <path d=\"m12 5 7 7-7 7\" />", "next": "<path d=\"m9 18 6-6-6-6\" />", "back": "<path d=\"m12 19-7-7 7-7\" />\n  <path d=\"M19 12H5\" />", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <path d=\"M12 6v6l4 2\" />", "file": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" />\n  <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" />\n  <path d=\"M10 9H8\" />\n  <path d=\"M16 13H8\" />\n  <path d=\"M16 17H8\" />", "bookmark": "<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\" />", "print": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\" />\n  <path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\" />\n  <rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\" />", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" />\n  <path d=\"M12 2v2\" />\n  <path d=\"M12 20v2\" />\n  <path d=\"m4.93 4.93 1.41 1.41\" />\n  <path d=\"m17.66 17.66 1.41 1.41\" />\n  <path d=\"M2 12h2\" />\n  <path d=\"M20 12h2\" />\n  <path d=\"m6.34 17.66-1.41 1.41\" />\n  <path d=\"m19.07 4.93-1.41 1.41\" />", "moon": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "x": "<path d=\"M18 6 6 18\" />\n  <path d=\"m6 6 12 12\" />", "search": "<path d=\"m21 21-4.34-4.34\" />\n  <circle cx=\"11\" cy=\"11\" r=\"8\" />", "folder": "<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\" />", "shuffle": "<path d=\"m18 14 4 4-4 4\" />\n  <path d=\"m18 2 4 4-4 4\" />\n  <path d=\"M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22\" />\n  <path d=\"M2 6h1.972a4 4 0 0 1 3.6 2.2\" />\n  <path d=\"M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45\" />", "zoom": "<path d=\"M8 3H5a2 2 0 0 0-2 2v3\" />\n  <path d=\"M21 8V5a2 2 0 0 0-2-2h-3\" />\n  <path d=\"M3 16v3a2 2 0 0 0 2 2h3\" />\n  <path d=\"M16 21h3a2 2 0 0 0 2-2v-3\" />", "time": "<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" />\n  <line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" />\n  <circle cx=\"12\" cy=\"14\" r=\"8\" />", "target": "<circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <circle cx=\"12\" cy=\"12\" r=\"6\" />\n  <circle cx=\"12\" cy=\"12\" r=\"2\" />", "link": "<path d=\"M15 3h6v6\" />\n  <path d=\"M10 14 21 3\" />\n  <path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\" />"}
 
 const I=(name,size=19,filled=false)=>`<svg width="${size}" height="${size}" aria-hidden="true" viewBox="0 0 24 24" fill="${filled?'currentColor':'none'}" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round">${ico[name]}</svg>`
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)],fmt=i=>('0'+(i+1)).slice(-2)
+const $=s=>document.querySelector(s),fmt=i=>('0'+(i+1)).slice(-2)
 const main=$('#main'),modal=$('#modal'),key='ec312.r12.final.3'
 let db={},memory=false
 try{db=JSON.parse(studyStore.getItem(key))||{}}catch{memory=true}
@@ -497,7 +497,6 @@ const flag=id=>ib('mark:'+id,'bookmark',db.marks[id]?'Bỏ lưu':'Lưu lại',!!
 const badge=(name,k=0)=>`<span class="badge c${k%6}">${I(name,23)}</span>`
 const pill=(t,cl='')=>`<span class="pill ${cl}">${t}</span>`
 const table=rs=>`<div class="table"><table>${rs.map(([t,s])=>`<tr><th scope="row">${t}</th><td>${s}</td></tr>`).join('')}</table></div>`
-const steps=a=>`<ol class="steps">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`
 const explain=['Bài 6 tr. 28–36 · BT6','Bài 2 tr. 15–19 · Bài 7 tr. 6–14','Bài 3 tr. 23–29 · Bài 7 tr. 15–34','Bài 5 tr. 11–24 · Bài 7 tr. 35–44']
 const sref=idx=>['OnTap1 · diễn giải','OnTap2 · diễn giải','Phỏng theo MEBE','Phỏng theo mẫu RMA'][idx]||'Đề tự biên soạn'
 const relText=c=>c.rel.map(([a,r,b])=>`${c.uc[a][1]} «${r==='i'?'include':'extend'}» ${c.uc[b][1]}`).join(' • ')
@@ -540,102 +539,12 @@ gallery.forEach((b,i)=>questions.push({...b,id:'g'+i}))
 const getQ=id=>questions.find(x=>x.id==id)
 const examQ=(i,t)=>getQ(t===4?'b'+i:`p${i}-${t}`)
 const diagram=q=>q.img?q.img==='mvc'?sequence(mvc):['bt5_2','bt5_3'].includes(q.img)?`<svg viewBox="0 0 1000 700" role="img" aria-label="${q.topic}"><image width="700" height="1000" href="${images[q.img]}" transform="translate(0 700) rotate(-90)"/></svg>`:`<img src="${images[q.img]}" alt="${q.topic}">`:charts[q.t](cases[q.i])
-const task=q=>q.q?`<h3>${q.q}</h3>`:question(q.i,q.t)
-function answer(q){
- if(q.a)return steps(q.a)
- return `<div class="fig">${diagram(q)}${btn('zoom:'+q.id,I('zoom',16)+' Phóng to','mini')}</div>`+(q.img?`<p>${q.note}</p>`:steps(tips(q.i,q.t)))
-}
-
-
-
 const boards={}
 function boardData(id){
  if(boards[id])return boards[id]
  try{return boards[id]=JSON.parse(studyStore.getItem(key+'.'+id))||[]}catch{return boards[id]=[]}
 }
 function eraseBoard(id){boards[id]=[];try{studyStore.removeItem(key+'.'+id)}catch{}}
-function boardLink(id,closed=false){
- const has=boardData(id).length>0
- return closed&&!has?'':btn((closed?'see':'board')+':'+id,I('pen',17)+(closed?' Xem hình đã vẽ':has?' Mở lại hình nháp':' Vẽ sơ đồ nháp'),'text drawLink')
-}
-function openBoard(id,read){
- const d=boardData(id),examNo=id[0]==='x'?Number(id.slice(1).split('-')[0]):null
- let tool='pen',color='#143e50',redo=[],cur=null,pid,reset=false
- const q=examNo!==null?examQ(examNo,Number(id.split('-')[1])):getQ(id)
- const opts=[['pen','Bút'],['line','Đường'],['arrow','Mũi tên'],['dash','Nét đứt'],['box','Chữ nhật'],['oval','Ellipse'],['label','Chữ']]
- pop(read?'Hình đã vẽ':'Bảng vẽ nháp',`<div class="drawing"><details class="remind"><summary>Xem lại yêu cầu · ${esc(q.topic)}</summary><div>${describe(q)}${task(q)}</div></details>${read?'':`<div class="inkbar">${opts.map(([s,n])=>`<button data-tool="${s}" class="${s=='pen'?'sel':''}">${n}</button>`).join('')}<input type="color" id="ink" aria-label="Màu nét" value="${color}"><button id="undo" title="Hoàn tác">↶ Lùi</button><button id="redo" title="Làm lại">↷ Tiến</button><button id="clear">Xóa hết</button></div><input id="caption" hidden maxlength="80" placeholder="Nhập nhãn rồi chạm vị trí cần đặt…" aria-label="Nhãn hình">`}
- <div class="boardarea"><canvas id="board" width="1600" height="900" aria-label="Bảng vẽ sơ đồ"></canvas></div><div class="row"><span class="tiny" id="inkstate">${read?'Bản lưu khi nộp bài':'Vẽ bằng bút, chuột hoặc chạm. Hình tự lưu theo câu.'}</span>${btn('close',read?'Đóng':'Xong')}</div></div>`,true)
- const can=$('#board'),ctx=can.getContext('2d')
- function plot([kind,col,...p]){
-  ctx.strokeStyle=ctx.fillStyle=col;ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=3
-  const [x,y,X,Y]=p
-  ctx.beginPath()
-  if(kind==='pen'){
-   ctx.moveTo(x,y)
-   if(p.length===2)ctx.lineTo(x+1,y)
-   for(let k=2;k<p.length;k+=2)ctx.lineTo(p[k],p[k+1])
-  }else if(kind==='box')ctx.rect(x,y,X-x,Y-y)
-  else if(kind==='oval')ctx.ellipse((x+X)/2,(y+Y)/2,Math.abs(X-x)/2,Math.abs(Y-y)/2,0,0,Math.PI*2)
-  else if(kind==='label'){ctx.font='500 25px "Be Vietnam Pro"';ctx.fillText(X,x,y);return}
-  else{
-   ctx.setLineDash(kind==='dash'?[12,10]:[])
-   ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke();ctx.setLineDash([])
-   ctx.beginPath()
-   if(kind!=='line'){
-    let a=Math.atan2(Y-y,X-x)
-    for(let off of [-.5,.5]){ctx.moveTo(X,Y);ctx.lineTo(X-16*Math.cos(a+off),Y-16*Math.sin(a+off))}
-   }
-  }
-  ctx.stroke()
- }
- function paint(){
-  ctx.clearRect(0,0,1600,900);d.forEach(plot);if(cur)plot(cur)
-  if(!read){$('#undo').disabled=!d.length;$('#redo').disabled=!redo.length}
- }
- function store(){
-  paint()
-  try{studyStore.setItem(key+'.'+id,JSON.stringify(d));$('#inkstate').textContent='Đã lưu trên máy'}catch{$('#inkstate').textContent='Bộ nhớ đầy. Hình chỉ còn trong phiên này, hãy chụp lại.'}
-  const link=document.querySelector('[data-act="board:'+id+'"]')
-  if(link)link.innerHTML=I('pen',17)+(d.length?' Mở lại hình nháp':' Vẽ sơ đồ nháp')
-  reset=false;$('#clear').textContent='Xóa hết'
- }
- paint()
- if(read)return
- const cap=$('#caption')
- for(const el of $$('[data-tool]'))el.onclick=()=>{tool=el.dataset.tool;$$('[data-tool]').forEach(b=>b.classList.toggle('sel',b===el));cap.hidden=tool!=='label';if(!cap.hidden)cap.focus()}
- $('#ink').oninput=ev=>color=ev.target.value
- $('#undo').onclick=()=>{if(d.length)redo.push(d.pop());store()}
- $('#redo').onclick=()=>{if(redo.length)d.push(redo.pop());store()}
- $('#clear').onclick=()=>{if(!reset){reset=true;$('#clear').textContent='Xác nhận xóa';return}redo=d.splice(0).reverse();store()}
- const point=ev=>{let r=can.getBoundingClientRect();return [Math.round(1600*(ev.clientX-r.x)/r.width),Math.round(900*(ev.clientY-r.y)/r.height)]}
- can.onpointerdown=ev=>{
-  if(cur||ev.button!==0)return
-  const [x,y]=point(ev)
-  if(tool==='label'){
-   if(cap.value.trim()){d.push([tool,color,x,y,cap.value.trim()]);redo=[];store();cap.select()}else cap.focus()
-   return
-  }
-  ev.preventDefault();pid=ev.pointerId;can.setPointerCapture(pid)
-  cur=[tool,color,x,y];if(tool!=='pen')cur.push(x,y)
- }
- can.onpointermove=ev=>{
-  if(!cur||ev.pointerId!==pid)return
-  const [x,y]=point(ev)
-  if(tool==='pen'){
-   if(Math.hypot(x-cur.at(-2),y-cur.at(-1))<2)return
-   cur.push(x,y)
-  }else{cur[4]=x;cur[5]=y}
-  paint()
- }
- can.onpointerup=can.onpointercancel=ev=>{
-  if(!cur||ev.pointerId!==pid)return
-  if(examNo!==null&&(!tm(db.exam[examNo])||db.exam[examNo].closed)){cur=null;paint();return}
-  d.push(cur);cur=null;redo=[];store()
- }
-}
-
-
-
 function sketch(i){
  let g=''
  if(i===0){
@@ -681,7 +590,7 @@ const essayEn=[
 ]
 
 
-history.scrollRestoration='manual';let route=[],filter='all',term='',topic='all',current=null,showAns=false,from='home',viewMode='list'
+history.scrollRestoration='manual';let route=[],filter='all',term='',topic='all',from='home',viewMode='list'
 const names=['Bộ đề thi','Luyện theo dạng','Sổ tay 4 mặt','Tài liệu'],pagesNav=['home','learn','aid','refs']
 function header(){
  UIT.theme(db.dark)
@@ -690,14 +599,12 @@ function header(){
 }
 const arrow=I('next',18)
 const go=s=>{if(location.hash==='#'+s)render();else location.hash=s}
-const back=(s,t)=>btn('go:'+s,I('back',16)+t,'text')
 const title=(t,desc,b='')=>`<div class="title"><div><h1>${t}</h1><p>${desc}</p></div>${b}</div>`
-const tm=ex=>Math.max(0,Math.ceil((ex.end-Date.now())/1000)),timelabel=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')
-function grade(ex){return (ex?.ticks||[]).filter(Boolean).length/2}
-function status(i){
- const ex=db.exam[i]
- return !ex?'':ex.closed?ex.scored?pill(`${grade(ex).toLocaleString('vi')}/10 điểm`,'ok'):pill('Chờ tự chấm','warm'):pill('Đang làm','warm')
-}
+const paperUI=UIT.exam({
+ db,cases,bank,types,icons,ico,checks,essayEn,questions,examQ,boardData,eraseBoard,sref,relText,classLinks,
+ diagram,tips,main,modal,key,save,go,route:()=>route,header,memory:()=>memory,pool,printPage,toast,render
+})
+const grade=paperUI.grade
 function showPapers(savedOnly=false){
  const next=cases.findIndex((_,i)=>db.exam[i]&&!db.exam[i].closed)
  const start=next<0?Math.max(0,cases.findIndex((_,i)=>!db.exam[i])):next
@@ -741,60 +648,6 @@ function saved(){
  main.innerHTML=title('Đã lưu','Dùng biểu tượng đánh dấu để giữ lại đề và bài cần ôn.')+`<div class="narrow">${a}${b?'<div class="panel">'+b+'</div>':''}${!a&&!b?empty('Bạn chưa lưu bài nào.'):''}</div>`
  if(hasPapers)showPapers(true)
 }
-function paperView(i){
- const c=cases[i],e=db.exam[i],run=e&&!e.closed
- main.innerHTML=back('home','Bộ đề thi')+`<div class="layout split"><div><div class="row smallline">Đề ${fmt(i)} ${pill(sref(i))}${flag('e'+i)}</div><h1>${c.title}</h1><p class="lead">${c.story}</p>
- <p class="dim">${i===1?'Bốn câu vẽ bám OnTap2. Câu 5 do trang bổ sung.':i===0?'Diễn giải năm câu từ OnTap1. Tên thành phần và các ràng buộc chính được giữ lại.':'Đề tự luyện theo cấu trúc trong Bài 7.'}</p>
- <div class="panel">${[0,1,2,3,4].map(t=>btn('practice:'+i+','+t,badge(icons[t],t)+`<div><small>Câu ${t+1} · 2 điểm</small><strong>${t===4?bank[i].topic:t===3?'Tuần tự • '+c.seq:types[t]}</strong></div><span>Luyện riêng</span>${arrow}`,'qrow demo')).join('')}</div></div>
- <aside class="panel startbox"><h2>${run?'Đang làm':e?'Bài đã nộp':'Thi thử'}</h2><p>${run?'Đồng hồ vẫn chạy khi rời trang.':e?e.scored?'Điểm tự chấm gần nhất':'Xem đáp án và tự chấm theo từng ý.':'Chuẩn bị giấy vẽ và bút. Có thể ghi nháp ngay trong từng câu.'}</p><div class="watch">${I('time',28)}${run?`<b id="timer">${timelabel(tm(e))}</b>`:e?e.scored?grade(e)+'/10':'Đã nộp':'90 phút'}</div>
- ${btn(run?'go:run/'+i:e?'go:review/'+i:'start:'+i,(run?'Tiếp tục làm bài':e?'Xem và tự chấm':'Bắt đầu tính giờ')+I('arrow'))}
- ${e?.closed?btn('redo:'+i,I('repeat')+' Làm lại đề','btn outline'):''}
- ${btn('print:'+i,I('print')+' In đề trắng','btn outline')}<p class="tiny">Bài thi tự nộp khi hết giờ. Nếu đóng trang, đồng hồ vẫn tính và kết quả được cập nhật khi mở lại. Đáp án và thang điểm gợi ý sẽ hiện sau khi nộp. Các bài luyện riêng có thể xem lời giải ngay.</p></aside></div>`
-}
-function noteBox(id,closed=false){
- const note=db.draft[id]||''
- return `<label class="scratch"><span>${I('pen',16)} ${closed?'Bài ghi của bạn':'Ghi nháp'}<small>${closed?'':memory?'Chỉ giữ trong phiên':'Tự lưu trên máy'}</small></span>${closed?`<p class="pre">${esc(note||'Không có ghi chú. Đối chiếu với bài vẽ trên giấy.')}</p>`:`<textarea rows="4" data-note="${id}" placeholder="Vẽ sơ đồ trên giấy. Ghi lại tên lớp, bội số, luồng hoặc viết câu trả lời ở đây…">${esc(note)}</textarea>`}</label>`
-}
-const describe=q=>q.i!==undefined?`<p class="lead">${cases[q.i].story}</p>`:''
-function study(q){
- current=q
- const arr=pool(),n=arr.indexOf(q),next=n>=0&&arr.length>1?arr[(n+1)%arr.length]:questions[(questions.indexOf(q)+1)%questions.length]
- main.innerHTML=`<div class="narrow"><div class="row">${back(from,from=='learn'?'Danh sách bài':from=='saved'?'Đã lưu':from=='refs'?'Tài liệu':from.startsWith('paper')?'Tổng quan đề':'Bộ đề thi')}${flag(q.id)}</div>
- <div class="row smallline">${pill(types[q.t])} ${q.ref}</div><h1>${q.topic}</h1>${describe(q)}<div class="panel pad">${task(q)}${noteBox(q.id)}${(q.t<4||q.img)?boardLink(q.id):''}
- <div class="actions">${btn('solve',I('book')+' Xem lời giải')}${btn('go:study/'+next.id,'Bài tiếp '+I('arrow'),'btn outline')}</div></div><div id="solution"></div></div>`
-}
-function showSolution(){
- const q=current
- showAns=!showAns
- $('[data-act="solve"]').innerHTML=I('book')+(showAns?' Ẩn lời giải':' Xem lời giải')
- $('#solution').innerHTML=showAns?`<section class="panel pad answer"><h2>${q.img&&q.img!=='mvc'?'Bài làm của bạn':'Lời giải tham khảo'}</h2>${answer(q)}
- <div class="actions">${btn('rate:1',I('check')+' Đã nắm')}${btn('rate:2',I('repeat')+' Cần ôn lại','btn outline')}</div></section>`:''
- if(showAns)$('#solution').scrollIntoView({block:'start'})
-}
-function start(i){
- db.exam[i]={end:Date.now()+5400000,closed:false,ticks:[],pos:0,seen:[true],scored:false}
- for(let t=0;t<5;t++){delete db.draft[`x${i}-${t}`];eraseBoard('x'+i+'-'+t)}
- save();go('run/'+i)
-}
-function submit(i,time=false){
- let e=db.exam[i]
- if(!e||e.closed)return
- e.closed=true;e.expired=time;e.pos=0;save();modal.close()
- if(time)toast('Đã hết 90 phút. Bài đã được lưu.')
- if(route[0]==='run'&&+route[1]===i)go('review/'+i)
- else render()
-}
-function exam(i){
- const e=db.exam[i],c=cases[i],t=e.pos,done=e.closed,q=examQ(i,t),self=q.a||checks[t]
- main.innerHTML=`<div class="row examtop">${back('paper/'+i,'Đề '+fmt(i)+' • '+c.title)}${done?pill(e.expired?'Đã hết giờ':'Đã nộp','ok'):`<div class="watch countDown">${I('clock')} <span id="timer">${timelabel(tm(e))}</span></div>`}</div>
- <div class="take"><aside class="panel sheet"><h3>${done?'Tự chấm bài':'Phiếu làm bài'}</h3>
- <div class="qnav">${types.slice(0,5).map((s,k)=>btn('pos:'+k,`<b>${k+1}</b><span>${s}</span>${done?`<small class="per">${e.ticks.slice(k*4,k*4+4).filter(Boolean).length/2}</small>`:e.seen[k]?I('check',14):''}`,k===t?'active':'')).join('')}</div>
- ${done?`<strong class="total">${grade(e).toLocaleString('vi')} / 10</strong><p class="tiny">Mỗi ý chọn được 0,5 điểm. Đây là thang gợi ý để tự chấm.</p>${btn('score','Lưu điểm','btn')}`:`<p class="tiny">Dấu ✓ là câu đã mở. Thời gian vẫn chạy khi bạn rời trang.</p>${btn('submit','Nộp bài','btn')}`}</aside>
- <article class="panel pad"><div class="row smallline">Câu ${t+1} / 5 &nbsp; · &nbsp; ${types[t]} ${pill('2 điểm')}</div>
- <p>${c.story}</p>${task(q)}${noteBox('x'+i+'-'+t,done)}${t<4?boardLink('x'+i+'-'+t,done):''}
- ${done?`<div class="answer"><h2>Lời giải tham khảo</h2><p class="tiny">${q.ref}</p>${answer(q)}<div class="grading"><h3>Đánh dấu những ý bạn làm đúng</h3>${self.map((v,k)=>`<label><input type="checkbox" data-tick="${t*4+k}" ${e.ticks[t*4+k]?'checked':''}><span>${q.a?'Ý '+(k+1)+' · '+v:v}</span></label>`).join('')}</div></div>`:''}
- <div class="row navbottom">${btn('pos:'+(t-1),I('back')+' Câu trước','btn outline',!t?'disabled':'')}${t<4?btn('pos:'+(t+1),'Câu tiếp '+I('arrow')):btn(done?'score':'submit',done?'Lưu điểm':'Nộp bài')}</div></article></div>`
-}
 function sheets(){
  return aid.map(([h,...s],i)=>`<article class="a4"><div class="row smallline">EC312.R12 &nbsp; · &nbsp; Mặt ${i+1} / 4</div><h2>${h}</h2>${sketch(i)}${s.map((v,j)=>j%2?`<p>${v}</p>`:`<h3>${v}</h3>`).join('')}<footer>Ôn thi cuối kỳ · Bản tham khảo để chép tay</footer></article>`).join('')
 }
@@ -816,13 +669,13 @@ function render(){
  let old=route
  route=(location.hash.slice(1)||'home').split('/')
  if(route[0]==='study'&&old.length&&old[0]!=='study')from=old.join('/')
- modal.close();header();showAns=false
+ modal.close();header()
  let [pg,s]=route,i=Number(s)
- Object.values(db.exam).forEach(e=>{if(!e.closed&&!tm(e)){e.closed=true;e.expired=true;e.pos=0;save()}})
- if(pg==='paper'&&cases[i])paperView(i)
- else if(['run','review'].includes(pg)&&cases[i]&&db.exam[i])exam(i)
+ paperUI.checkExpired()
+ if(pg==='paper'&&cases[i])paperUI.paper(i)
+ else if(['run','review'].includes(pg)&&cases[i]&&db.exam[i])paperUI.exam(i)
  else if(pg==='learn')learn()
- else if(pg==='study'&&getQ(s))study(getQ(s))
+ else if(pg==='study'&&getQ(s))paperUI.study(getQ(s),from)
  else if(pg==='saved')saved()
  else if(pg==='aid')main.innerHTML=title('Sổ tay 4 mặt A4','Bài 7 cho phép 2 tờ A4 viết tay hai mặt. Dùng bản in này để học và chọn nội dung chép tay.',btn('aidprint',I('print')+' In bản tham khảo'))+`<div class="sheets">${sheets()}</div>`
  else if(pg==='refs')references()
@@ -838,11 +691,10 @@ window.addEventListener('afterprint',()=>document.body.classList.remove('printin
 document.addEventListener('click',ev=>{
  const el=ev.target.closest('[data-act]')
  if(!el)return
- let [a,v]=el.dataset.act.split(':'),i=Number(v),j=+route[1],e=db.exam[j]
+ if(el.closest('#exam-root,[data-exam-dialog]')&&!el.dataset.act.startsWith('practice:'))return
+ let [a,v]=el.dataset.act.split(':'),i=Number(v)
  switch(a){
  case 'go':go(v);break
- case 'board':openBoard(v,false);break
- case 'see':openBoard(v,true);break
  case 'close':modal.close();break
  case 'mark':
  if(db.marks[v])delete db.marks[v];else db.marks[v]=1
@@ -858,35 +710,14 @@ document.addEventListener('click',ev=>{
  case 'topic':topic=v;term='';go('learn');break
  case 'practice':{const [p,t]=v.split(',').map(Number);topic=''+t;term='';go('study/'+examQ(p,t).id);break}
  case 'random':{let arr=pool();if(arr.length)go('study/'+arr[Math.floor(Math.random()*arr.length)].id);else toast('Không có bài trong bộ lọc hiện tại.');break}
- case 'solve':showSolution();break
- case 'rate':db.done[current.id]=i;save();toast(i===1?'Đã ghi nhận bài đã nắm':'Đã thêm vào mục Cần ôn lại');el.parentElement.querySelectorAll('button').forEach(b=>b.className=b===el?'btn':'btn outline');break
- case 'zoom':pop(getQ(v).topic,`<div class="pan">${diagram(getQ(v))}</div><p class="tiny">Cuộn để xem toàn hình. Có thể phóng to thêm bằng trình duyệt.</p>`,true);break
  case 'structure':pop('Cấu trúc đề thi',`<p>Theo Bài 7 trang 4, đề tự luận song ngữ Việt – Anh, làm trong 90 phút. Bạn có thể trả lời bằng tiếng Việt hoặc tiếng Anh. Được dùng hai tờ A4 viết tay cả hai mặt.</p><h3>Gợi ý chia thời gian</h3>${table([['Đọc và gạch dữ kiện','5 phút'],['Kiến trúc hệ thống','15 phút · 2 điểm'],['Use Case','12 phút · 2 điểm'],['Class Diagram','20 phút · 2 điểm'],['Sequence Diagram','20 phút · 2 điểm'],['Tự luận','13 phút · 2 điểm'],['Soát lỗi','5 phút']])}<p class="tiny">Bốn sơ đồ chiếm 8 điểm, tự luận 2 điểm. Thứ tự và cách chia từng câu dựa trên OnTap1. Thời gian mỗi câu và tiêu chí tự chấm là gợi ý.</p>${btn('go:aid','Xem sổ tay 4 mặt '+I('arrow'))}`);break
- case 'start':start(i);break
- case 'redo':pop('Làm lại đề '+fmt(i),`<p>Lần làm mới sẽ thay phần nháp và điểm cũ của riêng đề này.</p><div class="actions">${btn('start:'+i,'Bắt đầu lại')}${btn('close','Giữ bài cũ','btn outline')}</div>`);break
- case 'pos':e.pos=i;e.seen[i]=true;save();render();break
- case 'submit':pop('Nộp bài thi thử?',`<p>Bạn đã mở ${e.seen.filter(Boolean).length}/5 câu. Sau khi nộp, bạn có thể xem từng sơ đồ và tự chấm theo thang 10.</p><div class="actions">${btn('confirm','Nộp và xem lời giải')}${btn('close','Làm tiếp','btn outline')}</div>`);break
- case 'confirm':submit(j);break
- case 'score':e.scored=true;save();pop('Đã lưu điểm '+grade(e).toLocaleString('vi')+'/10',`<p>Điểm dựa trên các ý bạn tự đánh dấu. Bạn có thể tiếp tục chỉnh từng câu.</p>${table(types.slice(0,5).map((s,k)=>[s,e.ticks.slice(k*4,k*4+4).filter(Boolean).length/2+' / 2']))}<div class="actions">${btn('go:home','Về bộ đề')}${btn('close','Xem lại','btn outline')}</div>`);break
- case 'print':printPage(i);break
  case 'aidprint':printPage();break
  }
 })
 document.addEventListener('input',ev=>{
  const b=ev.target
  if(b.id==='search'){term=b.value;found()}
- if(b.dataset.note){db.draft[b.dataset.note]=b.value;save()}
- if(b.dataset.tick){
-  const e=db.exam[route[1]];e.ticks[+b.dataset.tick]=b.checked;save()
-  $('.total').textContent=grade(e).toLocaleString('vi')+' / 10'
-  $$('.per')[e.pos].textContent=e.ticks.slice(e.pos*4,e.pos*4+4).filter(Boolean).length/2
- }
 })
-setInterval(()=>{for(let [id,e] of Object.entries(db.exam)){
- if(e.closed)continue
- if(!tm(e))submit(+id,true)
- else if(route[1]===id&&$('#timer'))$('#timer').textContent=timelabel(tm(e))
-}},1000)
 window.addEventListener('hashchange',render)
 render()
 

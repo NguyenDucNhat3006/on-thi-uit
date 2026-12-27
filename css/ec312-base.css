@@ -213,7 +213,7 @@ textarea{width:100%;resize:vertical;margin-top:8px;min-height:112px;background:v
 
 .answer{scroll-margin:18px;margin-top:22px}
 .fig{margin:18px 0 24px;background:#fff;border-radius:10px;border:1px solid var(--edge);text-align:center;padding:12px}
-.fig>svg,.fig img{display:block;width:100%;max-height:730px;object-fit:contain}
+.fig>svg,.fig>.diagram-source>svg,.fig img{display:block;width:100%;max-height:730px;object-fit:contain}
 .fig .mini{margin-top:10px}
 
 .steps{counter-reset:step;list-style:none;padding:0}

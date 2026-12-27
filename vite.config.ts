@@ -29,7 +29,7 @@ export default defineConfig({
         const styles = page === 'index' ? ['index'] : [page + '-base', 'shared', page]
         const links = [...styles, 'sync', 'uit'].map(
           (k) =>
-            `<link rel="stylesheet" href="css/${k}.css?v=${k === 'uit' ? 4 : k === 'sync' ? 3 : 2}">`,
+            `<link rel="stylesheet" href="css/${k}.css?v=${k === 'uit' ? 4 : k === 'sync' || k === 'ec312-base' ? 3 : 2}">`,
         )
         links.push(
           '<link rel="modulepreload" href="js/firebase-driver.js?v=4">',

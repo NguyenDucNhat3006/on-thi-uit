@@ -1,3 +1,4 @@
+import { mount } from '../exams/shared'
 import type { ReactNode, ComponentType } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
@@ -81,13 +82,13 @@ function Subject({ id }: { id: EngineId }) {
     </>
   )
 }
-// The question engines own their answer and timer DOM. React owns the shell and
-// the current overview. Release the nested root when an engine opens a paper.
-export function boot<Props extends object>(
+// Keep the shared header in place as course routes replace the content outlet.
+export function boot<Props extends object, Exam>(
   id: EngineId,
   src: string,
   art: ReactNode,
   Overview: ComponentType<Props & { art: ReactNode }>,
+  exam: Exam,
 ) {
   initializeHistory(id)
   const shell = createRoot(document.body)
@@ -95,15 +96,7 @@ export function boot<Props extends object>(
   function overview(props: Props) {
     const node = document.getElementById('overview')!
     node.style.display = 'contents'
-    const root = createRoot(node)
-    flushSync(() => root.render(<Overview {...props} art={art} />))
-    const observer = new MutationObserver(() => {
-      if (!node.isConnected) {
-        observer.disconnect()
-        root.unmount()
-      }
-    })
-    observer.observe(node.parentElement!, { childList: true })
+    mount(<Overview {...props} art={art} />, node)
   }
   const icon = (name: SymbolName) =>
     `<svg class="u-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[name]}"/></svg>`
@@ -120,7 +113,7 @@ export function boot<Props extends object>(
       if (e.target instanceof Element && e.target.closest('[data-ui-theme]')) flip()
     })
   Object.assign(window, {
-    UIT: Object.freeze({ icon, theme, flip, modeButton, courseHistory, remember, overview }),
+    UIT: Object.freeze({ icon, theme, flip, modeButton, courseHistory, remember, overview, exam }),
   })
   // Classic scripts allow existing inline quiz handlers to keep their lexical scope.
   const script = document.createElement('script')
