@@ -1907,7 +1907,7 @@ $('.nav').innerHTML=nav.map(([u,t,k])=>btn('go '+u,t,k,u==active?'on':'',u==acti
 $('.tools').innerHTML=ib('search','search','Tìm kiếm (Ctrl K)')+ib('go saved','save','Đã đánh dấu',countSaved()>0)+btn('prints','<span>In tài liệu</span>','print')+UIT.modeButton()
 let body
 try{switch(view){
-case 'home':body=home();break
+case 'home':body='<div id="overview"></div>';break
 case 'study':body=study(+a||0,+b);break
 case 'tax':body=tax();break
 case 'saved':body=saved();break
@@ -1921,6 +1921,7 @@ case 'sources':body=sources();break
 default:return go('home')
 }}catch(e){console.error(e);body=`<div class="box stack">Mục này không khả dụng. ${back()}</div>`}
 app.innerHTML=(failed?'<p class="notice">Trình duyệt đang chặn lưu cục bộ. Tiến độ chỉ có trong tab này.</p>':'')+body
+if(view==='home')home()
 if(keep)scrollTo(0,y);else if(view==='study'&&b!==undefined&&$('#note'+b))$('#note'+b).scrollIntoView({block:'start'});else scrollTo(0,0)
 if(view==='exam'&&state.runs[a]&&!state.runs[a].end){tick();timer=setInterval(tick,500)}
 }
@@ -1928,30 +1929,15 @@ function chapter(c){const [i,col,p]=colors[c],d=doneN(c),l=items(c).length
 return `<button class="chapter" data-a="go study ${c}" style="--c:${col};--p:${p}"><span class="tile">${icon(i)}</span><span class="grow"><span>Chương ${c}</span><strong>${titles[c]}</strong></span><small>${d?d+' / '+l+' đã nhớ':l+' chủ đề'}</small><span class="arr">${icon(d===l?'check':'next')}</span></button>`}
 function index(){return `<div class="list">${titles.slice(1).map((_,i)=>chapter(i+1)).join('')}</div>`}
 function home(){
- const n=doneN(),resume=Object.keys(state.runs).find(k=>!state.runs[k].end&&/^\d+$/.test(k))
- const rows=titles.slice(1).map((title,i)=>{
-   const c=i+1,done=doneN(c),total=items(c).length
-   const active=done>0 || items(c).some(x=>Object.hasOwn(state.q,x.id))
-   return UIT.entry({i,title:'Chương '+c+' · '+title,style:'chapter',action:`data-a="go study ${c}"`,
-     meta:[['book',total+' chủ đề'],['check',done+' đã nhớ'],['paper','Slide chương '+c]],
-     status:done===total?'Đã nhớ':active?'Đang ôn':'Chưa ôn',
-     kind:done===total?'done':active?'active':'new',label:done===total?'Ôn lại':active?'Tiếp tục':'Bắt đầu'})
+ const resume=Object.keys(state.runs).find(k=>!state.runs[k].end&&/^\d+$/.test(k))
+ UIT.overview({
+  chapters:titles.slice(1).map((title,i)=>{
+   const c=i+1,done=doneN(c),list=items(c)
+   return {title,total:list.length,done,active:done>0||list.some(x=>Object.hasOwn(state.q,x.id))}
+  }),
+  resume,last:Number(state.last)||1,known:doneN(),total:notes.length,submitted:runN(),tests:tests.length,
+  wrong:wrong().length,saved:countSaved(),correct:correct(),cases:cases.length
  })
- const progress=UIT.progress(n,notes.length,'Chủ đề đã nhớ','Đề đã nộp',runN()+' / '+tests.length,
-   UIT.quick('Câu trả lời sai','wrong',4,'data-a="go practice wrong"',wrong().length)+
-   UIT.quick('Nội dung đã lưu','save',3,'data-a="go saved"',countSaved()),'Đã nhớ')
- const extra=UIT.panel('Ôn tập trọng tâm',
-   UIT.quick('Trắc nghiệm','mc',0,'data-a="go practice"',correct()+' đúng')+
-   UIT.quick('Tình huống tự luận','pen',1,'data-a="go practice case"',cases.length)+
-   UIT.quick('Chuyên đề thuế','book',2,'data-a="go tax"')+
-   UIT.quick('Bài tính thuế','calc',3,'data-a="go math"')+
-   UIT.quick('Bài mẫu trên lớp','paper',4,'data-a="go practice sample"'))
- const guide=UIT.panel('Phân bổ 60 phút','<p><b>3 phút</b> đọc đề, xác định chủ thể và mốc thời gian.</p><p><b>54 phút</b> cho 3 câu, mỗi ý khoảng 6 phút.</p><p><b>3 phút</b> soát đủ 9 ý và căn cứ.</p><p>Được mang tài liệu giấy. Không dùng tài liệu điện tử trong phòng thi.</p>')
- return UIT.cover('EC229','Pháp luật trong thương mại điện tử','Ôn thi cuối kỳ Pháp luật',
-   '6 chương · 12 đề thi thử · 3 câu tự luận trong 60 phút',
-   [[n?'Tiếp tục ôn tập':'Bắt đầu ôn tập','book','data-a="go study '+(Number(state.last)||1)+'"'],
-    [resume?'Tiếp tục thi':'Thi thử 60 phút','clock','data-a="go '+(resume?'exam '+resume:'exams')+'"']])+
-   UIT.overview('Nội dung ôn tập',rows,progress+extra+guide,[['all','Tất cả trạng thái'],['new','Chưa ôn'],['active','Đang ôn'],['done','Đã nhớ']])
 }
 function note(x,open=false){return `<details id="note${x.id}" class="topic jump" ${open?'open':''}><summary><span class="${state.known[x.id]?'ok':'arr'}">${icon(state.known[x.id]?'check':'circle')}</span><span class="grow">${x.t}</span><span class="arr">${icon('next')}</span></summary><div class="body"><p>${x.a}</p><p class="hint">${x.ex}</p><div class="ref">${x.r}</div><div class="line"><div class="flex">${btn('slide '+x.c+' '+parseInt(x.p),'C'+x.c+' · PDF tr. '+x.p,'out','text')}</div><div class="flex">${mark('n'+x.id)}${learn(x.id)}</div></div></div></details>`}
 function learn(i){return btn('learn '+i,state.known[i]?'Đã nhớ':'Đánh dấu đã nhớ','check',state.known[i]?'ghost sm done':'ghost sm')}
@@ -2137,18 +2123,7 @@ render()
 ;
 (() => {
  const id='EC229'
- const pick=()=>document.querySelector('details.uit-pick')
- const menu=()=>document.querySelector('.uit-bar .uit-nav')
- document.addEventListener('click',e=>{if(!e.target.closest('details.uit-pick')&&pick())pick().open=false})
- document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&pick()?.open){pick().open=false;pick().querySelector('summary').focus()}
- })
- document.addEventListener('focusin',e=>{if(!e.target.closest('.uit-pick')&&pick())pick().open=false})
- const remember=path=>{
-   try{studyStore.setItem('uit.last-subject',JSON.stringify({id,path}))}catch{}
-   const nav=menu(),active=nav?.querySelector('.current,.on,.active')
-   if(nav&&active&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=active.offsetLeft-nav.offsetLeft-(nav.clientWidth-active.offsetWidth)/2
- }
+ const remember=path=>UIT.remember(id,path)
  const replace=path=>{
    if(location.hash.slice(1)!==path)history.replaceState(null,'','#'+path)
    remember(path)

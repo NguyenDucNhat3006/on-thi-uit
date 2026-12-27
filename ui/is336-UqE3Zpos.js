@@ -2225,31 +2225,20 @@ let page=0,practice,mode='',deck,pos,round,timer,caseId;
 function frame(n,html){page=n;document.body.classList.toggle('lock',!!S.live);$('#menu').innerHTML=names.map((t,i)=>btn(UIT.icon(['home','book','mc','calc','layers','pen','clock','wrong','paper'][i])+t,'go('+i+')',i===n?'current':'')).join('');$('#crumb').textContent='IS336.R12　/　'+names[n];$('#clock').textContent=S.live?'':memory?'Chỉ lưu trong phiên':'Lưu trên trình duyệt này';app.innerHTML=html;scrollTo(0,0)}
 function go(n){if(S.live)return run();[home,book,quiz,calc,lab,essay,exams,errors,source][n]()}
 function home(){
- const num=sum(S.seen),miss=sum(S.wrong),best=S.history.filter(x=>x.checked).map(x=>x.total)
- const right=D.q.filter((_,i)=>S.seen[i]&&!S.wrong[i]).length
- const rows=D.t.map((t,i)=>{
-   const list=ids(i),n=list.filter(k=>S.seen[k]&&!S.wrong[k]).length
-   const active=list.some(k=>S.seen[k]||S.wrong[k]),done=n===list.length
-   return UIT.entry({i,title:t,meta:[['mc',list.length+' câu trắc nghiệm'],['check',n+' câu đúng']],
-     action:`onclick="startQ(ids(${i}))"`,status:done?'Đã đúng hết':active?'Đang ôn':'Chưa làm',
-     kind:done?'done':active?'active':'new',label:active?'Luyện lại':'Bắt đầu'})
+ const best=S.history.filter(x=>x.checked).map(x=>x.total)
+ frame(0,'<div id="overview"></div>')
+ UIT.overview({
+   topics:D.t.map((title,i)=>{
+    const list=ids(i),right=list.filter(k=>S.seen[k]&&!S.wrong[k]).length
+    return {title,right,total:list.length,active:list.some(k=>S.seen[k]||S.wrong[k]),start:()=>startQ(ids(i))}
+   }),
+   seen:sum(S.seen),wrong:sum(S.wrong),right:D.q.filter((_,i)=>S.seen[i]&&!S.wrong[i]).length,
+   total:D.q.length,essays:D.e.length,cases:D.cases.length,terms:D.term.length,saved:sum(S.stars),
+   best:best.length?Math.max(...best).toFixed(1):null,
+   practice:()=>startQ(core(),10), exams:()=>exams(), errors:()=>errors(),
+   stars:()=>sum(S.stars)?startQ(Object.keys(S.stars).map(Number)):quiz(),
+   essay:()=>essay(),calc:()=>calc(),lab:()=>lab(),abc:()=>book(1),cards:()=>book(3),outline:()=>courseMap()
  })
- const progress=UIT.progress(num,D.q.length,'Câu đã làm','Trả lời đúng',right+' / '+D.q.length,
-   UIT.quick('Sổ sai','wrong',4,'onclick="errors()"',miss)+
-   UIT.quick('Câu đã lưu','save',3,sum(S.stars)?'onclick="startQ(Object.keys(S.stars).map(Number))"':'onclick="quiz()"',sum(S.stars)))
- const more=UIT.panel('Ôn tập trọng tâm',
-   UIT.quick('Tự luận và tình huống','pen',1,'onclick="essay()"',D.e.length+D.cases.length)+
-   UIT.quick('Bài tính và định khoản','calc',2,'onclick="calc()"')+
-   UIT.quick('Luyện nghiệp vụ','layers',3,'onclick="lab()"')+
-   UIT.quick('Kế toán ABC','paper',4,'onclick="book(1)"')+
-   UIT.quick('Thẻ ghi nhớ','cards',0,'onclick="book(3)"',D.term.length)+
-   UIT.quick('Bám sát đề cương','book',5,'onclick="courseMap()"'))
- const exam=UIT.panel('Thi thử 75 phút','<p>4 đề cố định gồm 140 câu trắc nghiệm không lặp. Trắc nghiệm 7 điểm, tự luận và tình huống 3 điểm. Không dùng tài liệu.</p>'+
-   (best.length?'<p>Điểm cao nhất <b>'+Math.max(...best).toFixed(1)+'/10</b></p>':''))
- frame(0,UIT.cover('IS336','Hoạch định nguồn lực doanh nghiệp','Ôn thi cuối kỳ ERP',
-   '4 đề thi thử · '+D.q.length+' câu trắc nghiệm · '+D.e.length+' câu tự luận',
-   [['Luyện 10 câu','zap','onclick="startQ(core(),10)"'],['Chọn đề thi','paper','onclick="exams()"']])+
-   UIT.overview('Luyện theo chủ đề',rows,progress+more+exam))
 }
 const core=()=>D.papers.flat();
 function book(i=0){frame(1,head('Sổ tay ERP')+opts(['Ba quy trình','Kế toán ABC','Bản đồ kiến thức','Thẻ nhớ'].map((x,k)=>btn(x,'book('+k+')',k===i?'sel':'')).join(''))+'<div id=reader></div>');if(i===3){deck=mix(range(D.term.length));pos=0;return flash()}
@@ -2392,18 +2381,7 @@ setInterval(tick,1000);
 ;
 (() => {
  const id='IS336'
- const pick=()=>document.querySelector('details.uit-pick')
- const menu=()=>document.querySelector('.uit-bar .uit-nav')
- document.addEventListener('click',e=>{if(!e.target.closest('details.uit-pick')&&pick())pick().open=false})
- document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&pick()?.open){pick().open=false;pick().querySelector('summary').focus()}
- })
- document.addEventListener('focusin',e=>{if(!e.target.closest('.uit-pick')&&pick())pick().open=false})
- const remember=path=>{
-   try{studyStore.setItem('uit.last-subject',JSON.stringify({id,path}))}catch{}
-   const nav=menu(),active=nav?.querySelector('.current,.on,.active')
-   if(nav&&active&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=active.offsetLeft-nav.offsetLeft-(nav.clientWidth-active.offsetWidth)/2
- }
+ const remember=path=>UIT.remember(id,path)
  const path=()=>location.hash.slice(1)
  const route=()=>path().split('/')
  const valid=(n,max)=>Number.isInteger(n)&&n>=0&&n<max

@@ -1,4 +1,4 @@
-# Ôn thi UIT · Học kỳ 5
+# Ôn thi UIT 2.0 · Học kỳ 5
 
 [Chọn môn học](https://nguyenducnhat3006.github.io/on-thi-uit/)
 
@@ -36,16 +36,40 @@ Trước khi rời máy, chờ **Đã đồng bộ** rồi chọn **Máy tạm �
 
 [Xem cách lưu và đồng bộ dữ liệu](src/README.md)
 
-## Chạy trên máy
+## Chạy bản 2.0 trên máy
 
-Từ thư mục repo, chạy lệnh sau rồi mở [localhost](http://localhost:8000/).
+Cài Node.js 22.12 trở lên và chạy từ thư mục gốc của repo.
 
 ```sh
-python -m http.server 8000 --bind 127.0.0.1
+npm ci
+npm run dev
 ```
 
-## Triển khai
+Vite in địa chỉ mở trang trong trình duyệt. Lệnh `npm run check` kiểm tra TypeScript. Để xem bản tối ưu, chạy `npm run build` rồi `npm run preview`. Thư mục `dist/` chứa đủ sáu trang, mã giao diện và học liệu.
 
-GitHub Pages xuất bản trực tiếp từ thư mục gốc của nhánh `main`. Mỗi trang HTML dùng các tệp trong `css/` và `js/`. Thư mục `assets/` chứa sơ đồ và slide theo môn. Các liên kết học liệu bên ngoài có thể yêu cầu đăng nhập UIT.
+## Cấu trúc
+
+- `app/home/` chứa trang chủ React, tìm kiếm và tổng hợp tiến độ.
+- `app/shared/` chứa thanh điều hướng, lịch sử trình duyệt, bộ lọc, giao diện sáng tối và các thành phần dùng chung.
+- `app/ml/` chứa phần tự luận Máy học, đọc lời giải và in PDF. `app/courses/` chứa bốn trang tổng quan còn lại.
+- `app/engines/` giữ các bộ câu hỏi, đồng hồ, chấm bài và vẽ sơ đồ bằng JavaScript. Vite chỉ tải bộ tương ứng khi mở môn đó. React quản lý khung trang và tổng quan. Khi vào bài, từng môn quản lý vùng làm bài riêng.
+- `css/` và `assets/` chứa giao diện, slide và sơ đồ. Các liên kết học liệu bên ngoài có thể yêu cầu đăng nhập UIT.
+- `js/` chứa bộ lưu và đồng bộ hiện có. Xem [cách kiểm thử Firebase](src/README.md) trước khi sửa phần này.
+
+Giữ nguyên tên tệp HTML, đường dẫn sau dấu `#` và các khóa lưu khi nâng cấp. Mở riêng một câu hỏi từ kết quả tìm kiếm sẽ thêm trang tổng quan môn vào lịch sử. Chuyển câu trong cùng hoạt động chỉ cập nhật vị trí hiện tại.
+
+## Kiểm thử và phát hành
+
+GitHub Pages phục vụ thư mục gốc của nhánh `main`. Chạy `npm run release` để biên dịch và cập nhật sáu tệp HTML cùng thư mục `ui/` tại gốc repo. Lệnh này chỉ chuẩn bị tệp trên máy. Sửa mã trong `app/` rồi biên dịch lại khi cần thay đổi giao diện.
+
+Chạy các kiểm thử sau với Python, Playwright và Google Chrome. Chúng sử dụng hồ sơ trình duyệt tạm, chặn kết nối đăng nhập và không đụng tới tài khoản của bạn.
+
+```sh
+python -m pip install playwright
+python src/test-navigation.py
+python src/test-upgrade.py
+```
+
+Bài kiểm tra nâng cấp dùng Git để đọc bản `b95ed8a` trong lịch sử repo, tạo bài làm trên bản cũ rồi mở bản mới tại cùng địa chỉ. Cần bản sao repo có commit này. Sau khi kiểm tra, commit cả mã nguồn và tệp phát hành, rồi đẩy lên `main` để GitHub Pages cập nhật.
 
 Tài liệu ôn tập cá nhân, dùng để tham khảo và đối chiếu với nội dung giảng viên cung cấp.

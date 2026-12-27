@@ -260,7 +260,7 @@ const pad=n=>String(n).padStart(2,'0'), fmt=n=>Number(n.toFixed(2)).toLocaleStri
 const rand=a=>{let b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 const series=(n,from=0)=>Array.from({length:n},(_,i)=>i+from)
 const all=series(210),ess=series(18,210),codes=['Kiến thức nền tảng','Thu hút khách hàng','Giữ chân và giá trị','Dữ liệu và dịch vụ','Triển khai CRM','Tình huống tổng hợp']
-const nameOf=i=>'Đề '+pad(i+1)+' · '+codes[i], colors=['#3766f7','#8a59e6','#00a384','#ec8b27','#dd588c','#378bce']
+const nameOf=i=>'Đề '+pad(i+1)+' · '+codes[i]
 const key='ec213.crm.study.1'
 let db={done:[],active:{},saved:[],errors:[],known:[],dark:false},volatile=false
 try{Object.assign(db,JSON.parse(studyStore.getItem(key)||'{}'))}catch{volatile=true}
@@ -280,39 +280,24 @@ function header(){
 }
 function view(html,top=true){header();main.innerHTML=(volatile?'<p class="notice">Trình duyệt không cho lưu lâu dài. Dữ liệu chỉ được giữ khi trang còn mở.</p>':'')+html+`<footer><button onclick="sourcesInfo()">${I('info')} Tài liệu tham khảo và cách tính điểm</button></footer>`;if(top)window.scrollTo(0,0)}
 function navTo(i){D.close();cur=null;review=false;page=i;[home,chapters,flash,historyView][i]()}
-const fileIcon=i=>`<span class="file" style="--t:${colors[i]}"><svg viewBox="0 0 40 44" aria-hidden="true"><path d="M7 7Q7 3 11 3H25L34 12V37Q34 41 30 41H11Q7 41 7 37Z" fill="currentColor"/><path d="M24 3V10Q24 13 27 13H34Z" fill="white" opacity=".62"/><path d="M14 20h13m-13 6h13m-13 6h8" fill="none" stroke="white" stroke-linecap="round" stroke-width="2.4"/></svg></span>`
 const meta=(n=35,m=3,time=60)=>`<div class="meta">${n?`<span>${I('mc')}${n} trắc nghiệm</span>`:''}${m?`<span>${I('pen')}${m} tự luận</span>`:''}${time?`<span>${I('clock')}${time} phút</span>`:''}</div>`
-const line=(label,k,color,click,num)=>`<button class="line" onclick="${click}"><span class="sq tint" style="--t:${color}">${I(k)}</span>${label}<span class="end">${num!=null?`<span class="num">${num}</span>`:''}</span>${I('go')}</button>`
 function home(){
  rememberCrm("home")
- let exams=db.done.filter(s=>s.exam),count=new Set(exams.filter(s=>s.code>=0).map(s=>s.code)).size,pct=Math.round(100*count/6)
- let graded=exams.filter(complete),avg=graded.length?fmt(graded.reduce((v,s)=>v+score(s),0)/graded.length):'—'
- view(`<section class="hero">${$('art').innerHTML}
- <div class="code"><em>EC213</em><span>Quản trị quan hệ khách hàng và nhà cung cấp</span></div>
- <h1>Ôn thi cuối kỳ CRM</h1>
- <p>6 đề thi thử · 210 câu trắc nghiệm · 18 câu tự luận</p>
- <div class="actions">${btn('Làm đề ngẫu nhiên',"prepare(-1)",'primary','shuffle')}${btn('Luyện nhanh',"quick()",'','zap')}</div></section>
- <div class="layout"><section><div class="between titlebar"><div class="flex"><h2>Danh sách đề thi</h2><span class="num" id="count">6</span></div>
- <select aria-label="Lọc đề thi" id="filter" onchange="filter=this.value;rows()"><option value="all">Tất cả trạng thái</option><option value="new">Chưa làm</option><option value="active">Đang làm</option><option value="done">Đã nộp</option></select></div><div class="stack" id="rows"></div></section>
- <aside class="stack"><section class="panel"><div class="between"><h3>Tiến độ của bạn</h3><span class="flexlabel blue">${I('chart')}</span></div>
- <div class="stat"><div class="ring" style="--pct:${pct}%"><div>${pct}%<small>Hoàn thành</small></div></div>
- <div class="lines"><span class="muted">Đề đã nộp</span><b>${count} / 6</b><span class="muted">Điểm trung bình</span><b>${avg} / 10</b></div></div>
- <hr>${line('Câu trả lời sai','wrong','var(--red)',"practice('errors')",db.errors.length)}${line('Câu đã lưu','save','var(--amber)',"practice('saved')",db.saved.length)}</section>
- <section class="panel"><h3>Ôn tập trọng tâm</h3><div class="topgap">${line('Luyện tự luận','pen','#9361ef',"practice('essay')",18)}${line('Bài tập tính toán','calc','#00a587',"practice('calc')",calculations.length)}${line('Ghép thuật ngữ','layers','#d97515',"extra('pairs')",30)}${line('Tình huống đúng / sai','mc','#cc5096',"extra('situations')",16)}${line('Thẻ ghi nhớ','cards','var(--blue)',"navTo(2)",45)}</div></section>
- ${Object.keys(db.active).length?`<section class="panel"><h3>Bài làm dở</h3>${Object.values(db.active).map(s=>line(esc(s.title),'history','var(--blue)',`resume('${safeCrmKey(s.key)}')`)).join('')}</section>`:''}
- </aside></div>`)
- $('filter').value=filter;rows()
-}
-function rows(){
- let n=0
- $('rows').innerHTML=codes.map((x,i)=>{
- let active=db.active['exam'+i],done=db.done.find(s=>s.code===i&&s.exam),state=active?'active':done?'done':'new'
- if(filter!='all'&&state!==filter)return ''
- n++
- let badge=active?'Đang làm':done?(complete(done)?fmt(score(done))+' / 10':'Đã nộp'):'Chưa làm'
- return `<article class="row">${fileIcon(i)}<div class="grow"><div class="rowtitle"><h3>${nameOf(i)}</h3><span class="pill tint" style="--t:${active?'var(--blue)':done?'var(--green)':'var(--soft)'}">${badge}</span></div>${meta(35,3,active?active.minutes:60)}</div>${btn((active?'Tiếp tục':done?'Làm lại':'Bắt đầu')+I('go'),'prepare('+i+')')}</article>`
- }).join('')||empty('Chưa có đề phù hợp','Bạn có thể đổi bộ lọc để xem các đề khác.','Xem tất cả',"filter='all';$('filter').value=filter;rows()")
- $('count').textContent=n
+ const exams=db.done.filter(s=>s.exam),graded=exams.filter(complete)
+ view('<div id="overview"></div>')
+ UIT.overview({
+   count:new Set(exams.filter(s=>s.code>=0).map(s=>s.code)).size,
+   avg:graded.length?fmt(graded.reduce((v,s)=>v+score(s),0)/graded.length):'—',
+   saved:db.saved.length,errors:db.errors.length,calculations:calculations.length,
+   papers:codes.map((_,i)=>{
+     const active=db.active['exam'+i],done=db.done.find(s=>s.code===i&&s.exam)
+     return {name:nameOf(i),minutes:active?active.minutes:60,kind:active?'active':done?'done':'new',
+       badge:active?'Đang làm':done?(complete(done)?fmt(score(done))+' / 10':'Đã nộp'):'Chưa làm'}
+   }),
+   drafts:Object.values(db.active).map(s=>({title:s.title,open:()=>resume(safeCrmKey(s.key))})),
+   filter,change:value=>{filter=value},
+   prepare,quick,practice,extra,flashcards:()=>navTo(2)
+ })
 }
 const empty=(title,txt,label,action)=>`<div class="panel empty">${I('book')}<h3>${title}</h3><p class="muted">${txt}</p>${btn(label,action,'primary')}</div>`
 function sourcesInfo(){
@@ -647,18 +632,7 @@ function safeCrmKey(value){
 ;
 (() => {
  const id='EC213'
- const pick=()=>document.querySelector('details.uit-pick')
- const menu=()=>document.querySelector('.uit-bar .uit-nav')
- document.addEventListener('click',e=>{if(!e.target.closest('details.uit-pick')&&pick())pick().open=false})
- document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&pick()?.open){pick().open=false;pick().querySelector('summary').focus()}
- })
- document.addEventListener('focusin',e=>{if(!e.target.closest('.uit-pick')&&pick())pick().open=false})
- const remember=path=>{
-   try{studyStore.setItem('uit.last-subject',JSON.stringify({id,path}))}catch{}
-   const nav=menu(),active=nav?.querySelector('.current,.on,.active')
-   if(nav&&active&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=active.offsetLeft-nav.offsetLeft-(nav.clientWidth-active.offsetWidth)/2
- }
+ const remember=path=>UIT.remember(id,path)
  const path=()=>location.hash.slice(1)
  const route=()=>path().split('/')
  const valid=(n,max)=>Number.isInteger(n)&&n>=0&&n<max

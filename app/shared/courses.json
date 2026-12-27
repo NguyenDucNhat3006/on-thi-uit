@@ -1,0 +1,32 @@
+{
+  "EC229": {
+    "name": "Pháp luật trong thương mại điện tử",
+    "time": "60 phút",
+    "desc": "6 chương · 12 đề thi thử",
+    "alias": "Luật TMĐT EC229.R11"
+  },
+  "IS336": {
+    "name": "Hoạch định nguồn lực doanh nghiệp",
+    "time": "75 phút",
+    "desc": "ERP · 152 câu trắc nghiệm",
+    "alias": "ERP IS336.R12"
+  },
+  "CS114": {
+    "name": "Máy học",
+    "time": "",
+    "desc": "10 câu gốc · 20 câu lý thuyết",
+    "alias": "Machine learning"
+  },
+  "EC312": {
+    "name": "Thiết kế hệ thống TMĐT",
+    "time": "90 phút",
+    "desc": "129 bài luyện · 12 đề thi thử",
+    "alias": "Thiết kế hệ thống thương mại điện tử EC312.R12"
+  },
+  "EC213": {
+    "name": "Quản trị quan hệ khách hàng và nhà cung cấp",
+    "time": "60 phút",
+    "desc": "CRM · 14 chương · 6 đề thi thử",
+    "alias": "CRM SRM Quản trị quan hệ khách hàng và nhà cung cấp Customer Relationship Management"
+  }
+}

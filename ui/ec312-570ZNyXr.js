@@ -686,7 +686,7 @@ const names=['Bộ đề thi','Luyện theo dạng','Sổ tay 4 mặt','Tài li�
 function header(){
  UIT.theme(db.dark)
  const active={paper:0,run:0,review:0,study:1}[route[0]]??pagesNav.indexOf(route[0])
- $('#header').innerHTML=`<div class="uit-bar"><div class="uit-first"><a class="uit-home" title="Về trang chủ" aria-label="Trang chủ" href="./"><span><svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="M1.7 9 12 3.5 22.3 9 12 14.4 1.7 9ZM5 11v5.8q7 5 14 0V11m3-2v7"/></svg></span><span>Trang chủ</span></a><details class="uit-pick"><summary title="Chuyển môn" aria-label="Chuyển môn, đang học EC312">EC312 <svg viewBox="0 0 24 24" class="ui" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary><div class="uit-list"><a href="ec229.html"><b>EC229</b>Pháp luật trong thương mại điện tử</a><a href="is336.html"><b>IS336</b>Hoạch định nguồn lực doanh nghiệp</a><a href="cs114.html"><b>CS114</b>Máy học</a><a href="ec312.html" aria-current="page"><b>EC312</b>Thiết kế hệ thống TMĐT</a><a href="ec213.html"><b>EC213</b>Quản trị quan hệ khách hàng và nhà cung cấp</a></div></details></div><nav class="uit-nav" aria-label="Ôn thi Thiết kế hệ thống TMĐT">${names.map((n,i)=>`<a class="${active==i?'active':''}" href="#${pagesNav[i]}">${UIT.icon(['paper','layers','book','cards'][i])}${n}</a>`).join('')}</nav><div class="tools">${btn('go:saved',I('bookmark',18,route[0]=='saved')+' Đã lưu <span class="count">'+Object.keys(db.marks).length+'</span>','saved')}${UIT.modeButton('data-act="dark"')}</div></div>`
+ $('#course-tools').innerHTML=`<nav class="uit-nav" aria-label="Ôn thi Thiết kế hệ thống TMĐT">${names.map((n,i)=>`<a class="${active==i?'active':''}" href="#${pagesNav[i]}">${UIT.icon(['paper','layers','book','cards'][i])}${n}</a>`).join('')}</nav><div class="tools">${btn('go:saved',I('bookmark',18,route[0]=='saved')+' Đã lưu <span class="count">'+Object.keys(db.marks).length+'</span>','saved')}${UIT.modeButton('data-act="dark"')}</div>`
 }
 const arrow=I('next',18)
 const go=s=>{if(location.hash==='#'+s)render();else location.hash=s}
@@ -698,44 +698,35 @@ function status(i){
  const ex=db.exam[i]
  return !ex?'':ex.closed?ex.scored?pill(`${grade(ex).toLocaleString('vi')}/10 điểm`,'ok'):pill('Chờ tự chấm','warm'):pill('Đang làm','warm')
 }
-function home(){
+function showPapers(savedOnly=false){
  const next=cases.findIndex((_,i)=>db.exam[i]&&!db.exam[i].closed)
  const start=next<0?Math.max(0,cases.findIndex((_,i)=>!db.exam[i])):next
- const taken=Object.values(db.exam).filter(e=>e.scored).length
- const mastered=Object.values(db.done).filter(v=>v===1).length
- const progress=UIT.progress(taken,cases.length,'Đề đã chấm','Bài đã nắm',mastered+' / '+questions.length,
-   UIT.quick('Bài cần ôn lại','repeat',4,'data-act="topic:again"',Object.values(db.done).filter(v=>v===2).length)+
-   UIT.quick('Nội dung đã lưu','save',3,'data-act="go:saved"',Object.keys(db.marks).length),'Đã chấm')
- const topics=UIT.panel('Luyện theo dạng',types.slice(0,5).map((s,i)=>
-   UIT.quick(s,['layers','cards','book','mc','pen'][i],[1,2,3,4,0][i],'data-act="topic:'+i+'"',questions.filter(q=>q.t===i).length)).join('')+
-   UIT.quick('Tất cả bài luyện','paper',5,'data-act="topic:all"',questions.length))
- const choices=[['all','Tất cả trạng thái'],['sample','Theo đề mẫu'],['extra','Tự luyện'],['current','Đang làm'],['done','Đã nộp']]
- main.innerHTML=UIT.cover('EC312','Thiết kế hệ thống thương mại điện tử','Ôn thi Thiết kế hệ thống',
-   '12 đề thi thử · 4 sơ đồ và 1 câu tự luận · 90 phút',
-   [[(next<0?'Bắt đầu đề ':'Tiếp tục đề ')+fmt(start),'paper','data-act="go:paper/'+start+'"'],
-    ['Đề ngẫu nhiên','shuffle','data-act="randomExam"']])+
-   `<div class="u-columns"><section>${UIT.heading('Bộ đề thi thử',cases.length,UIT.selector(choices,filter,'paper-filter'))}
-    <div id="papers" class="u-entries"></div></section>
-    <div class="u-sidebar">${progress}${topics}${UIT.panel('Thông tin đề thi',
-     UIT.quick('Cấu trúc và thang điểm','info',0,'data-act="structure"')+
-     UIT.quick('Sổ tay 4 mặt A4','book',1,'data-act="go:aid"'))}</div></div>`
- $('#paper-filter').onchange=e=>{filter=e.target.value;examList()}
- examList()
-}
-function examRow(i){
- const c=cases[i],exam=db.exam[i]
- const statusLabel=!exam?'Chưa làm':!exam.closed?'Đang làm':exam.scored?grade(exam).toLocaleString('vi')+' / 10':'Chờ tự chấm'
- return UIT.entry({i,title:'Đề '+fmt(i)+' · '+c.title,action:`href="#paper/${i}"`,style:'pLink',
-   kind:!exam?'new':!exam.closed?'active':'done',status:statusLabel,
-   label:!exam?'Bắt đầu':!exam.closed?'Tiếp tục':'Xem bài',extra:flag('e'+i),
-   meta:[['layers',c.theme],['pen',bank[i].topic],['clock','90 phút']]})
+ if(!savedOnly)main.innerHTML='<div id="overview"></div>'
+ UIT.overview({
+   savedOnly,
+   papers:cases.map((c,i)=>{
+    const exam=db.exam[i]
+    return {title:'Đề '+fmt(i)+' · '+c.title,theme:c.theme,topic:bank[i].topic,marked:!!db.marks['e'+i],
+     kind:!exam?'new':!exam.closed?'active':'done',
+     status:!exam?'Chưa làm':!exam.closed?'Đang làm':exam.scored?grade(exam).toLocaleString('vi')+' / 10':'Chờ tự chấm'}
+   }),
+   start,action:(next<0?'Bắt đầu đề ':'Tiếp tục đề ')+fmt(start),
+   taken:Object.values(db.exam).filter(e=>e.scored).length,
+   mastered:Object.values(db.done).filter(v=>v===1).length,
+   again:Object.values(db.done).filter(v=>v===2).length,
+   total:questions.length,marks:Object.keys(db.marks).length,
+   topics:types.slice(0,5).map((label,i)=>({label,count:questions.filter(q=>q.t===i).length})),
+   filter,change:value=>{filter=value},
+   toggle:i=>{
+    const key='e'+i
+    if(db.marks[key])delete db.marks[key];else db.marks[key]=1
+    save();header()
+    if(savedOnly)saved()
+    return !!db.marks[key]
+   }
+ })
 }
 const empty=(t='Chưa có bài phù hợp.',a='topic:all',name='Xem mọi bài')=>`<div class="panel empty">${I('book',32)}<h3>${t}</h3>${btn(a,name,'btn outline')}</div>`
-function examList(){
- $('#papers').innerHTML=cases.map((_,i)=>{let ex=db.exam[i];return (filter=='all'||filter=='sample'&&i<2||filter=='extra'&&i>=2||filter=='current'&&ex&&!ex.closed||filter=='done'&&ex?.closed)?examRow(i):''}).join('')||empty('Chưa có đề ở mục này.','filter:all','Xem tất cả đề')
- $('#paper-filter').value=filter
- $('.u-list-title .u-count').textContent=$$('#papers .u-entry').length
-}
 const qRow=q=>`<div class="qrow"><a href="#study/${q.id}">${badge(icons[q.t],q.t)}<div><small>${types[q.t]} &nbsp;·&nbsp; ${q.img?q.ref:q.i!==undefined?'Đề '+fmt(q.i):q.ref.split(' · ')[0]}</small><strong>${q.topic}</strong>${db.done[q.id]?pill(db.done[q.id]===1?'Đã nắm':'Ôn lại',db.done[q.id]===1?'ok':'warm'):''}</div></a>${flag(q.id)}${arrow}</div>`
 const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').toLowerCase()
 function pool(){return questions.filter(q=>(topic==='all'||q.t==topic||topic==='again'&&db.done[q.id]===2||topic==='mine'&&q.img&&q.img!=='mvc')&&fold([q.topic,q.q,q.ref,q.a,q.note,q.i!==undefined?cases[q.i].story:''].join(' ')).includes(fold(term.trim())))}
@@ -745,8 +736,10 @@ function learn(){
 }
 function found(){let p=pool();$('#found').innerHTML=`<p class="dim">${p.length} bài</p>`+(p.length?`<div class="panel">${p.map(qRow).join('')}</div>`:empty(topic==='again'?'Đánh dấu “Cần ôn lại” sau khi luyện để xem tại đây.':'Không có kết quả.'))}
 function saved(){
- let a=cases.map((_,i)=>db.marks['e'+i]?examRow(i):'').join(''),b=questions.filter(q=>db.marks[q.id]).map(qRow).join('')
+ const hasPapers=cases.some((_,i)=>db.marks['e'+i])
+ const a=hasPapers?'<div id="overview"></div>':'',b=questions.filter(q=>db.marks[q.id]).map(qRow).join('')
  main.innerHTML=title('Đã lưu','Dùng biểu tượng đánh dấu để giữ lại đề và bài cần ôn.')+`<div class="narrow">${a}${b?'<div class="panel">'+b+'</div>':''}${!a&&!b?empty('Bạn chưa lưu bài nào.'):''}</div>`
+ if(hasPapers)showPapers(true)
 }
 function paperView(i){
  const c=cases[i],e=db.exam[i],run=e&&!e.closed
@@ -833,7 +826,7 @@ function render(){
  else if(pg==='saved')saved()
  else if(pg==='aid')main.innerHTML=title('Sổ tay 4 mặt A4','Bài 7 cho phép 2 tờ A4 viết tay hai mặt. Dùng bản in này để học và chọn nội dung chép tay.',btn('aidprint',I('print')+' In bản tham khảo'))+`<div class="sheets">${sheets()}</div>`
  else if(pg==='refs')references()
- else home()
+ else showPapers()
  main.insertAdjacentHTML('beforeend',`<footer class="basefoot">EC312.R12 · Thiết kế hệ thống thương mại điện tử <span>${memory?'Chưa lưu được tiến độ':'Tiến độ được lưu tự động'}</span></footer>`)
  window.scrollTo(0,0)
 }
@@ -862,7 +855,6 @@ document.addEventListener('click',ev=>{
  toast(db.marks[v]?'Đã lưu để ôn lại':'Đã bỏ lưu');break
  case 'dark':db.dark=UIT.flip();save();break
  case 'randomExam':go('paper/'+Math.floor(Math.random()*cases.length));break
- case 'filter':filter=v;examList();break
  case 'topic':topic=v;term='';go('learn');break
  case 'practice':{const [p,t]=v.split(',').map(Number);topic=''+t;term='';go('study/'+examQ(p,t).id);break}
  case 'random':{let arr=pool();if(arr.length)go('study/'+arr[Math.floor(Math.random()*arr.length)].id);else toast('Không có bài trong bộ lọc hiện tại.');break}
@@ -904,18 +896,7 @@ render()
 ;
 (() => {
  const id='EC312'
- const pick=()=>document.querySelector('details.uit-pick')
- const menu=()=>document.querySelector('.uit-bar .uit-nav')
- document.addEventListener('click',e=>{if(!e.target.closest('details.uit-pick')&&pick())pick().open=false})
- document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&pick()?.open){pick().open=false;pick().querySelector('summary').focus()}
- })
- document.addEventListener('focusin',e=>{if(!e.target.closest('.uit-pick')&&pick())pick().open=false})
- const remember=path=>{
-   try{studyStore.setItem('uit.last-subject',JSON.stringify({id,path}))}catch{}
-   const nav=menu(),active=nav?.querySelector('.current,.on,.active')
-   if(nav&&active&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=active.offsetLeft-nav.offsetLeft-(nav.clientWidth-active.offsetWidth)/2
- }
+ const remember=path=>UIT.remember(id,path)
  const replace=path=>{
    if(location.hash.slice(1)!==path)history.replaceState(null,'','#'+path)
    remember(path)

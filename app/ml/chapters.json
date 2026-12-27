@@ -1,0 +1,614 @@
+[
+  {
+    "name": "Hồi quy tuyến tính",
+    "en": "Linear regression",
+    "intro": [
+      "Một cửa hàng ghi lại chi phí quảng cáo x (triệu đồng) và doanh số y (trăm sản phẩm). Hãy khớp đường thẳng ŷ = w₀ + w₁x bằng phương pháp bình phương tối thiểu.",
+      "|x|1|2|3|4|5",
+      "|y|2|4|5|4|5"
+    ],
+    "qs": [
+      {
+        "question": "Tính x̄, ȳ, w₁ và w₀.",
+        "answer": [
+          "Ta chọn đường thẳng sao cho tổng bình phương phần dư Σ(yᵢ − ŷᵢ)² nhỏ nhất. Đặt hai đạo hàm theo w₀ và w₁ bằng 0 cho ta công thức hệ số dưới đây.",
+          "=x̄ = 15/5 = 3 và ȳ = 20/5 = 4.",
+          "|x − x̄|−2|−1|0|1|2|Tổng",
+          "|y − ȳ|−2|0|1|0|1|0",
+          "|(x − x̄)²|4|1|0|1|4|10",
+          "|(x − x̄)(y − ȳ)|4|0|0|0|2|6",
+          "=w₁ = Σ(x − x̄)(y − ȳ) / Σ(x − x̄)² = 6/10 = 0,6.",
+          "=w₀ = ȳ − w₁x̄ = 4 − 0,6 × 3 = 2,2.",
+          "Vậy ŷ = 2,2 + 0,6x. Thử thay x̄ = 3, ta được đúng ȳ = 4."
+        ]
+      },
+      {
+        "question": "Tính từng giá trị dự báo, MSE và R².",
+        "answer": [
+          "Thay từng x vào phương trình vừa tìm. Chẳng hạn, khi x = 1, dự báo bằng 2,8. Phần dư là 2 − 2,8 = −0,8.",
+          "|x|1|2|3|4|5",
+          "|ŷ|2,8|3,4|4|4,6|5,2",
+          "|y − ŷ|−0,8|0,6|1|−0,6|−0,2",
+          "|(y − ŷ)²|0,64|0,36|1|0,36|0,04",
+          "=SSE = 2,4. MSE = SSE/N = 2,4/5 = 0,48.",
+          "=SST = Σ(y − ȳ)² = 4 + 0 + 1 + 0 + 1 = 6.",
+          "=R² = 1 − SSE/SST = 1 − 2,4/6 = 0,6.",
+          "Trên năm quan sát này, đường hồi quy giảm 60% tổng sai số bình phương so với cách luôn dự báo doanh số trung bình."
+        ]
+      },
+      {
+        "question": "Dự báo khi x = 6 và giải thích ý nghĩa của w₁.",
+        "answer": [
+          "=ŷ(6) = 2,2 + 0,6 × 6 = 5,8 trăm sản phẩm = 580 sản phẩm.",
+          "Theo mô hình, khi chi quảng cáo tăng một triệu đồng, doanh số dự báo tăng 60 sản phẩm. Đây là quan hệ ước lượng từ dữ liệu quan sát. Vì 6 vượt khoảng 1 đến 5 nên kết quả là ngoại suy."
+        ]
+      }
+    ],
+    "extra": [
+      {
+        "question": "Vì sao cần bình phương phần dư?",
+        "answer": [
+          "Phần dư âm và dương có thể triệt tiêu nếu cộng trực tiếp. Bình phương khiến hai loại sai lệch đều đóng góp dương và phạt mạnh sai lệch lớn. Đổi lại, nghiệm nhạy với điểm ngoại lệ."
+        ]
+      },
+      {
+        "question": "R² có thể âm không?",
+        "answer": [
+          "Có. Khi SSE lớn hơn SST, mô hình dự báo kém hơn mốc trung bình trên tập đang xét. Điều này có thể xảy ra trên tập kiểm tra. Với OLS có hệ số chặn được tối ưu trên chính tập huấn luyện và SST dương, R² không âm vì dự báo hằng cũng là một ứng viên."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Hạ gradient và hội tụ",
+    "en": "Gradient descent",
+    "intro": [
+      "Xét ŷ = wx, không có hệ số chặn. Dữ liệu gồm (1; 2), (2; 4), (3; 6). Hàm chi phí J(w) = Σ(wxᵢ − yᵢ)²/(2N)."
+    ],
+    "qs": [
+      {
+        "question": "Khởi tạo w = 0. Tính J(0) và gradient tại đó.",
+        "answer": [
+          "=J(0) = [(−2)² + (−4)² + (−6)²]/6 = 28/3 ≈ 9,3333.",
+          "=J′(w) = Σ(wxᵢ − yᵢ)xᵢ/N = (14w − 28)/3.",
+          "=J′(0) = (−2 − 8 − 18)/3 = −28/3 ≈ −9,3333.",
+          "Hệ số 2 khi đạo hàm bình phương triệt tiêu số 2 ở mẫu. Gradient âm nên bước cập nhật đầu tiên làm w tăng."
+        ]
+      },
+      {
+        "question": "Thực hiện hai bước với η = 0,1. Báo cáo w và J sau mỗi bước.",
+        "answer": [
+          "Mỗi lần lấy w mới bằng w cũ trừ η nhân gradient tại w cũ. Sau đó thay w mới vào J.",
+          "=w⁽¹⁾ = 0 − 0,1 × (−28/3) = 14/15 ≈ 0,9333. J ≈ 2,6548.",
+          "=J′(14/15) = −224/45. w⁽²⁾ = 14/15 + 0,1 × 224/45 = 322/225 ≈ 1,4311. J ≈ 0,7551.",
+          "Cả hai bước đều đưa w gần 2 hơn. Chi phí giảm từ 9,3333 xuống 2,6548 rồi 0,7551."
+        ]
+      },
+      {
+        "question": "Làm lại từ w = 0 với η = 0,5. Vì sao không nên chọn bước học quá lớn?",
+        "answer": [
+          "=w⁽¹⁾ = 14/3 ≈ 4,6667. J = 448/27 ≈ 16,5926.",
+          "=J′(14/3) = 112/9. w⁽²⁾ = 14/3 − 0,5 × 112/9 = −14/9 ≈ −1,5556. J ≈ 29,4979.",
+          "Bước đầu vượt qua điểm cực tiểu 2. Bước sau đi ngược lại và vượt xa hơn. Khoảng cách đến nghiệm tăng dần nên chi phí tăng dù mỗi bước ban đầu đều hướng xuống dốc."
+        ]
+      },
+      {
+        "question": "Chứng minh dạng rút gọn của J, tìm nghiệm tối ưu và khoảng η hội tụ.",
+        "answer": [
+          "Vì yᵢ = 2xᵢ nên mỗi phần dư bằng (w − 2)xᵢ.",
+          "=J(w) = (1² + 2² + 3²)(w − 2)²/6 = (7/3)(w − 2)².",
+          "Giá trị nhỏ nhất là 0 tại w* = 2. Để xét hội tụ, đặt eₜ = wₜ − 2. Thay J′ vào công thức cập nhật và trừ 2 hai vế.",
+          "=eₜ₊₁ = (1 − 14η/3)eₜ. Do đó eₜ = (1 − 14η/3)ᵗ e₀.",
+          "=|1 − 14η/3| < 1 ⇔ −1 < 1 − 14η/3 < 1 ⇔ 0 < η < 3/7.",
+          "Với η = 0,1 hệ số là 8/15. Với η = 0,5 hệ số là −4/3, đúng với hiện tượng đổi dấu và tăng độ lớn ở trên."
+        ]
+      }
+    ],
+    "extra": [
+      {
+        "question": "Dao động có luôn đồng nghĩa với phân kỳ?",
+        "answer": [
+          "Không. Nếu hệ số nhân sai số nằm giữa −1 và 0, sai số đổi dấu nhưng nhỏ dần. Ở η = 3/7 hệ số bằng −1, sai số giữ nguyên độ lớn nên không hội tụ từ w = 0."
+        ]
+      },
+      {
+        "question": "Có thể đến nghiệm trong đúng một bước không?",
+        "answer": [
+          "Trong bài bậc hai một chiều này, chọn η = 3/14 làm hệ số nhân sai số bằng 0. Kết luận phụ thuộc độ cong cụ thể của J."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Logistic và ngưỡng quyết định",
+    "en": "Classification metrics",
+    "intro": [
+      "Mô hình đã học h(x) = σ(−4 + x₁ + x₂). Quy ước dự đoán lớp 1 khi h ≥ t. Lớp dương là 1.",
+      "|Điểm|P1|P2|P3|P4|P5|P6",
+      "|x₁|1|2|3|2|4|1",
+      "|x₂|1|1|2|3|3|2,5",
+      "|y|0|0|1|0|1|1"
+    ],
+    "qs": [
+      {
+        "question": "Tính h cho từng điểm và dự đoán với t = 0,5.",
+        "answer": [
+          "Đặt z = −4 + x₁ + x₂. Vì σ(z) = 1/(1 + e⁻ᶻ) tăng và σ(0) = 0,5, chỉ cần xét dấu z để phân lớp ở ngưỡng này. Ví dụ P4 có z = 1, nên h ≈ 0,7311 và dự đoán 1 dù nhãn thật là 0.",
+          "|Điểm|P1|P2|P3|P4|P5|P6",
+          "|z|−2|−1|1|1|3|−0,5",
+          "|h|0,1192|0,2689|0,7311|0,7311|0,9526|0,3775",
+          "|Dự đoán|0|0|1|1|1|0"
+        ]
+      },
+      {
+        "question": "Lập ma trận nhầm lẫn. Tính Accuracy, Precision, Recall và F1.",
+        "answer": [
+          "P3 và P5 là dương đúng. P4 là dương giả. P6 bị bỏ sót. P1 và P2 là âm đúng. Dùng hàng cho nhãn thật và cột cho dự đoán.",
+          "|Thật / Dự đoán|0|1",
+          "|0|TN = 2|FP = 1",
+          "|1|FN = 1|TP = 2",
+          "=Accuracy = (TP + TN)/N = 4/6 ≈ 0,6667.",
+          "=Precision = TP/(TP + FP) = 2/3. Recall = TP/(TP + FN) = 2/3.",
+          "=F1 = 2TP/(2TP + FP + FN) = 4/6 ≈ 0,6667.",
+          "Precision xét ba điểm được mô hình chọn. Recall xét ba điểm thật sự dương. Hai mẫu số bằng nhau trong ví dụ này nhưng đếm hai tập khác nhau."
+        ]
+      },
+      {
+        "question": "Viết và mô tả đường biên quyết định.",
+        "answer": [
+          "=h = 0,5 ⇔ z = 0 ⇔ x₂ = 4 − x₁.",
+          "Đường thẳng có hệ số góc −1, cắt hai trục tại (4; 0) và (0; 4). Các điểm trên đường hoặc phía trên có x₁ + x₂ ≥ 4 nên được xếp lớp 1."
+        ]
+      },
+      {
+        "question": "Đổi ngưỡng thành 0,8. Tính lại và giải thích khi nào nên ưu tiên ngưỡng cao.",
+        "answer": [
+          "Các điểm h giữ nguyên. Chỉ P5 vượt 0,8. Dãy dự đoán là 0, 0, 0, 0, 1, 0. P4 hết bị báo nhầm nhưng P3 bị bỏ sót thêm.",
+          "|Thật / Dự đoán|0|1",
+          "|0|TN = 3|FP = 0",
+          "|1|FN = 2|TP = 1",
+          "=Accuracy = 4/6, giữ nguyên. Precision = 1/1 = 1, tăng. Recall = 1/3, giảm. F1 = 2/4 = 0,5, giảm.",
+          "Ta ưu tiên ngưỡng cao khi báo nhầm gây thiệt hại lớn, chẳng hạn tự động khóa một tài khoản hợp lệ. Nếu bỏ sót đắt hơn, cần cân nhắc giảm ngưỡng."
+        ]
+      }
+    ],
+    "extra": [
+      {
+        "question": "Vì sao Accuracy không đổi dù mô hình bỏ sót nhiều hơn?",
+        "answer": [
+          "Một FP chuyển thành TN đồng thời một TP chuyển thành FN. Số dự đoán đúng vẫn là 4. Accuracy che khuất sự đổi chỗ giữa hai loại sai lầm."
+        ]
+      },
+      {
+        "question": "Có phải tăng ngưỡng luôn làm Precision tăng?",
+        "answer": [
+          "Không. Với điểm số cố định, tăng ngưỡng chỉ có thể làm tập dự đoán dương nhỏ đi hoặc giữ nguyên. Recall không tăng, còn Precision phụ thuộc các điểm bị loại. Nếu chủ yếu loại TP, Precision có thể giảm."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Huấn luyện hồi quy Logistic",
+    "en": "Cross-entropy",
+    "intro": [
+      "Cho x = (−1, 0, 1, 2), y = (0, 0, 1, 1). Mô hình h = σ(w₀ + w₁x) dùng J = −Σ[yᵢ ln hᵢ + (1 − yᵢ) ln(1 − hᵢ)]/N. Dùng log tự nhiên."
+    ],
+    "qs": [
+      {
+        "question": "Chứng minh σ′(z) = σ(z)(1 − σ(z)).",
+        "answer": [
+          "Viết sigmoid dưới dạng lũy thừa rồi dùng quy tắc dây chuyền.",
+          "=σ(z) = (1 + e⁻ᶻ)⁻¹.",
+          "=σ′(z) = −(1 + e⁻ᶻ)⁻² × (−e⁻ᶻ) = e⁻ᶻ/(1 + e⁻ᶻ)².",
+          "=σ′(z) = [1/(1 + e⁻ᶻ)] × [1 − 1/(1 + e⁻ᶻ)] = σ(z)(1 − σ(z))."
+        ]
+      },
+      {
+        "question": "Khi w₀ = w₁ = 0, tính h và J. Vì sao kết quả đúng với mọi bộ dữ liệu nhị phân?",
+        "answer": [
+          "Mọi x đều cho z = 0 nên h = 0,5. Nếu y = 1 thì lỗi bằng −ln h. Nếu y = 0 thì lỗi bằng −ln(1 − h). Cả hai trường hợp đều cho −ln 0,5.",
+          "=J = (4 ln 2)/4 = ln 2 ≈ 0,6931.",
+          "Vì từng mẫu đều đóng góp như nhau, tỷ lệ hai lớp không làm thay đổi giá trị trung bình này."
+        ]
+      },
+      {
+        "question": "Tính hai gradient và cập nhật đồng thời với η = 1.",
+        "answer": [
+          "|x|−1|0|1|2",
+          "|h − y|0,5|0,5|−0,5|−0,5",
+          "|(h − y)x|−0,5|0|−0,5|−1",
+          "=∂J/∂w₀ = Σ(h − y)/4 = 0. ∂J/∂w₁ = Σ(h − y)x/4 = −2/4 = −0,5.",
+          "=w₀ mới = 0 − 1 × 0 = 0. w₁ mới = 0 − 1 × (−0,5) = 0,5."
+        ]
+      },
+      {
+        "question": "Tính chi phí mới và xác suất x = 3 thuộc lớp 1.",
+        "answer": [
+          "Với h = σ(0,5x), xác suất lớp 1 lần lượt là 0,3775, 0,5000, 0,6225 và 0,7311. Với hai mẫu đầu có nhãn 0 phải lấy 1 − h trước khi tính log.",
+          "=J mới ≈ (0,4741 + 0,6931 + 0,4741 + 0,3133)/4 ≈ 0,4886.",
+          "=P(y = 1 | x = 3) = σ(1,5) ≈ 0,8176.",
+          "Sau một bước, chi phí giảm. Điều này chưa chứng minh đã đạt nghiệm tối ưu."
+        ]
+      }
+    ],
+    "extra": [
+      {
+        "question": "Vì sao đạo hàm theo logit lại bằng h − y?",
+        "answer": [
+          "Đạo hàm lỗi một mẫu theo h là −y/h + (1 − y)/(1 − h) = (h − y)/[h(1 − h)]. Nhân với h′(z) = h(1 − h) theo quy tắc dây chuyền, ta còn h − y."
+        ]
+      },
+      {
+        "question": "Gradient bias bằng 0 có nghĩa là mô hình đã học xong?",
+        "answer": [
+          "Chưa. Tổng sai số có dấu bằng 0 nhưng tổng sai số nhân với x khác 0. Thay đổi độ dốc vẫn giúp giảm chi phí."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "SVM biên cứng",
+    "en": "Hard-margin SVM",
+    "intro": [
+      "Cho w = (1; 1), b = −3, f(x) = x₁ + x₂ − 3. Nhãn của mỗi điểm nhận giá trị −1 hoặc +1.",
+      "|Điểm|A|B|C|D|E|F",
+      "|x₁|1|0|1|2|3|2",
+      "|x₂|1|1|0|2|2|3",
+      "|y|−1|−1|−1|+1|+1|+1"
+    ],
+    "qs": [
+      {
+        "question": "Tính f, yf và kiểm tra mọi ràng buộc.",
+        "answer": [
+          "Thay tọa độ vào f rồi nhân kết quả với nhãn thật. Chẳng hạn A cho f = 1 + 1 − 3 = −1 nên yf = (−1)(−1) = 1.",
+          "|Điểm|A|B|C|D|E|F",
+          "|f|−1|−2|−2|1|2|2",
+          "|yf|1|2|2|1|2|2",
+          "Tất cả sáu điểm đều có yf ≥ 1. Chúng được phân loại đúng và nằm trên hoặc ngoài hai đường biên chuẩn."
+        ]
+      },
+      {
+        "question": "Xác định vector hỗ trợ và độ rộng dải biên.",
+        "answer": [
+          "A và D có yf = 1, nằm trên hai đường x₁ + x₂ = 2 và x₁ + x₂ = 4. Chúng là hai vector hỗ trợ xác định khoảng cách cực đại trong bài này.",
+          "=‖w‖ = √(1² + 1²) = √2. Từ đường giữa tới một biên là 1/√2.",
+          "=Độ rộng toàn dải = 2/‖w‖ = √2 ≈ 1,4142."
+        ]
+      },
+      {
+        "question": "Phân loại Q = (2; 0,5), tính khoảng cách đến mặt phân cách và xác định vị trí trong dải biên.",
+        "answer": [
+          "=f(Q) = 2 + 0,5 − 3 = −0,5 < 0 nên dự đoán lớp −1.",
+          "=d(Q) = |f(Q)|/‖w‖ = 0,5/√2 ≈ 0,3536.",
+          "Vì |f(Q)| < 1, Q nằm trong dải biên về phía lớp âm. Q là điểm mới nên điều này không vi phạm ràng buộc huấn luyện của sáu điểm ban đầu."
+        ]
+      },
+      {
+        "question": "Huấn luyện lại sau khi bỏ riêng B hoặc riêng A. Đường phân cách có đổi không?",
+        "answer": [
+          "Bỏ B vẫn giữ A và D. Không dải biên nào có thể rộng hơn khoảng cách AD = √2 khi hai điểm này ở hai phía. Đường cũ đạt giới hạn đó và vẫn thỏa các điểm còn lại, nên giữ nguyên.",
+          "Bỏ A thì các điểm âm còn B, C cùng nằm trên x₁ + x₂ = 1. Phía dương, D gần nhất nằm trên x₁ + x₂ = 4. Đoạn từ trung điểm BC là (0,5; 0,5) đến D vuông góc với hai đường này. Do đó ta đặt đường phân cách mới ở chính giữa.",
+          "=x₁ + x₂ = (1 + 4)/2 = 2,5."
+        ]
+      }
+    ],
+    "extra": [
+      {
+        "question": "Vì sao không dùng trực tiếp ",
+        "answer": [
+          "f"
+        ]
+      },
+      {
+        "question": "Bỏ một vector hỗ trợ có luôn đổi nghiệm?",
+        "answer": [
+          "Không thể kết luận cho mọi dữ liệu. Có thể còn điểm trùng hoặc các ràng buộc khác giữ nguyên nghiệm. Trong câu này, bỏ A làm thay đổi cặp mặt đỡ gần nhất."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "SVM biên mềm",
+    "en": "Hinge loss",
+    "intro": [
+      "Giữ sáu điểm A–F của câu 5, thêm G = (1,5; 1,5), y = +1. So sánh hai ứng viên theo J = ½‖w‖² + C Σ max(0, 1 − yf).",
+      "|Điểm|A|B|C|D|E|F|G",
+      "|x₁|1|0|1|2|3|2|1,5",
+      "|x₂|1|1|0|2|2|3|1,5",
+      "|y|−1|−1|−1|+1|+1|+1|+1"
+    ],
+    "qs": [
+      {
+        "question": "Với w = (1; 1), b = −3, tính hinge loss từng điểm và J khi C = 0,1 và 10.",
+        "answer": [
+          "Hinge loss bằng 0 khi yf ≥ 1. Điểm G có f(G) = 1,5 + 1,5 − 3 = 0 nên mất 1.",
+          "|Điểm|A|B|C|D|E|F|G",
+          "|yf₁|1|2|2|1|2|2|0",
+          "|Hinge|0|0|0|0|0|0|1",
+          "=½‖w‖² = (1² + 1²)/2 = 1. Tổng hinge = 1. J₁ = 1 + C.",
+          "=J₁(0,1) = 1,1 và J₁(10) = 11."
+        ]
+      },
+      {
+        "question": "Làm lại với w = (0,5; 0,5), b = −1,5.",
+        "answer": [
+          "Lúc này f₂ = f₁/2. Đường f = 0 giữ nguyên nhưng hai đường f = ±1 xa nhau hơn. A và D vẫn đúng lớp, song đã đi vào trong dải biên.",
+          "|Điểm|A|B|C|D|E|F|G",
+          "|yf₂|0,5|1|1|0,5|1|1|0",
+          "|Hinge|0,5|0|0|0,5|0|0|1",
+          "=½‖w‖² = (0,5² + 0,5²)/2 = 0,25. Tổng hinge = 2. J₂ = 0,25 + 2C.",
+          "=J₂(0,1) = 0,45 và J₂(10) = 20,25."
+        ]
+      },
+      {
+        "question": "Chọn ứng viên nào ở từng mức C? Giải thích vai trò của C.",
+        "answer": [
+          "Khi C = 0,1, chọn ứng viên 2 vì 0,45 < 1,1. Khi C = 10, chọn ứng viên 1 vì 11 < 20,25.",
+          "C là trọng số phạt vi phạm biên. Khi C nhỏ, lợi ích từ giảm chuẩn trọng số có thể bù cho phần hinge tăng thêm. Khi C lớn, cùng một vi phạm trở nên đắt hơn. Kết luận chỉ so sánh hai ứng viên đã cho."
+        ]
+      }
+    ],
+    "extra": [
+      {
+        "question": "Hai ứng viên có chi phí bằng nhau khi nào?",
+        "answer": [
+          "Giải 1 + C = 0,25 + 2C được C = 0,75. Dưới mốc này ứng viên 2 tốt hơn, trên mốc này ứng viên 1 tốt hơn."
+        ]
+      },
+      {
+        "question": "Điểm được phân loại đúng có thể có hinge loss dương không?",
+        "answer": [
+          "Có. Khi 0 < yf < 1, dự đoán đúng dấu nhưng điểm nằm phía trong biên. A và D của ứng viên 2 là ví dụ."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Cây quyết định",
+    "en": "Entropy và Gini",
+    "intro": [
+      "Dự đoán sinh viên đậu hay rớt từ số giờ học và việc đi học. Trong bảng, 1 là có và 0 là không. Chỉ xét ba cách tách đề bài yêu cầu.",
+      "|Sinh viên|1|2|3|4|5|6|7|8",
+      "|Số giờ|1|2|3|4|5|6|7|8",
+      "|Đi học|0|1|0|1|1|1|1|1",
+      "|Đậu|0|0|0|1|1|0|1|1"
+    ],
+    "qs": [
+      {
+        "question": "Tính entropy và Gini ở nút gốc.",
+        "answer": [
+          "Có bốn sinh viên đậu và bốn sinh viên rớt. Xác suất thực nghiệm của mỗi lớp là 1/2. Dùng log cơ số 2 và quy ước 0 log₂0 = 0.",
+          "=H = −Σ pᵢ log₂pᵢ = −2 × 0,5 × log₂(0,5) = 1 bit.",
+          "=G = 1 − Σ pᵢ² = 1 − 0,5² − 0,5² = 0,5."
+        ]
+      },
+      {
+        "question": "Tính Information Gain và Gini có trọng số tại ngưỡng 3,5 và 5,5 giờ.",
+        "answer": [
+          "Với mỗi cách tách, tính độ hỗn tạp của từng nhánh rồi lấy trung bình theo tỷ lệ số mẫu. IG là entropy của cha trừ entropy trung bình sau tách.",
+          "Tại 3,5 giờ, nhánh trái có 0 đậu, 3 rớt nên H = G = 0. Nhánh phải có 4 đậu, 1 rớt.",
+          "=H phải = −0,8 log₂0,8 − 0,2 log₂0,2 ≈ 0,7219. G phải = 1 − 0,8² − 0,2² = 0,32.",
+          "=IG = 1 − (3/8 × 0 + 5/8 × 0,7219) ≈ 0,5488. G sau tách = 5/8 × 0,32 = 0,2.",
+          "Tại 5,5 giờ, nhánh trái có 2 đậu, 3 rớt và nhánh phải có 2 đậu, 1 rớt. Thay các tỷ lệ 2/5 và 2/3 vào công thức được H trái ≈ 0,9710, H phải ≈ 0,9183.",
+          "=IG = 1 − (5/8 × 0,9710 + 3/8 × 0,9183) ≈ 0,0488.",
+          "=G sau tách = 5/8 × 0,48 + 3/8 × 4/9 ≈ 0,4667."
+        ]
+      },
+      {
+        "question": "Tính hai chỉ số khi tách theo việc đi học. Chọn nút gốc.",
+        "answer": [
+          "Hai sinh viên không đi học đều rớt. Trong sáu sinh viên đi học, bốn người đậu, hai người rớt. Nhánh này có tỷ lệ đậu 2/3.",
+          "=IG = 1 − (2/8 × 0 + 6/8 × 0,9183) ≈ 0,3113.",
+          "=G sau tách = 6/8 × [1 − (2/3)² − (1/3)²] ≈ 0,3333.",
+          "|Cách tách|IG lớn tốt hơn|Gini nhỏ tốt hơn",
+          "|Giờ ≤ 3,5|0,5488|0,2000",
+          "|Giờ ≤ 5,5|0,0488|0,4667",
+          "|Đi học|0,3113|0,3333",
+          "Cả hai tiêu chí chọn số giờ ≤ 3,5 vì thu được IG lớn nhất và Gini sau tách nhỏ nhất."
+        ]
+      },
+      {
+        "question": "Vẽ cây chỉ tách một lần. Dự đoán cho sinh viên học 4,5 giờ.",
+        "answer": [
+          "!tree",
+          "Vì 4,5 > 3,5, sinh viên đi theo nhánh phải. Có 4/5 mẫu trong lá này đậu nên cây dự đoán đậu. Không cần biết sinh viên đó có đi học hay không."
+        ]
+      }
+    ],
+    "extra": [
+      {
+        "question": "Vì sao phải lấy trung bình có trọng số?",
+        "answer": [
+          "Nếu chia đều trọng số cho hai nhánh, một nhánh chỉ có một mẫu cũng tác động ngang nhánh chứa hàng trăm mẫu. Tỷ lệ số mẫu cho biết một quan sát ngẫu nhiên sẽ đi tới mỗi nhánh với xác suất bao nhiêu."
+        ]
+      },
+      {
+        "question": "Vì sao không cứ tách đến khi mọi lá đều thuần?",
+        "answer": [
+          "Lá thuần có thể chỉ chứa một trường hợp cá biệt. Cây quá sâu dễ học cả nhiễu. Có thể giới hạn độ sâu, số mẫu tối thiểu mỗi lá hoặc cắt tỉa rồi đánh giá trên validation."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Phân cụm K-means",
+    "en": "Khởi tạo và hội tụ",
+    "intro": [
+      "Cho dữ liệu một chiều {1, 2, 3, 8, 9, 10, 25}. Chia thành K = 2 cụm. Gán điểm theo khoảng cách |x − c|. Tính SSE bằng tổng bình phương khoảng cách từ mỗi điểm đến tâm cụm của nó."
+    ],
+    "qs": [
+      {
+        "question": "Khởi tạo hai tâm 1 và 25. Chạy đến hội tụ, tìm cụm, tâm và SSE.",
+        "answer": [
+          "Trên trục số, trung điểm của hai tâm là mốc đổi cụm. Mốc đầu tiên là (1 + 25)/2 = 13. Sáu điểm đầu gần 1 hơn, chỉ 25 thuộc cụm thứ hai.",
+          "=C₁ = {1, 2, 3, 8, 9, 10}, c₁ = 33/6 = 5,5. C₂ = {25}, c₂ = 25.",
+          "Kiểm tra vòng kế tiếp. Mốc mới là (5,5 + 25)/2 = 15,25. Không điểm nào đổi cụm, nên hai tâm giữ nguyên và thuật toán hội tụ.",
+          "=SSE = 4,5² + 3,5² + 2,5² + 2,5² + 3,5² + 4,5² + 0² = 77,5."
+        ]
+      },
+      {
+        "question": "Lặp lại từ hai tâm 1 và 10.",
+        "answer": [
+          "Mốc đầu là 5,5. Nhóm bên trái gồm 1, 2, 3. Nhóm bên phải gồm 8, 9, 10, 25.",
+          "=C₁ = {1, 2, 3}, c₁ = 6/3 = 2. C₂ = {8, 9, 10, 25}, c₂ = 52/4 = 13.",
+          "Mốc mới là 7,5, vẫn nằm giữa 3 và 8. Các cụm không đổi nên thuật toán hội tụ.",
+          "=SSE = (1 + 0 + 1) + (25 + 16 + 9 + 144) = 196."
+        ]
+      },
+      {
+        "question": "Kết quả nào tốt hơn? Giải thích hiện tượng và cách khắc phục.",
+        "answer": [
+          "Với cùng dữ liệu và cùng K, phương án đầu tốt hơn theo SSE vì 77,5 < 196. Trong lần hai, riêng điểm 25 đã đóng góp 144 vào SSE. Nó kéo tâm của các điểm 8, 9, 10 về phía mình.",
+          "K-means luân phiên gán cụm và cập nhật tâm. Thuật toán có thể ổn định ở những nghiệm cục bộ khác nhau tùy khởi tạo. Để giảm rủi ro, chạy nhiều lần với các tâm khác nhau, có thể dùng K-means++, rồi giữ nghiệm có SSE thấp nhất."
+        ]
+      }
+    ],
+    "extra": [
+      {
+        "question": "Vì sao dùng khoảng cách tuyệt đối khi gán nhưng lấy trung bình khi cập nhật?",
+        "answer": [
+          "Trong một chiều, "
+        ]
+      },
+      {
+        "question": "SSE nhỏ hơn có luôn chứng minh phân cụm có ý nghĩa hơn?",
+        "answer": [
+          "Không. SSE đo độ chặt quanh tâm. Một điểm xa có thể chiếm riêng một cụm để giảm SSE, như 25 trong bài. Cần xem thêm mục đích phân tích và cấu trúc dữ liệu."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Phân loại KNN",
+    "en": "Hai thước đo khoảng cách",
+    "intro": [
+      "Phân loại Q = (3; 3) theo k láng giềng gần nhất. Mỗi láng giềng có một phiếu.",
+      "|Điểm|P1|P2|P3|P4|P5|P6",
+      "|x₁|4,5|0,5|1|6|3|0",
+      "|x₂|4,5|3|1|2|6|5",
+      "|Lớp|B|A|A|B|B|A"
+    ],
+    "qs": [
+      {
+        "question": "Tính khoảng cách Euclid tới từng điểm và dự đoán khi k = 1, 3, 5.",
+        "answer": [
+          "=d₂(P,Q) = √[(x₁ − 3)² + (x₂ − 3)²].",
+          "Ví dụ, P1 cách Q một đoạn √(1,5² + 1,5²) ≈ 2,1213. Sắp xếp tăng dần trước khi bỏ phiếu.",
+          "|Thứ tự|P1|P2|P3|P5|P4|P6",
+          "|d₂|√4,5|2,5|√8|3|√10|√13",
+          "|Xấp xỉ|2,1213|2,5000|2,8284|3,0000|3,1623|3,6056",
+          "|Lớp|B|A|A|B|B|A",
+          "k = 1 chọn B. k = 3 có hai A, một B nên chọn A. k = 5 có ba B, hai A nên chọn B."
+        ]
+      },
+      {
+        "question": "Lặp lại với khoảng cách Manhattan.",
+        "answer": [
+          "=d₁(P,Q) = |x₁ − 3| + |x₂ − 3|.",
+          "Với P1, khoảng cách bây giờ là 1,5 + 1,5 = 3. P2 chỉ lệch theo một trục nên vẫn cách 2,5 và trở thành điểm gần nhất.",
+          "|Thứ tự|P2|P1|P5|P3|P4|P6",
+          "|d₁|2,5|3|3|4|4|5",
+          "|Lớp|A|B|B|A|B|A",
+          "k = 1 chọn A. k = 3 có hai B, một A nên chọn B. k = 5 có ba B, hai A nên chọn B. Các cặp đồng khoảng cách đều được lấy trọn hoặc bỏ trọn tại những k này."
+        ]
+      },
+      {
+        "question": "Hai thước đo có luôn cho cùng dự đoán? Vì sao thường dùng k lẻ? k quá nhỏ hoặc lớn có tác hại gì?",
+        "answer": [
+          "Kết quả khác nhau ở k = 1 và 3 vì đổi cách đo làm đổi thứ tự láng giềng. Với k = 5, cả hai cùng chọn B. Với hai lớp và bỏ phiếu đều, k lẻ tránh hòa số phiếu.",
+          "k nhỏ nhạy với nhiễu và có phương sai cao. k lớn làm trơn ranh giới, dễ bỏ qua cấu trúc cục bộ và thiên về lớp đông. Nên chọn k trên validation."
+        ]
+      }
+    ],
+    "extra": [
+      {
+        "question": "KNN và K-means có cùng ý nghĩa của K không?",
+        "answer": [
+          "Trong KNN, k là số điểm đã có nhãn tham gia dự đoán. Trong K-means, K là số cụm cần tìm từ dữ liệu chưa gán nhãn. Một bên giải bài toán có giám sát, bên kia học không giám sát."
+        ]
+      },
+      {
+        "question": "Vì sao đổi từ mét sang centimet có thể làm đổi dự đoán?",
+        "answer": [
+          "Nếu chỉ đổi đơn vị một trục, độ lệch trên trục đó tăng 100 lần và có thể chi phối khoảng cách. Chuẩn hóa các biến bằng thống kê học trên train rồi áp dụng cùng phép biến đổi cho Q giúp kiểm soát ảnh hưởng này."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Mạng nơ-ron và lan truyền ngược",
+    "en": "Backpropagation",
+    "intro": [
+      "Mạng 2 → 2 → 1 có hai nút ẩn sigmoid và đầu ra tuyến tính ŷ = v₁h₁ + v₂h₂ + c. Cho x = (1; 0), y = 1, η = 0,5 và L = ½(ŷ − y)². Ký hiệu wᵢⱼ nối đầu vào j đến nút ẩn i. Làm tròn kết quả đến bốn chữ số thập phân.",
+      "|Nút|Trọng số thứ nhất|Trọng số thứ hai|Bias",
+      "|h₁|w₁₁ = 0,5|w₁₂ = 0,3|b₁ = 0",
+      "|h₂|w₂₁ = −0,5|w₂₂ = 0,2|b₂ = 0",
+      "|ŷ|v₁ = 1|v₂ = −1|c = 0"
+    ],
+    "qs": [
+      {
+        "question": "Tính lượt truyền xuôi gồm z₁, z₂, h₁, h₂, ŷ và L.",
+        "answer": [
+          "Tính tổng có trọng số ở mỗi nút ẩn, cộng bias rồi đưa qua sigmoid. Chỉ tầng ẩn dùng sigmoid.",
+          "=z₁ = 0,5 × 1 + 0,3 × 0 + 0 = 0,5. h₁ = σ(0,5) ≈ 0,6225.",
+          "=z₂ = −0,5 × 1 + 0,2 × 0 + 0 = −0,5. h₂ = σ(−0,5) ≈ 0,3775.",
+          "=ŷ = 1 × h₁ − 1 × h₂ + 0 ≈ 0,2449. L = ½(0,24491866 − 1)² ≈ 0,2851.",
+          "Giữ kết quả trung gian trong máy tính. Nếu trừ hai giá trị h đã làm tròn, bạn sẽ nhận 0,2450 thay vì 0,2449."
+        ]
+      },
+      {
+        "question": "Tính gradient của tất cả tham số. Vì sao gradient theo w₁₂ và w₂₂ bằng 0?",
+        "answer": [
+          "Bắt đầu ở đầu ra. Đạo hàm của ½(ŷ − y)² theo ŷ là e = ŷ − y ≈ −0,7551. Vì đầu ra tuyến tính, mỗi gradient theo v bằng e nhân đầu vào tương ứng của nút ra.",
+          "=∂L/∂v₁ = eh₁ ≈ −0,4700. ∂L/∂v₂ = eh₂ ≈ −0,2851. ∂L/∂c = e ≈ −0,7551.",
+          "Đi ngược về nút ẩn i theo chuỗi L → ŷ → hᵢ → zᵢ. Ba đạo hàm lần lượt là e, vᵢ và hᵢ(1 − hᵢ). Phải dùng v trước khi cập nhật.",
+          "=δ₁ = ∂L/∂z₁ = e × 1 × h₁(1 − h₁) ≈ −0,1774.",
+          "=δ₂ = ∂L/∂z₂ = e × (−1) × h₂(1 − h₂) ≈ 0,1774.",
+          "Vì zᵢ = wᵢ₁x₁ + wᵢ₂x₂ + bᵢ nên ∂L/∂wᵢⱼ = δᵢxⱼ và ∂L/∂bᵢ = δᵢ.",
+          "|Nút|Gradient wᵢ₁|Gradient wᵢ₂|Gradient bᵢ",
+          "|1|−0,1774|0|−0,1774",
+          "|2|0,1774|0|0,1774",
+          "Cả hai gradient cột thứ hai bằng 0 vì x₂ = 0. Với mẫu này, thay đổi hai trọng số đó không làm z₁ hay z₂ thay đổi. Mẫu khác có x₂ khác 0 vẫn có thể cập nhật chúng."
+        ]
+      },
+      {
+        "question": "Cập nhật toàn bộ tham số rồi tính lại đầu ra và loss.",
+        "answer": [
+          "Với mỗi tham số θ, dùng θ mới = θ cũ − 0,5 × ∂L/∂θ. Ví dụ w₁₁ mới ≈ 0,5 − 0,5 × (−0,1774469…) ≈ 0,5887. Thực hiện cùng lúc cho chín tham số.",
+          "|Nút|Trọng số thứ nhất|Trọng số thứ hai|Bias",
+          "|h₁|0,5887|0,3000|0,0887",
+          "|h₂|−0,5887|0,2000|−0,0887",
+          "|ŷ|1,2350|−0,8575|0,3775",
+          "Thực hiện lại lượt truyền xuôi trên cùng x, sử dụng các tham số trước khi làm tròn.",
+          "=z₁ mới ≈ 0,6774, z₂ mới ≈ −0,6774. Hai đầu ra ẩn lần lượt là 0,6632 và 0,3368.",
+          "=ŷ mới ≈ 1,235004 × 0,663169 − 0,857463 × 0,336831 + 0,377541 ≈ 0,9077.",
+          "=L mới ≈ ½(0,907736 − 1)² ≈ 0,0043.",
+          "Sai số tuyệt đối đã giảm từ khoảng 0,7551 xuống 0,0923. Đây là kết quả trên một mẫu sau một bước, chưa cho biết hiệu quả trên dữ liệu mới."
+        ]
+      },
+      {
+        "question": "Đếm số tham số của mạng kết nối đầy đủ 784 → 128 → 10, có bias.",
+        "answer": [
+          "Mỗi nơ-ron nhận một trọng số cho từng đầu vào và một bias riêng. Tầng đầu vào chỉ cung cấp dữ liệu.",
+          "=Tầng ẩn có 784 × 128 + 128 = 100 480 tham số.",
+          "=Tầng ra có 128 × 10 + 10 = 1 290 tham số.",
+          "=Tổng cộng 100 480 + 1 290 = 101 770 tham số."
+        ]
+      }
+    ],
+    "extra": [
+      {
+        "question": "Vì sao không cập nhật v trước khi tính gradient tầng ẩn?",
+        "answer": [
+          "Gradient của một bước phải được tính tại cùng bộ tham số đã tạo ra dự đoán. Dùng v mới cùng với h và sai số cũ sẽ trộn hai trạng thái của mạng và không còn là bước gradient descent đồng thời."
+        ]
+      },
+      {
+        "question": "Nếu bỏ sigmoid ở hai nút ẩn thì mạng mất khả năng gì?",
+        "answer": [
+          "Nếu mọi tầng chỉ thực hiện phép affine, ta có ŷ = vᵀ(Wx + b) + c = (vᵀW)x + vᵀb + c. Mạng khi đó tương đương một tầng affine và mất khả năng biểu diễn quan hệ phi tuyến nhờ tầng ẩn."
+        ]
+      }
+    ]
+  }
+]

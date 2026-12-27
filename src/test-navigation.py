@@ -38,7 +38,7 @@ def check(b,w):
         overview='#cs-overview:visible'
         work='#page textarea'
         l(overview).wait_for()
-        click('.uit-nav button[onclick="switchMode(0)"]')
+        click('.uit-nav button[data-mode="0"]')
         first=count()
         l(work).first.fill('Câu đầu tiên')
         if w<500:l('#mobile').select_option('3')
@@ -48,7 +48,7 @@ def check(b,w):
         back(overview);assert h() in ('','#home')
         forward(work);assert h()=='#0/3'
         expect(l(work).first).to_have_value('Câu số 4')
-        click('.uit-nav button[onclick="switchMode(1)"]')
+        click('.uit-nav button[data-mode="1"]')
         assert h()=='#1/3'
         back(work);assert h()=='#0/3'
         expect(l(work).first).to_have_value('Câu số 4')
@@ -116,7 +116,7 @@ def check(b,w):
         back('.u-cover')
         forward('input[type=radio]');assert h()==entry
         back('.u-cover')
-        click('button[onclick="exams()"]')
+        click('.u-actions button:nth-child(2)')
         click('button[onclick="begin(0)"]')
         click('input[type=radio]')
         timer=p.evaluate('S.live.end')
