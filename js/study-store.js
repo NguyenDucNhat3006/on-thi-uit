@@ -121,6 +121,26 @@
     cached.set(key,value);
     return value;
   }
+  // Changes to timed exams have a longer batching window. Detect real
+  // submissions (including timer expiry) directly from the saved records.
+  function urgency(key,path,prev,next) {
+    const [,field]=JSON.parse(path);
+    if(key===crmKey && field==='done' && !prev && next)return 'finish';
+    if(key==='IS336-full-24' && field==='history' && !prev && next)return 'finish';
+    if(key==='ec312.r12.final.3' && field==='draft')return 'work';
+    if(key.startsWith('ec312.r12.final.3.') || key.startsWith('essay114.'))return 'work';
+    const run=(key===crmKey && field==='active') ||
+      (key==='ec229-r11-study-v1' && field==='runs') ||
+      (key==='IS336-full-24' && field==='live') ||
+      (key==='ec312.r12.final.3' && field==='exam');
+    if(!run)return 'normal';
+    if(!next || (!prev?.closed && next.closed) ||
+       (field==='runs' && !prev?.end && next.end))return 'finish';
+    if(!prev || prev.start!==next.start || prev.due!==next.due ||
+        (field!=='runs' && prev.end!==next.end))return 'start';
+    return 'work';
+  }
+  const priority={normal:0,work:1,start:2,finish:3};
   function write(key,value,importing=false) {
     const part=group(key);
     if (!part) throw Error('Unknown study key');
@@ -133,25 +153,38 @@
     const entries=readPart(part);
     const before=flatten(key,importing?null:cached.has(key)?cached.get(key):toRaw(key,entries));
     const after=flatten(key,value);
-    let changed=false;
+    let changed=false, kind='normal';
     for (const path of new Set([...Object.keys(before),...Object.keys(after)])) {
       const next=after[path]??null;
       if (same(before[path],next) || (importing && entries[path])) continue;
       if (same(entries[path]?.[2],next)) continue;
       clock=Math.max(clock+1,Date.now(),(entries[path]?.[0]||0)+1);
       // An import always loses to existing cloud data, even on first connection.
+      const speed=importing?'normal':urgency(key,path,before[path],next);
+      if(priority[speed]>priority[kind])kind=speed;
       entries[path]=[importing?0:clock,tab,next,true];
       changed=true;
     }
     if (changed) {
       storage.setItem(root+part,JSON.stringify(entries));
-      emit('pending',part);
+      emit('pending',{part,kind});
     }
     if(!importing)cached.set(key,value);
   }
   const dirtyRows=part=>Object.fromEntries(Object.entries(readPart(part))
     .filter(([,r])=>r[3]).map(([key,r])=>[key,r.slice(0,3)]));
-  const pending=()=>uid?partNames().filter(p=>Object.keys(dirtyRows(p)).length>0):[];
+  // Avoid parsing every old drawing and essay on each input event.
+  const dirtyCache=new Map();
+  function dirty(part){
+    const raw=storage.getItem(root+part);
+    let known=dirtyCache.get(part);
+    if(!known || known.raw!==raw){
+      known={raw,dirty:!!raw && Object.values(JSON.parse(raw)).some(row=>row[3])};
+      dirtyCache.set(part,known);
+    }
+    return known.dirty;
+  }
+  const pending=()=>uid?partNames().filter(dirty):[];
   function newer(a,b) {
     return !b || a[0]>b[0] || (a[0]===b[0] && a[1]>b[1]);
   }
@@ -211,7 +244,9 @@
     if(!uid || storage.getItem(active)!==uid || !event.key?.startsWith(root))return;
     const part=event.key.slice(root.length);
     if(!known(part))return;
-    if(Object.keys(dirtyRows(part)).length)emit('pending',part);
+    // The tab which made the edit schedules its upload. Other tabs are
+    // a fallback if it disappears, not additional immediate writers.
+    if(Object.keys(dirtyRows(part)).length)emit('pending',{part,kind:'other'});
     if(event.newValue && event.oldValue) {
       const prior=JSON.parse(event.oldValue);
       const after=JSON.parse(event.newValue);

@@ -1,6 +1,6 @@
 import {
   getFirestore, collection, doc, onSnapshot, runTransaction, serverTimestamp,
-  connectFirestoreEmulator
+  query, documentId, where, or, and, connectFirestoreEmulator
 } from 'firebase/firestore';
 
 import {devices} from './device-link.js';
@@ -12,6 +12,16 @@ export function connectProgress(app,auth,link) {
     live.add(db);
   }
   const parts = uid => collection(db, 'students', uid, 'progress');
+  const scope = uid => {
+    const ref=parts(uid),id=documentId();
+    const course=location.pathname.split('/').pop().replace(/\.html$/,'');
+    const subjects=['ec213','ec229','ec312','is336','cs114'];
+    if(!subjects.includes(course))return query(ref,where(id,'in',[...subjects,'resume']));
+    if(course==='ec312')return query(ref,or(
+      where(id,'==',course),and(where(id,'>=','board-'),where(id,'<','board.'))
+    ));
+    return query(ref,where(id,'==',course));
+  };
   const unpack = snapshot => {
     if (!snapshot.exists()) return {};
     const data = snapshot.data();
@@ -21,11 +31,19 @@ export function connectProgress(app,auth,link) {
   return {
     pair: devices(db,auth.currentUser,link),
     watch(uid, received, failed) {
-      return onSnapshot(parts(uid), {includeMetadataChanges:true}, snap => {
+      // The first server response may be metadata-only. Compare committed
+      // contents, not docChanges(), which can skip a previously cached row.
+      const last = new Map();
+      return onSnapshot(scope(uid), {includeMetadataChanges:true}, snap => {
         if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
         try {
           const all = new Map();
-          for (const row of snap.docs) all.set(row.id, unpack(row));
+          for (const row of snap.docs) {
+            const contents=row.data().contents;
+            if(last.has(row.id) && last.get(row.id)===contents)continue;
+            all.set(row.id,unpack(row));
+            last.set(row.id,contents);
+          }
           received(all);
         } catch (error) { failed(error); }
       }, failed);

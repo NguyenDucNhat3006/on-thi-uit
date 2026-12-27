@@ -1,4 +1,5 @@
-import {connect} from './firebase-driver.js?v=3';
+import {connect} from './firebase-driver.js?v=4';
+import {createPlan,retryDelay} from './sync-plan.js?v=1';
 import {linkUI} from './link-ui.js?v=1';
 import {firebaseConfig} from './firebase-config.js?v=1';
 
@@ -44,14 +45,16 @@ const el=id=>panel.querySelector('#cloud-'+id);
 const footer=document.querySelector('#storage');
 const active=()=>user && user.uid===store.uid;
 let backend,user,unsubscribe,ready=false,busy=false,first=true,writing=false;
-let error='',connected=false,retry,timer,refresh,changed=false;
+let error='',connected=false,retry,refresh,changed=false;
 function draw(){
   const signed=!!active();
   const count=signed?store.pending().length:0;
-  const short=!navigator.onLine?'Ngoại tuyến':error?'Cần kiểm tra':writing||count?'Đang lưu…':connected?'Đã đồng bộ':'Đang kết nối…';
+  const short=!navigator.onLine?'Ngoại tuyến':error?'Cần kiểm tra':writing?'Đang lưu…':count?'Đã lưu tạm':connected?'Đã đồng bộ':'Đang kết nối…';
   const state=error||(!signed?'Đăng nhập để lưu tiến độ của cả năm môn và học tiếp trên thiết bị khác.':
-    !navigator.onLine?'Đang ngoại tuyến. Bài làm sẽ được đồng bộ khi có mạng.':
-    writing||count?'Đang lưu thay đổi lên tài khoản…':connected?'Tiến độ trên máy này đã được đồng bộ.':'Đang tải tiến độ từ tài khoản…');
+    !navigator.onLine?(link?'Đang ngoại tuyến. Giữ thẻ này mở để đồng bộ khi có mạng.':'Đang ngoại tuyến. Bài làm sẽ được đồng bộ khi có mạng.'):
+    writing?'Đang lưu thay đổi lên tài khoản…':count?
+      'Đã lưu trên máy. Trang tự đồng bộ theo đợt, tối đa '+(link?'45 giây.':'2 phút.')+' Bấm “Đồng bộ ngay” trước khi chuyển thiết bị.':
+      connected?'Tiến độ trên máy này đã được đồng bộ.':'Đang tải tiến độ từ tài khoản…');
   account.hidden=false;
   account.disabled=!ready||busy;
   account.classList.toggle('signed',signed);
@@ -81,7 +84,7 @@ function draw(){
   el('login').hidden=signed;
   el('login').disabled=!ready||busy;
   el('now').hidden=!signed;
-  el('now').disabled=writing||busy;
+  el('now').disabled=writing||busy||!navigator.onLine;
   el('logout').hidden=!signed;
   el('logout').disabled=busy;
   el('import').hidden=!signed||!store.offerImport();
@@ -124,72 +127,154 @@ async function login(){
     }
   }finally{busy=false;draw()}
 }
-function failure(e){
-  if(!active())return;
+// Reuse the live query across saves and retries. The SDK reconnects transient
+// listeners itself. A terminal listener error needs an explicit new subscription.
+let failures=0,blocked=false,watching=false,job,forceAgain=false;
+let retryAt=0,siblingTimer,pendingDraw,listenerId=0,checking=false;
+const plan=createPlan({temporary:!!link,send:()=>flush()});
+const current=()=>active()&&!ending;
+function report(e){
+  if(!current())return;
   if(link && e?.code==='permission-denied')return endSession('Máy này đã bị ngắt kết nối.');
+  const quota=e?.code==='resource-exhausted';
+  blocked=e?.code==='permission-denied'||e?.message==='part too large';
   error=e?.code==='permission-denied'?'Tài khoản không có quyền truy cập dữ liệu này.':
     e?.message==='part too large'?'Một phần bài làm quá lớn để đồng bộ. Bản trên máy vẫn được giữ.':
-    'Chưa kết nối được với dịch vụ đồng bộ. Bài làm vẫn được lưu trên máy.';
-  draw();
+    quota?'Đã chạm hạn mức đồng bộ. Bài đang lưu trên máy. Trang sẽ tự thử lại.':
+    'Chưa thể đồng bộ. Bài làm đang lưu trên máy và sẽ được gửi lại.';
+  if(link)error+=' Giữ thẻ mở cho đến khi đã đồng bộ.';
+  plan.reset();
   clearTimeout(retry);
-  if(navigator.onLine && e?.message!=='part too large')retry=setTimeout(listen,25000);
+  retryAt=0;
+  if(!blocked && navigator.onLine){
+    const pause=retryDelay(failures++,e?.code);
+    retryAt=Date.now()+pause;
+    retry=setTimeout(()=>{retryAt=0;retrySync()},pause);
+  }
+  draw();
+}
+function retrySync(manual=false){
+  if(!current()||!navigator.onLine)return;
+  if(!manual && (blocked||Date.now()<retryAt))return;
+  clearTimeout(retry);
+  retryAt=0;blocked=false;
+  if(!watching||(link&&!stopAccess))listen();
+  if(store.pending().length)return flush(true);
+  draw();
+}
+function verifyAccess(){
+  if(checking||stopAccess||!current())return;
+  checking=true;
+  const fail=e=>{
+    checking=false;
+    stopAccess?.();stopAccess=undefined;
+    report(e);
+  };
+  backend.pairing().then(service=>{
+    if(!current())return;
+    stopAccess=service.watchAccess(ok=>queueMicrotask(()=>{
+      checking=false;
+      if(!ok)endSession('Liên kết đã kết thúc. Dữ liệu phiên đã được xóa.');
+      else if(current()&&!watching)listen();
+      else if(current()&&store.pending().length)plan.pending();
+    }),fail);
+  }).catch(fail);
 }
 function listen(){
-  if(!active())return;
-  clearTimeout(retry);
-  unsubscribe?.();
-  connected=false;error='';draw();
+  if(!current())return;
+  if(link&&(!stopAccess||checking))return verifyAccess();
+  if(watching)return;
+  const id=++listenerId;
+  watching=true;connected=false;draw();
+  const failure=e=>{
+    if(id!==listenerId)return;
+    watching=false;connected=false;
+    unsubscribe?.();
+    report(e);
+  };
   unsubscribe=backend.watch(store.uid,all=>{
-    if(!active())return;
-    for(const [part,rows] of all)store.receive(part,rows,false);
-    connected=true;
-    if(!writing)error='';
-    draw();
-    if(first&&store.offerImport()&&!panel.open)showPanel();
-    first=false;
-    if(store.pending().length)schedule(220);
+    if(id!==listenerId||!current())return;
+    try{
+      const initial=!connected;
+      for(const [part,rows] of all)store.receive(part,rows,false);
+      connected=true;
+      const dirty=store.pending().length>0;
+      if(!dirty&&!writing&&(!link||stopAccess)){error='';failures=0;blocked=false;retryAt=0;clearTimeout(retry);plan.reset()}
+      draw();
+      if(first&&store.offerImport()&&!panel.open)showPanel();
+      first=false;
+      // On navigation recover unsent edits, including other subjects. A
+      // remote update must not flush an unrelated local draft early.
+      if(initial&&dirty&&!writing&&!blocked)plan.pending();
+    }catch(e){failure(e)}
   },failure);
 }
-function schedule(delay=900){
-  clearTimeout(timer);
-  timer=setTimeout(flush,delay);
+async function sendParts(){
+  const pending=store.pending();
+  for(const part of pending.sort((a,b)=>Number(a==='resume')-Number(b==='resume'))){
+    if(!current()||!navigator.onLine)return;
+    const batch=store.dirtyRows(part);
+    if(!Object.keys(batch).length)continue;
+    const result=await backend.save(store.uid,part,old=>store.combine(old,batch));
+    if(current())store.receive(part,result,true);
+  }
 }
-async function flush(){
-  if(!active()||writing||!navigator.onLine||!store.pending().length)return;
-  writing=true;draw();
+async function drain(){
+  writing=true;
+  draw();
   try{
-    for(const part of store.pending()){
-      if(!active())return;
-      const batch=store.dirtyRows(part);
-      if(!Object.keys(batch).length)continue;
-      const result=await backend.save(store.uid,part,old=>store.combine(old,batch));
-      if(active())store.receive(part,result,true);
-    }
-    error='';
-    if(store.pending().length)schedule();
-  }catch(e){failure(e)}
-  finally{writing=false;draw()}
+    do{
+      forceAgain=false;
+      if(!link && navigator.locks?.request){
+        // All regular tabs use the same outbox. Check it again inside the lock.
+        await navigator.locks.request('uit.progress.'+store.uid,sendParts);
+      }else await sendParts();
+      plan.saved();
+    }while(forceAgain&&current()&&navigator.onLine&&store.pending().length);
+    if(watching&&!retryAt){error='';failures=0}
+  }catch(e){report(e)}
+  finally{
+    writing=false;job=undefined;
+    if(current()&&navigator.onLine&&!blocked&&!retryAt&&store.pending().length)plan.pending('work');
+    draw();
+  }
 }
-el('now').onclick=()=>{listen();flush()};
+function flush(force=false){
+  if(!current()||!navigator.onLine||blocked||retryAt>Date.now())return;
+  if(link && (checking||!stopAccess))return;
+  if(job){if(force)forceAgain=true;return job}
+  if(!store.pending().length)return;
+  plan.reset();
+  job=drain();
+  return job;
+}
+el('now').onclick=()=>retrySync(true);
 el('copy').onclick=async()=>{
-  if(!active()||!connected)return;
+  if(!current()||!connected||busy||writing)return;
   try{
     store.importGuest();
     draw();
-    await flush();
-    if(!error) {
+    await retrySync(true);
+    if(!error&&!store.pending().length){
       panel.close();
       if(!home)location.reload();
     }
-  }catch(e){failure(e)}
+  }catch(e){report(e)}
 };
 el('logout').onclick=async()=>{
-  if(!active()||busy)return;
-  if((store.pending().length||writing)&&!confirm(link?'Bài chưa đồng bộ sẽ mất khi ngắt kết nối. Vẫn tiếp tục?':'Một số thay đổi chưa đồng bộ. Chúng sẽ được gửi khi bạn đăng nhập lại trên máy này. Vẫn đăng xuất?'))return;
-  busy=true;
-  draw();
+  if(!current()||busy)return;
+  busy=true;draw();
+  if((store.pending().length||writing)&&navigator.onLine){
+    // Bound the wait so a shared computer can still be disconnected offline.
+    await Promise.race([flush(true),new Promise(resolve=>setTimeout(resolve,8000))]);
+  }
+  if(!current())return;
+  if((store.pending().length||writing)&&!confirm(link?'Bài chưa đồng bộ sẽ mất khi ngắt kết nối. Vẫn tiếp tục?':'Một số thay đổi chưa đồng bộ. Chúng sẽ được gửi khi bạn đăng nhập lại trên máy này. Vẫn đăng xuất?')){
+    busy=false;draw();return;
+  }
   try{
-    stopAccess?.();unsubscribe?.();
+    plan.reset();clearTimeout(retry);clearTimeout(siblingTimer);
+    stopAccess?.();unsubscribe?.();watching=false;listenerId++;
     await backend.logout();
     if(link)endSession();
   }catch(e){
@@ -197,14 +282,51 @@ el('logout').onclick=async()=>{
     busy=false;listen();error='Đăng xuất chưa thành công. Hãy thử lại.';draw();
   }
 };
-addEventListener('uit-pending',()=>{if(active()){draw();schedule()}});
-addEventListener('offline',()=>{connected=false;draw()});
-addEventListener('online',()=>{if(active()){listen();flush()}});
+addEventListener('uit-pending',e=>{
+  if(!current())return;
+  const kind=e.detail?.kind;
+  if(!pendingDraw){
+    draw();
+    pendingDraw=setTimeout(()=>{pendingDraw=undefined},100);
+  }
+  if(!navigator.onLine||blocked||retryAt)return;
+  if(kind==='other'){
+    siblingTimer??=setTimeout(()=>{siblingTimer=undefined;flush()},130000);
+    return;
+  }
+  if(kind==='finish'&&writing)forceAgain=true;
+  if(!writing||kind==='finish'||kind==='start')plan.pending(kind);
+});
+addEventListener('offline',()=>{connected=false;plan.reset();draw()});
+addEventListener('online',()=>{
+  if(!current())return;
+  if(!blocked&&!retryAt)retry=setTimeout(()=>retrySync(),200+Math.random()*1800);
+});
+function leaving(){if(current())flush(true)}
+addEventListener('pagehide',leaving);
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){flush();return}
-  if(active() && !connected)listen();
+  if(document.hidden){leaving();return}
+  if(current()&&!watching)retrySync();
   if(changed)refreshIfSafe();
 });
+// A linked tab has no persistent outbox after it is closed. Warn if the
+// server has not confirmed the last batch. Same-tab links keep sessionStorage.
+let navigating=false;
+if(link){
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a[href]');
+    if(!a || a.origin!==location.origin || a.target || e.defaultPrevented ||
+        e.ctrlKey || e.shiftKey || e.metaKey || e.altKey || a.pathname===location.pathname)return;
+    if(!/\/(?:index|ec213|ec229|ec312|cs114|is336)\.html$/.test(a.pathname))return;
+    navigating=true;
+    setTimeout(()=>{navigating=false},750);
+  });
+  addEventListener('beforeunload',e=>{
+    if(navigating||ending||!current()||!store.pending().length)return;
+    leaving();e.preventDefault();e.returnValue=true;
+  });
+}
+
 function refreshIfSafe(){
   clearTimeout(refresh);
   if(!changed||document.hidden)return;
@@ -233,17 +355,8 @@ try{
     }
     user=current;
     ready=true;
-    if(active()){
-      if(link){
-        backend.pairing().then(service=>{
-          stopAccess=service.watchAccess(ok=>{
-            if(!ok)endSession('Liên kết đã kết thúc. Dữ liệu phiên đã được xóa.');
-            else if(!connected && !ending)listen();
-          },failure);
-        }).catch(failure);
-        draw();
-      }else listen();
-    } else draw();
+    draw();
+    if(active())listen();
     linking.ready();
   });
 }catch(e){

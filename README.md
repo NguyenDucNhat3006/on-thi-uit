@@ -18,7 +18,8 @@ Tìm bằng tiếng Việt có dấu hoặc không dấu. Trên máy tính, nh�
 
 1. Trên thiết bị đang có bài làm, mở [trang chủ](https://nguyenducnhat3006.github.io/on-thi-uit/) và chọn **Đăng nhập → Đăng nhập bằng Google**. Nếu đang ở trong một môn, bấm mã môn để mở menu tài khoản.
 2. Nếu đã ôn trên trang web ở chế độ khách, chọn **Nhập tiến độ từ máy này**. Bản khách vẫn còn trên máy. Nếu một mục đã có trên tài khoản, trang sẽ giữ bản đó.
-3. Chờ trạng thái **Đã đồng bộ** rồi mở trang trên thiết bị khác và đăng nhập cùng tài khoản. Nếu đang làm bài, chọn **Cập nhật** khi có thay đổi từ thiết bị khác.
+3. Khi làm bài, **Đã lưu tạm** nghĩa là thay đổi đã lưu trong trình duyệt và đang chờ gửi. Khi có mạng, trang tự gửi theo đợt trong tối đa 2 phút với tài khoản Google hoặc 45 giây với máy liên kết. Khi nộp bài hoặc chuyển thẻ, trang yêu cầu đồng bộ ngay.
+4. Trước khi đổi thiết bị, mở tài khoản, bấm **Đồng bộ ngay** và chờ **Đã đồng bộ**. Trên thiết bị kia, chọn **Cập nhật** nếu đang mở bài. Tránh sửa cùng một đề trên hai máy cùng lúc.
 
 Bản HTML mở trực tiếp từ máy lưu riêng với trang GitHub Pages. Mỗi trình duyệt có dữ liệu khách riêng. Khi thi thử, đồng hồ vẫn chạy nếu bạn chuyển trang. Trên máy dùng chung, hãy đăng xuất sau khi học.
 
