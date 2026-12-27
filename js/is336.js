@@ -2404,14 +2404,22 @@ setInterval(tick,1000);
    const nav=menu(),active=nav?.querySelector('.current,.on,.active')
    if(nav&&active&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=active.offsetLeft-nav.offsetLeft-(nav.clientWidth-active.offsetWidth)/2
  }
- const replace=path=>{
-   if(location.hash.slice(1)!==path)history.replaceState(null,'','#'+path)
-   remember(path)
- }
  const path=()=>location.hash.slice(1)
  const route=()=>path().split('/')
  const valid=(n,max)=>Number.isInteger(n)&&n>=0&&n<max
 
+ const navigation=UIT.courseHistory(remember,p=>{
+   const kind=p.split('/')[0]
+   return ['practice','q'].includes(kind)?'practice':p
+ })
+ // Record the specific screen once, even when a subview uses frame()
+ // to render the same top-level tab as its parent.
+ let destination
+ const within=(next,render)=>{
+   const parent=destination
+   destination=next
+   try{return render()}finally{destination=parent}
+ }
  const originalFrame=frame
  frame=function(n,html){
    originalFrame(n,html)
@@ -2425,26 +2433,40 @@ setInterval(tick,1000);
    if(alt.value!=='')alt.classList.add('selected')
    alt.addEventListener('change',()=>go(+alt.value))
    menu.append(alt)
-   replace('page/'+n)
+   navigation.record(destination||'page/'+n)
  }
  const originalBook=book
- book=function(i=0){originalBook(i);replace('book/'+i)}
+ book=function(i=0){within('book/'+i,()=>originalBook(i))}
  const originalSolo=solo
- solo=function(i){originalSolo(i);replace('case/'+i)}
+ solo=function(i){within('case/'+i,()=>originalSolo(i))}
  const originalDraw=drawQ
  drawQ=function(){
-   originalDraw()
    const num=practice.ids[practice.i]
-   try{
-     studyStore.setItem('uit.is336.practice',JSON.stringify(practice))
-     replace('practice/'+num)
-   }catch{replace('q/'+num)}
+   let target='practice/'+num
+   try{studyStore.setItem('uit.is336.practice',JSON.stringify(practice))}
+   catch{target='q/'+num}
+   within(target,originalDraw)
  }
  const courseOutline=courseMap
- courseMap=function(){courseOutline();replace('outline/0')}
+ courseMap=function(){within('outline/0',courseOutline)}
+ const showResult=result
+ result=function(i){within('result/'+S.history[i].end,()=>showResult(i))}
  const open=()=>{
    const [kind,arg]=route(),n=Number(arg)
-   if(S.live){run();return}
+   if(S.live){
+     // Keep materials locked during the test and keep its original deadline.
+     if(path()==='page/0'){
+       frame(0,head('Đề thi đang tính giờ')+box('<h3>'+esc(S.live.name)+'</h3><p>Bài làm đã lưu trên máy. Đồng hồ vẫn chạy khi bạn rời đề.</p>'+btn('Tiếp tục làm bài','run()','primary')))
+       tick()
+       return
+     }
+     run()
+     return
+   }
+   if(kind==='result'){
+     const i=S.history.findIndex(item=>item.end===n)
+     return i<0?exams():result(i)
+   }
    if(kind==='practice'&&valid(n,D.q.length)){
      try{
        const last=JSON.parse(studyStore.getItem('uit.is336.practice'))
@@ -2460,11 +2482,10 @@ setInterval(tick,1000);
    else if(kind==='essay'&&valid(n,D.e.length)){
      essay()
      const el=document.querySelectorAll('details.essay')[n]
-     if(el){el.open=true;el.scrollIntoView({block:'start'});replace('essay/'+n)}
+     if(el){el.open=true;el.scrollIntoView({block:'start'});navigation.record('essay/'+n)}
    }else go(kind==='page'&&valid(n,9)?n:0)
  }
- addEventListener('hashchange',open)
- open()
+ navigation.start(open)
 
  addEventListener('pageshow',e=>{if(e.persisted)remember(path())})
 })()

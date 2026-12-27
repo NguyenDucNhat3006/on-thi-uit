@@ -39,10 +39,6 @@ get('printing').innerHTML=chapters.map((t,i)=>sheet(i,true)).join('');
    const nav=menu(),active=nav?.querySelector('.current,.on,.active')
    if(nav&&active&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=active.offsetLeft-nav.offsetLeft-(nav.clientWidth-active.offsetWidth)/2
  }
- const replace=path=>{
-   if(location.hash.slice(1)!==path)history.replaceState(null,'','#'+path)
-   remember(path)
- }
  const path=()=>location.hash.slice(1)
  const route=()=>path().split('/')
  const valid=(n,max)=>Number.isInteger(n)&&n>=0&&n<max
@@ -101,6 +97,9 @@ get('printing').innerHTML=chapters.map((t,i)=>sheet(i,true)).join('');
    scrollTo(0,0)
    remember('home')
  }
+ // Each mode is one visit. Changing the question (or scrolling in
+ // reading mode) only moves the bookmark within that visit.
+ const navigation=UIT.courseHistory(remember,p=>p.split('/')[0])
  const originalShow=show
  let updating=false
  window.addEventListener('scroll',()=>{
@@ -116,11 +115,11 @@ get('printing').innerHTML=chapters.map((t,i)=>sheet(i,true)).join('');
       get('mobile').value=i
       get('menu').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',i===j))
       update()
-      replace(mode+'/'+i)
+       navigation.record(mode+'/'+i,true)
     }
   })
  },{passive:true})
- show=function(i){setOverview(false);originalShow(i);update();replace(mode+'/'+i)}
+ show=function(i){setOverview(false);originalShow(i);update();navigation.record(mode+'/'+i)}
  function open(){
    if(!path()||path()==='home')return overview()
    let [m,i]=route().map(Number)
@@ -128,8 +127,7 @@ get('printing').innerHTML=chapters.map((t,i)=>sheet(i,true)).join('');
    show(valid(i,chapters.length)?i:0)
  }
  window.addEventListener('storage',update)
- window.addEventListener('hashchange',open)
- open()
+ navigation.start(open)
 
  addEventListener('pageshow',e=>{if(e.persisted)remember(path())})
 })()

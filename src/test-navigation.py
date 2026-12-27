@@ -1,0 +1,163 @@
+"""Local Back/Forward smoke tests. No sign-in or production database traffic."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+
+from playwright.sync_api import sync_playwright, expect
+
+
+class LocalHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def check(b,w):
+    ctx=b.new_context(viewport={'width':w,'height':830},is_mobile=w<500,has_touch=w<500)
+    p=ctx.new_page()
+    p.set_default_timeout(6800)
+    p.route('**/js/cloud.js*',lambda r:r.fulfill(body='',content_type='application/javascript'))
+    errors=[]
+    p.on('pageerror',lambda e:errors.append(e.message[:180]))
+    p.on('dialog',lambda d:d.accept())
+    l=p.locator
+    def click(s):
+        l(s).first.click();p.wait_for_timeout(100)
+    def back(s):
+        p.go_back();l(s).first.wait_for(state='visible')
+    def forward(s):
+        p.go_forward();l(s).first.wait_for(state='visible')
+    def h():return p.evaluate("location.hash")
+    def count():return p.evaluate('history.length')
+    def pick(code):
+        p.goto(url)
+        click('[data-id="'+code+'"]')
+        l('.uit-first').wait_for()
+    try:
+        pick('CS114')
+        overview='#cs-overview:visible'
+        work='#page textarea'
+        l(overview).wait_for()
+        click('.uit-nav button[onclick="switchMode(0)"]')
+        first=count()
+        l(work).first.fill('Câu đầu tiên')
+        if w<500:l('#mobile').select_option('3')
+        else:click('#menu button:nth-of-type(4)')
+        assert h()=='#0/3' and count()==first
+        l(work).first.fill('Câu số 4')
+        back(overview);assert h() in ('','#home')
+        forward(work);assert h()=='#0/3'
+        expect(l(work).first).to_have_value('Câu số 4')
+        click('.uit-nav button[onclick="switchMode(1)"]')
+        assert h()=='#1/3'
+        back(work);assert h()=='#0/3'
+        expect(l(work).first).to_have_value('Câu số 4')
+        back(overview)
+        back('#query')
+        print(w,'ML menu, draft, prev/next and course to hub OK')
+        pick('CS114')
+        l('#u-state').select_option('new')
+        link=l('#cs-overview .u-entry .u-open').nth(8)
+        link.evaluate("a=>a.scrollIntoView({block:'center',behavior:'instant'})")
+        oldY=p.evaluate('scrollY')
+        link.click()
+        l(work).first.wait_for()
+        back(overview)
+        expect(l('#u-state')).to_have_value('new')
+        p.wait_for_timeout(160)
+        assert abs(p.evaluate('scrollY')-oldY)<6,(p.evaluate('scrollY'),oldY)
+        l('#u-state').select_option('all')
+        click('#cs-overview .u-entry .u-open')
+        expect(l(work).first).to_have_value('Câu đầu tiên')
+        back(overview)
+        click('#cs-overview a[href="#2/0"]')
+        l('#page #c9').wait_for()
+        n=count()
+        l('#c6').scroll_into_view_if_needed();p.wait_for_timeout(220)
+        assert count()==n and h()!='#2/0',h()
+        back(overview)
+        p.goto(url)
+        l('#query').fill('cs114 knn')
+        click('#results a.result')
+        l(work).first.wait_for();assert h()=='#0/8'
+        n=count()
+        p.reload()
+        l(work).first.wait_for()
+        assert count()==n
+        back(overview);back('#query')
+        print(w,'ML entry, read scroll, search and reload OK')
+        pick('EC213')
+        click('.navbtn:nth-child(2)')
+        assert h()=='#chapters'
+        p.evaluate('topic(1)')
+        assert h()=='#topic/1'
+        back('.navbtn:nth-child(2).on');assert h()=='#chapters'
+        back('#rows')
+        click('.navbtn:nth-child(3)')
+        n=count();p.evaluate('moveCard(1)');p.evaluate('moveCard(1)')
+        assert count()==n
+        back('#rows')
+        click('#rows .btn')
+        click('#dlg .primary')
+        end=p.evaluate('cur.end')
+        click('.opt')
+        p.evaluate('go(3)')
+        back('#rows');forward('.opt')
+        assert p.evaluate('[idx,cur.end,Object.keys(cur.answers).length]')==[3,end,1]
+        p.evaluate('submitNow()')
+        assert h().startswith('#result/')
+        back('#rows'); assert p.evaluate('db.done.length===1 && !db.active.exam0')
+        print(w,'CRM chapters, cards, resume, submitted work OK')
+        pick('IS336')
+        click('.u-open')
+        click('input[type=radio]')
+        entry=h()
+        assert entry.startswith('#practice/')
+        back('.u-cover')
+        forward('input[type=radio]');assert h()==entry
+        back('.u-cover')
+        click('button[onclick="exams()"]')
+        click('button[onclick="begin(0)"]')
+        click('input[type=radio]')
+        timer=p.evaluate('S.live.end')
+        back('button[onclick="run()"]')
+        assert p.evaluate('S.live.end')==timer
+        forward('input[type=radio]:checked')
+        assert p.evaluate('S.live.end')==timer
+        click('button[onclick="finish(false)"]')
+        assert h().startswith('#result/')
+        back('button[onclick="begin(0)"]')
+        assert not p.evaluate('!!S.live')
+        forward('#points')
+        print(w,'ERP timed exam and practice OK')
+        pick('EC229')
+        click('.chapter')
+        back('.chapter')
+        pick('EC312')
+        click('.pLink')
+        click('[data-act="start:0"]')
+        l('textarea').first.fill('Nháp')
+        back('[data-act="go:run/0"],[data-act*="run/0"],[href="#run/0"]')
+        forward('textarea');expect(l('textarea').first).to_have_value('Nháp')
+        print(w,'EC229, EC312 OK',errors)
+        assert not errors,errors
+    except:
+        print('FAIL',p.url,'errors:',errors,'visible',l('body').inner_text()[:287])
+        raise
+    finally:ctx.close()
+
+
+if __name__ == '__main__':
+    site=Path(__file__).resolve().parent.parent
+    serve=partial(LocalHandler,directory=str(site))
+    ThreadingHTTPServer.request_queue_size=64
+    with ThreadingHTTPServer(('127.0.0.1',0),serve) as server, sync_playwright() as pw:
+        url='http://127.0.0.1:'+str(server.server_port)+'/'
+        Thread(target=server.serve_forever,daemon=True).start()
+        browser=pw.chromium.launch(channel='chrome')
+        try:
+            for width in (1366,390):
+                check(browser,width)
+        finally:
+            browser.close()
+            server.shutdown()

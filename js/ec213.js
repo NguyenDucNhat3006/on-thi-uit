@@ -659,16 +659,24 @@ function safeCrmKey(value){
    const nav=menu(),active=nav?.querySelector('.current,.on,.active')
    if(nav&&active&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=active.offsetLeft-nav.offsetLeft-(nav.clientWidth-active.offsetWidth)/2
  }
- const replace=path=>{
-   if(location.hash.slice(1)!==path)history.replaceState(null,'','#'+path)
-   remember(path)
- }
  const path=()=>location.hash.slice(1)
  const route=()=>path().split('/')
  const valid=(n,max)=>Number.isInteger(n)&&n>=0&&n<max
 
- window.rememberCrm=replace
+ const navigation=UIT.courseHistory(remember,p=>{
+   const [kind,id,question]=p.split('/')
+   if(kind==='result')return 'result/'+id+(question===undefined?'':'/review')
+   return ['card','pairs','situations'].includes(kind)?kind:p
+ })
+ window.rememberCrm=next=>{
+   // Finishing replaces the running test. Back cannot reopen a submitted attempt.
+   const finished=next.startsWith('result/') && path().startsWith('resume/')
+   navigation.record(next,finished)
+ }
  function openRoute(){
+   D.close()
+   cur=null
+   review=false
    const [view,arg,detail]=route()
    const i=/^\d+$/.test(arg)?Number(arg):-1
    tick()
@@ -708,8 +716,7 @@ function safeCrmKey(value){
    if(db.active[key])return resume(key)
    start(key,chapterName(+bank[i][0])+' · '+topics[+bank[i][0]-1],[i])
  }
- addEventListener('hashchange',openRoute)
- openRoute()
+ navigation.start(openRoute)
 
  addEventListener('pageshow',e=>{if(e.persisted)remember(path())})
 })()

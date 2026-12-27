@@ -33,3 +33,9 @@ Các mốc trên là thời điểm yêu cầu gửi. Mạng chậm, hết hạn
 Chạy `npm ci` rồi `npm run build` trong thư mục `src` để tạo `js/firebase-driver.js` và các tệp đi kèm trong `js/cloud/`. Đưa các tệp này cùng giấy phép lên Git trong cùng một lần cập nhật. Trình duyệt chỉ tải mô-đun Firestore cho tài khoản đã đăng nhập. Để kiểm thử quy tắc, từ thư mục gốc chạy `firebase emulators:start --only auth,firestore --project demo-uit-study`. Chạy `npm test` trong thư mục `src` ở một cửa sổ khác. Các kiểm thử chỉ kết nối với trình giả lập cục bộ.
 
 Dùng Node.js 22.12 trở lên. Khi trình giả lập Firestore đang chạy, dùng `npm run test:load -- 200` để mở 200 kết nối thử nghiệm riêng biệt với dữ liệu giả. Bài thử tạo tiến độ ngoài môn, mở CRM và kiểm tra ba đợt ghi đồng thời cùng thông báo trả về. Kết quả không xác định số người tối đa của dịch vụ thật.
+
+## Điều hướng trong môn học
+
+Trong các màn hình do JavaScript dựng lại, `UIT.courseHistory` tạo một bước lịch sử cho mỗi phần. Việc chuyển câu chỉ cập nhật vị trí trong phần đang làm. Các liên kết có sẵn dạng `href="#..."` dùng lịch sử gốc của trình duyệt. Khi mở trực tiếp một mục từ tìm kiếm hoặc dấu trang, trang tổng quan môn được đặt trước mục đó.
+
+Chạy `python test-navigation.py` từ thư mục `src` nếu có Chrome và gói Python `playwright`. Bài kiểm tra mở máy chủ cục bộ và tắt kết nối Firebase trong trình duyệt thử nghiệm. Bộ kiểm tra bao gồm nút lùi, nút tiến, tải lại, bản nháp, bộ lọc, vị trí cuộn và đồng hồ thi.

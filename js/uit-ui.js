@@ -129,6 +129,71 @@ cap:'M1 9l11-6 11 6-11 6zM5 11v6q7 6 14 0v-6M22 10v7',layers:'M2 7l10-5 10 5-10 
   document.addEventListener('click',e=>{if(e.target.closest('[data-ui-theme]'))flip()})
   const host=document.querySelector('[data-theme-slot]')
   if(host)host.innerHTML=modeButton()
+  // Normal course links already get a history entry from the browser. A
+  // fresh deep link (search, bookmark, resume) has no course overview yet.
+  const courseHome=document.body.classList.contains('ui-is336')?'page/0':'home'
+  const routePath=()=>location.hash.slice(1)||courseHome
+  const coursePage=document.body.matches('.ui-cs114,.ui-ec213,.ui-is336,.ui-ec229,.ui-ec312')
+  if(coursePage && routePath()!==courseHome && /^[a-zA-Z0-9_/-]+$/.test(routePath()) &&
+      performance.getEntriesByType('navigation')[0]?.type==='navigate' && !history.state?.uitRoute){
+    const destination=location.hash
+    history.replaceState({uitRoute:true},'','#'+courseHome)
+    history.pushState({uitRoute:true},'',destination)
+  }
+
+  // Keep list context on the history entry itself. A fresh visit, another
+  // browser tab or another subject should not inherit this position.
+  if(coursePage){
+    const listFilter=()=>document.querySelector('#u-state,#paper-filter,#filter')
+    document.addEventListener('click',e=>{
+      if(routePath()!==courseHome || !e.target.closest('a,button'))return
+      const select=listFilter()
+      if(!select)return
+      const list={filter:select.value,y:scrollY}
+      history.replaceState({...history.state,uitList:list},'')
+    },true)
+    function restoreList(){
+      const list=history.state?.uitList
+      if(!list || routePath()!==courseHome)return
+      requestAnimationFrame(()=>{
+        if(routePath()!==courseHome)return
+        const select=listFilter()
+        if(!select)return
+        if(select.value!==list.filter && [...select.options].some(o=>o.value===list.filter)){
+          select.value=list.filter
+          select.dispatchEvent(new Event('change',{bubbles:true}))
+        }
+        scrollTo({top:list.y,behavior:'instant'})
+      })
+    }
+    addEventListener('hashchange',restoreList)
+    addEventListener('pageshow',restoreList)
+  }
+
+  // Screens drawn by JavaScript use pushState when changing sections. Page
+  // restoration and movement inside a question set only update the current URL.
+  function courseHistory(remember,section){
+    let restoring=false
+    function record(next,replace=false){
+      const current=routePath()
+      if(next!==location.hash.slice(1)){
+        const push=!restoring && !replace && section(current)!==section(next)
+        if(push)history.pushState({uitRoute:true},'','#'+next)
+        else history.replaceState({...history.state,uitRoute:true},'','#'+next)
+      }
+      remember(next)
+    }
+    function start(render){
+      function restore(){
+        restoring=true
+        try{render()}finally{restoring=false}
+      }
+      addEventListener('hashchange',restore)
+      restore()
+    }
+    return {record,start}
+  }
+
   // Keep the author links outside the course containers that rerender during study.
   const profile='https://github.com/NguyenDucNhat3006'
   const external='target="_blank" rel="noopener noreferrer"'
@@ -155,5 +220,5 @@ cap:'M1 9l11-6 11 6-11 6zM5 11v6q7 6 14 0v-6M22 10v7',layers:'M2 7l10-5 10 5-10 
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg>
       </a>
     </footer>`)
-  return Object.freeze({icon,number,cover,panel,quick,progress,entry,heading,selector,overview,theme,flip,modeButton})
+  return Object.freeze({courseHistory,icon,number,cover,panel,quick,progress,entry,heading,selector,overview,theme,flip,modeButton})
 })()
