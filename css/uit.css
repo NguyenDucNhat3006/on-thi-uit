@@ -370,3 +370,61 @@
  @media(min-width:1250px){.ui-is336 .uit-bar .uit-home span:last-child{display:inline}}
  @media(max-width:710px){.u-cover h1{max-width:65%}.u-cover .u-actions .u-btn{font-size:12px}}
 }
+
+/* The same credit and repo link appear on every screen, after course tools. */
+@media screen {
+  .uit-footer {
+    display:flex;align-items:center;justify-content:flex-start;gap:22px;flex-wrap:wrap;
+    box-sizing:border-box;width:min(1144px,92%);margin:0 auto;
+    padding:20px 0 calc(26px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--u-edge);color:var(--u-dim);text-align:left;
+    font:400 14px/1.5 "Segoe UI Variable Text","Segoe UI",Arial,sans-serif;
+  }
+  .uit-footer .uit-byline {white-space:nowrap}
+  .uit-footer strong {color:var(--u-ink);font-weight:650}
+  .uit-footer .uit-socials {display:flex;align-items:center;gap:20px}
+  .uit-footer .uit-socials::before {content:'';width:1px;height:19px;background:var(--u-edge)}
+  .uit-footer a {
+    display:inline-flex;align-items:center;justify-content:center;min-height:44px;gap:7px;
+    color:var(--u-dim);text-decoration:none;white-space:nowrap;font:inherit;font-weight:550;
+    border-radius:8px;box-sizing:border-box;
+  }
+  .uit-footer svg {flex:none;width:19px;height:19px;display:block}
+  .uit-footer .uit-facebook {color:#176bea}
+  .uit-footer .uit-github {color:var(--u-ink)}
+  .uit-footer .uit-instagram {color:#d03270}
+  .dark .uit-footer .uit-facebook {color:#7dabff}
+  .dark .uit-footer .uit-instagram {color:#ff8abe}
+  .uit-footer a.uit-repo {
+    background:var(--u-paper);border:1px solid var(--u-edge);color:var(--u-blue);
+    font-weight:650;margin-left:auto;padding:8px 14px;gap:9px;border-radius:11px;
+  }
+  .uit-footer .uit-repo svg:last-child {width:15px;height:15px}
+  .uit-footer a:focus-visible {outline:3px solid var(--u-blue);outline-offset:3px}
+  .uit-footer .uit-socials a:hover {text-decoration:underline;text-underline-offset:4px;color:var(--u-blue)}
+  .uit-footer .uit-repo:hover {background:var(--u-pale);border-color:var(--u-blue)}
+  .ui-ec229 .foot,.ui-ec312 .basefoot {border-top:0;padding-block:0 18px;margin-block:0}
+  .ui-ec312 .basefoot {margin-top:28px}
+  .ui-ec213 main.wrap {padding-bottom:20px}
+  .ui-cs114 main,.ui-is336 main {padding-bottom:32px}
+  @media(max-width:980px){
+    .uit-footer {display:grid;grid-template-columns:1fr auto;gap:2px 16px}
+    .uit-footer .uit-socials {grid-column:1;grid-row:2}
+    .uit-footer .uit-socials::before {display:none}
+    .uit-footer a.uit-repo {grid-column:2;grid-row:1/3}
+  }
+  @media(max-width:710px){
+    .uit-footer {display:flex;flex-direction:column;gap:6px;padding-top:20px;text-align:center}
+    .uit-footer .uit-socials {gap:clamp(10px,4vw,20px)}
+    .uit-footer .uit-socials a {gap:5px;font-size:13px}
+    .uit-footer a.uit-repo {margin:3px auto 0}
+    .ui-index .uit-footer {padding-bottom:16px}
+  }
+  @media(max-width:355px){
+    .uit-footer .uit-socials {gap:11px}
+    .uit-footer .uit-socials a {font-size:12px;gap:4px}
+    .uit-footer .uit-socials svg {width:16px;height:16px}
+    .uit-footer a.uit-repo {font-size:13px}
+  }
+}
+@media print { .uit-footer {display:none!important} }
