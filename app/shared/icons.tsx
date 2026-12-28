@@ -44,5 +44,5 @@ export function Glyph({ d }: { d: string }) {
   )
 }
 export function Logo() {
-  return <Glyph d="M1.7 9 12 3.5 22.3 9 12 14.4 1.7 9ZM5 11v5.8q7 5 14 0V11m3-2v7" />
+  return <img src="assets/uit-book.svg" alt="" width="100%" height="100%" style={{ display: 'block' }} />
 }

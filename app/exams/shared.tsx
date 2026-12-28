@@ -2,31 +2,22 @@ import { useEffect, useReducer, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 
-export const outlet = '<div id="exam-root" style="display:contents"></div>'
-// The surrounding course retains the same URL and navigation. Unmount on leaving
-// a screen, including when Back or a cloud refresh replaces its container.
-export function mount(content: ReactNode, node = document.getElementById('exam-root')!) {
-  const root = createRoot(node)
-  const observer = new MutationObserver(() => {
-    if (!node.isConnected) {
-      observer.disconnect()
-      root.unmount()
-    }
-  })
-  observer.observe(node.parentElement!, { childList: true })
-  flushSync(() => root.render(content))
-}
 export function showDialog(dialog: HTMLDialogElement, content: ReactNode, wide = false) {
   const node = document.createElement('div')
   node.style.display = 'contents'
   node.dataset.examDialog = ''
   dialog.replaceChildren(node)
   dialog.classList.toggle('wide', wide)
-  mount(content, node)
+  const root = createRoot(node)
+  flushSync(() => root.render(content))
+  const observer = new MutationObserver(cleanup)
+  observer.observe(dialog, { childList: true })
   if (!dialog.open) dialog.showModal()
   dialog.scrollTop = 0
   function cleanup() {
     if (dialog.open && node.isConnected) return
+    observer.disconnect()
+    root.unmount()
     node.remove()
     dialog.removeEventListener('close', cleanup)
   }

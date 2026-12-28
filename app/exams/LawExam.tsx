@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
 import { store } from '../shared/store'
-import { Clock, shuffled, mount, outlet, pad, range, showDialog, useRefresh, watchTime } from './shared'
+import { Clock, shuffled, pad, range, showDialog, useRefresh, watchTime } from './shared'
 type Attempt = { due: number; end: number; txt: string[]; scores: (number | null)[] }
 type Case = {
   id: number
@@ -53,6 +53,7 @@ type Props = {
   go: (path: string) => void
   save: () => void
   toast: (message: string) => void
+  showScreen: (node: ReactNode) => void
   redraw: () => void
   print: (kind: string, i?: number) => void
   mark: (key: string) => void
@@ -68,6 +69,7 @@ export function lawExam({
   paths,
   dialog,
   go,
+  showScreen: screen,
   redraw,
   print,
   toast,
@@ -741,7 +743,7 @@ export function lawExam({
       r.end = r.due
       save()
     }
-    mount(
+    screen(
       view === 'case' && cases[n] ? (
         <Practice id={n} />
       ) : view === 'exam' && tests[n] ? (
@@ -753,11 +755,10 @@ export function lawExam({
   }
   return {
     show,
-    outlet,
     startRound,
     restore,
     showRound: () => {
-      if (deck) mount(<Round d={deck} />)
+      if (deck) screen(<Round d={deck} />)
     },
   }
 }

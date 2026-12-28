@@ -5,7 +5,12 @@ export const ids = Object.keys(courses) as CourseId[]
 export const url = (id: CourseId, path = '') => id.toLowerCase() + '.html' + (path ? '#' + path : '')
 declare global {
   interface Window {
-    studyStore: { getItem(key: string): string | null; setItem(key: string, value: string): void }
+    studyStore: {
+      uid: string
+      removeItem(key: string): void
+      getItem(key: string): string | null
+      setItem(key: string, value: string): void
+    }
   }
 }
 export const store = window.studyStore

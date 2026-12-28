@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Cover, Overview, Entry, type Row } from '../shared/Overview'
 import { Panel, Shortcut, Progress } from '../shared/Panels'
 type DesignProps = {
+  run: (s: string) => void
   art: ReactNode
   savedOnly: boolean
   papers: {
@@ -24,7 +25,6 @@ type DesignProps = {
   change: (value: string) => void
   toggle: (i: number) => boolean
 }
-const act = (s: string) => ({ 'data-act': s })
 const symbols = ['layers', 'cards', 'book', 'mc', 'pen'] as const
 function Flag({ active, toggle }: { active: boolean; toggle: () => void }) {
   const label = active ? 'Bỏ lưu' : 'Lưu lại'
@@ -53,6 +53,7 @@ function Flag({ active, toggle }: { active: boolean; toggle: () => void }) {
   )
 }
 export function Design(p: DesignProps) {
+  const act = (s: string) => ({ 'data-act': s, onClick: () => p.run(s) })
   const [marked, setMarked] = useState(() => p.papers.map((t) => t.marked))
   const count = p.marks + marked.filter(Boolean).length - p.papers.filter((t) => t.marked).length
   function toggle(i: number) {

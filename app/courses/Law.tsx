@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Cover, Overview, type Row } from '../shared/Overview'
 import { Progress, Panel, Shortcut } from '../shared/Panels'
 type LawProps = {
+  navigate: (path: string) => void
   art: ReactNode
   chapters: { title: string; total: number; done: number; active: boolean }[]
   resume?: string
@@ -15,8 +16,8 @@ type LawProps = {
   correct: number
   cases: number
 }
-const go = (path: string) => ({ 'data-a': 'go ' + path })
 export function Law(p: LawProps) {
+  const go = (path: string) => ({ 'data-a': 'go ' + path, onClick: () => p.navigate(path) })
   const rows: Row[] = p.chapters.map(({ title, total, done, active }, i) => ({
     title: 'Chương ' + (i + 1) + ' · ' + title,
     style: 'chapter',

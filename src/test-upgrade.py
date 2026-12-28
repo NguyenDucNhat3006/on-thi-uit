@@ -97,10 +97,10 @@ def upgrade(browser, base):
     expect(loc("#running .live")).to_have_count(2)
     click('.live[href*="ec213"]')
     expect(loc("textarea").first).to_have_value("Nháp CRM từ 1.0")
-    assert page.evaluate("cur.end") == crm_end
+    assert page.evaluate("JSON.parse(localStorage.getItem('ec213.crm.study.1')).active.exam0.end") == crm_end
     visit("is336.html#page/6")
     loc("input[type=radio]:checked").first.wait_for()
-    assert page.evaluate("S.live.end") == erp_end
+    assert page.evaluate("JSON.parse(localStorage.getItem('IS336-full-24')).live.end") == erp_end
     visit("cs114.html#0/2")
     expect(loc("#page textarea").first).to_have_value("Bài Máy học từ 1.0")
     expect(loc("#cs-save")).to_have_attribute("aria-pressed", "true")

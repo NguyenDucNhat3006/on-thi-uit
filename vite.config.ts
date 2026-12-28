@@ -35,11 +35,6 @@ export default defineConfig({
           '<link rel="modulepreload" href="js/firebase-driver.js?v=4">',
           '<script defer src="js/study-store.js?v=4"></script>',
         )
-        // Download the selected subject's classic script alongside React.
-        const engine = Object.values(ctx.bundle ?? {}).find(
-          (file) => file.type === 'asset' && file.fileName.startsWith('ui/' + page + '-'),
-        )
-        if (engine) links.push(`<link rel="preload" as="script" href="./${engine.fileName}">`)
         return html
           .replace('<!-- uit-meta -->', await readFile(resolve('app/meta.html'), 'utf8'))
           .replace('<!-- uit-static -->', links.join('\n'))

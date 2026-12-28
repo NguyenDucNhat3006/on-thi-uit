@@ -1,6 +1,7 @@
+import { DiagramIcon as I } from '../study/DesignArt'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Board, type Stroke } from './Board'
-import { Clock, mount, outlet, pad, range, remaining, showDialog, useRefresh, watchTime } from './shared'
+import { Clock, pad, range, remaining, showDialog, useRefresh, watchTime } from './shared'
 type Attempt = {
   end: number
   closed: boolean
@@ -22,6 +23,7 @@ type Question = {
   note?: string
 }
 type Paper = {
+  theme: string
   title: string
   story: string
   seq: string
@@ -46,7 +48,6 @@ type Props = {
   bank: Question[]
   types: string[]
   icons: string[]
-  ico: Record<string, string>
   checks: string[][]
   essayEn: string[]
   questions: Question[]
@@ -56,9 +57,10 @@ type Props = {
   sref: (i: number) => string
   relText: (c: Paper) => string
   classLinks: (c: Paper) => string
-  diagram: (q: Question) => string
+  diagram: (q: Question) => ReactNode
   tips: (i: number, t: number) => string[]
-  main: HTMLElement
+  show: (body: ReactNode) => void
+  practice: (i: number, t: number) => void
   modal: HTMLDialogElement
   key: string
   save: () => void
@@ -95,7 +97,6 @@ export function designExam({
   bank,
   types,
   icons,
-  ico,
   checks,
   essayEn,
   questions,
@@ -107,7 +108,8 @@ export function designExam({
   classLinks,
   diagram,
   tips,
-  main,
+  show,
+  practice,
   modal,
   key,
   save,
@@ -120,24 +122,6 @@ export function designExam({
   toast,
   render,
 }: Props) {
-  // Only authored SVG paths and diagrams from this subject's local library use markup.
-  // Answers, notes and labels from the user's store are always rendered as text.
-  function I({ name, size = 19, filled = false }: { name: string; size?: number; filled?: boolean }) {
-    return (
-      <svg
-        width={size}
-        height={size}
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill={filled ? 'currentColor' : 'none'}
-        stroke="currentColor"
-        strokeWidth="1.85"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-        dangerouslySetInnerHTML={{ __html: ico[name] }}
-      />
-    )
-  }
   function Btn({
     act,
     css = 'btn',
@@ -426,7 +410,7 @@ export function designExam({
       pop(
         q.topic,
         <>
-          <div className="pan" dangerouslySetInnerHTML={{ __html: svg }} />
+          <div className="pan">{svg}</div>
           <p className="tiny">Cuộn để xem toàn hình. Có thể phóng to thêm bằng trình duyệt.</p>
         </>,
         true,
@@ -435,11 +419,9 @@ export function designExam({
     return (
       <>
         <div className="fig">
-          <div
-            className="diagram-source"
-            style={{ display: 'contents' }}
-            dangerouslySetInnerHTML={{ __html: svg }}
-          />
+          <div className="diagram-source" style={{ display: 'contents' }}>
+            {svg}
+          </div>
           <Btn act={'zoom:' + q.id} css="mini" run={zoom}>
             <I name="zoom" size={16} /> Phóng to
           </Btn>
@@ -626,7 +608,7 @@ export function designExam({
             </p>
             <div className="panel">
               {range(5).map((t) => (
-                <Btn key={t} act={'practice:' + i + ',' + t} css="qrow demo">
+                <Btn key={t} act={'practice:' + i + ',' + t} run={() => practice(i, t)} css="qrow demo">
                   <span className={'badge c' + t}>
                     <I name={icons[t]} size={23} />
                   </span>
@@ -802,11 +784,8 @@ export function designExam({
       </>
     )
   }
-  function show(content: ReactNode) {
-    main.innerHTML = outlet
-    mount(content)
-  }
   return {
+    QuestionText,
     grade,
     checkExpired,
     paper: (i: number) => show(<Paper i={i} />),

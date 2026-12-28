@@ -29,21 +29,26 @@ function subscribe(change: () => void) {
   addEventListener('uit-theme', change)
   return () => removeEventListener('uit-theme', change)
 }
-export function ThemeButton() {
+export function ModeButton({ toggle = flip }: { toggle?: () => void }) {
   const night = useSyncExternalStore(subscribe, dark)
   return (
+    <button
+      className="u-mode icon"
+      type="button"
+      data-ui-theme=""
+      onClick={toggle}
+      title="Đổi giao diện sáng tối"
+      aria-label="Đổi giao diện sáng tối"
+      aria-pressed={night}
+    >
+      <Icon name={night ? 'sun' : 'moon'} />
+    </button>
+  )
+}
+export function ThemeButton() {
+  return (
     <div className="u-switch" data-theme-slot="">
-      <button
-        className="u-mode icon"
-        type="button"
-        data-ui-theme=""
-        onClick={flip}
-        title="Đổi giao diện sáng tối"
-        aria-label="Đổi giao diện sáng tối"
-        aria-pressed={night}
-      >
-        <Icon name={night ? 'sun' : 'moon'} />
-      </button>
+      <ModeButton />
     </div>
   )
 }

@@ -1,16 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
 import { paths, type SymbolName } from '../shared/icons'
-import {
-  Clock,
-  duration,
-  mount,
-  outlet,
-  range,
-  showDialog,
-  shuffled,
-  useRefresh,
-  watchTime,
-} from './shared'
+import { Clock, duration, range, showDialog, shuffled, useRefresh, watchTime } from './shared'
 
 type Attempt = {
   key: string
@@ -43,7 +33,7 @@ type Props = {
   navTo: (page: number) => void
   home: () => void
   remember: (path: string) => void
-  view: (html: string, top: boolean) => void
+  view: (content: ReactNode, top: boolean) => void
   current: () => { cur: Attempt | null; idx: number; page: number; review: boolean }
   setCurrent: (s: Attempt | null, idx: number, review: boolean, page: number) => void
 }
@@ -70,7 +60,7 @@ function summary(s: Attempt) {
     parts.push('Tự luận ' + (complete(s) ? fmt(essayScore(s)) + '/' + e + ' điểm' : 'chưa chấm xong'))
   return parts.join(' · ')
 }
-function Icon({ name, fill = false }: { name: SymbolName; fill?: boolean }) {
+export function Icon({ name, fill = false }: { name: SymbolName; fill?: boolean }) {
   return (
     <svg
       aria-hidden="true"
@@ -86,7 +76,7 @@ function Icon({ name, fill = false }: { name: SymbolName; fill?: boolean }) {
     </svg>
   )
 }
-function Button({
+export function Button({
   icon,
   css = '',
   run,
@@ -140,8 +130,7 @@ export function crmExam({
     )
   }
   function open(content: ReactNode, top = true) {
-    view(outlet, top)
-    mount(content)
+    view(content, top)
   }
   function quick() {
     const qty = { current: null as HTMLSelectElement | null }

@@ -1,17 +1,15 @@
-import { mount } from '../exams/shared'
-import type { ReactNode, ComponentType } from 'react'
-import { createRoot } from 'react-dom/client'
+import { Fragment, type ReactNode } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 import { Header } from '../shared/Header'
 import { Footer } from '../shared/Footer'
-import { paths, type SymbolName } from '../shared/icons'
-import { remember, connectCloud, type CourseId } from '../shared/store'
-import { ThemeButton, theme, dark, flip } from '../shared/theme'
-import { initializeHistory, courseHistory } from '../shared/history'
+import { type CourseId } from '../shared/store'
+import { ThemeButton } from '../shared/theme'
+import { initializeHistory } from '../shared/history'
 
 type EngineId = Exclude<CourseId, 'CS114'>
 
-function Subject({ id }: { id: EngineId }) {
+function Subject({ id, sources }: { id: EngineId; sources?: () => void }) {
   let tools: ReactNode, content: ReactNode
   switch (id) {
     case 'EC213':
@@ -36,7 +34,7 @@ function Subject({ id }: { id: EngineId }) {
           <main className="wrap" id="app" />
           <footer className="wrap line foot">
             <span>EC229.R11 · Pháp luật trong thương mại điện tử</span>
-            <button className="text" data-a="go sources">
+            <button className="text" data-a="go sources" onClick={sources}>
               Tài liệu và căn cứ pháp luật
             </button>
           </footer>
@@ -82,50 +80,31 @@ function Subject({ id }: { id: EngineId }) {
     </>
   )
 }
-// Keep the shared header in place as course routes replace the content outlet.
-export function boot<Props extends object, Exam>(
-  id: EngineId,
-  src: string,
-  art: ReactNode,
-  Overview: ComponentType<Props & { art: ReactNode }>,
-  exam: Exam,
-) {
+const roots = new Map<string, Root>()
+export function renderInto(selector: string, content: ReactNode) {
+  let root = roots.get(selector)
+  if (!root) {
+    root = createRoot(document.querySelector(selector)!)
+    roots.set(selector, root)
+  }
+  flushSync(() => root.render(content))
+}
+let revision = 0
+export function screen(content: ReactNode) {
+  // New activity, including the same exercise with new parameters, resets only its local controls.
+  renderInto('#app, #main', <Fragment key={++revision}>{content}</Fragment>)
+}
+export function boot(id: EngineId, sources?: () => void) {
   initializeHistory(id)
   const shell = createRoot(document.body)
-  flushSync(() => shell.render(<Subject id={id} />))
-  function overview(props: Props) {
-    const node = document.getElementById('overview')!
-    node.style.display = 'contents'
-    mount(<Overview {...props} art={art} />, node)
+  flushSync(() => shell.render(<Subject id={id} sources={sources} />))
+}
+export function notifier(selector: string, duration: number) {
+  let timer: number
+  return (message: string) => {
+    clearTimeout(timer)
+    const el = document.querySelector<HTMLElement>(selector)!
+    el.textContent = message
+    timer = window.setTimeout(() => (el.textContent = ''), duration)
   }
-  const icon = (name: SymbolName) =>
-    `<svg class="u-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[name]}"/></svg>`
-  const modeButton = (custom = 'data-ui-theme') =>
-    `<button type="button" class="u-mode icon" aria-label="Đổi giao diện sáng tối" title="Đổi giao diện sáng tối" aria-pressed="${dark()}" ${custom}>${icon(dark() ? 'sun' : 'moon')}</button>`
-  addEventListener('uit-theme', () => {
-    document.querySelectorAll('.u-mode:not(.u-switch .u-mode)').forEach((el) => {
-      el.innerHTML = icon(dark() ? 'sun' : 'moon')
-      el.setAttribute('aria-pressed', String(dark()))
-    })
-  })
-  if (id === 'EC229')
-    document.addEventListener('click', (e) => {
-      if (e.target instanceof Element && e.target.closest('[data-ui-theme]')) flip()
-    })
-  Object.assign(window, {
-    UIT: Object.freeze({ icon, theme, flip, modeButton, courseHistory, remember, overview, exam }),
-  })
-  // Classic scripts allow existing inline quiz handlers to keep their lexical scope.
-  const script = document.createElement('script')
-  script.src = src
-  script.onload = connectCloud
-  script.onerror = () => {
-    const main = document.querySelector('main')!
-    main.textContent = 'Chưa tải được môn học. '
-    const retry = document.createElement('button')
-    retry.textContent = 'Tải lại'
-    retry.onclick = () => location.reload()
-    main.append(retry)
-  }
-  document.head.append(script)
 }

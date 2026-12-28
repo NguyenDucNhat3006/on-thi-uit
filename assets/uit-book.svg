@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Ôn thi UIT</title>
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2=".65" y2="1">
+      <stop stop-color="#397aff"/>
+      <stop offset="1" stop-color="#1644c8"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#blue)"/>
+  <path fill="#fff" d="M10 22q0-2 2-1.5l3 1V39c0 3 1 4.4 4 5.1 5.4 1.2 9.3 2.4 13 5 3.7-2.6 7.6-3.8 13-5 3-.7 4-2.1 4-5.1V26l5-2v16c0 4.8-2.7 7.8-7.4 8.8-5.4 1.2-9 2.5-12.6 5a3.5 3.5 0 0 1-4 0c-3.6-2.5-7.2-3.8-12.6-5C12.7 47.8 10 44.8 10 40Z"/>
+  <path fill="#fff" d="M19 15q0-2 2-1.5c4 1 7 2.7 9 5V43c-3-1.9-6.8-2.8-11-3.6Z"/>
+  <path fill="#9ee6ff" d="M34 22q4-4 11-4v21.4c-4.2.8-8 1.7-11 3.6Z"/>
+  <path fill="#ffce4a" stroke="#2660e5" stroke-width="2.5" stroke-linejoin="round" d="M45 5c1.8 8 3.8 10 12 12-8.2 2-10.2 4-12 12-2-8-4-10-12-12 8-2 10-4 12-12Z"/>
+</svg>

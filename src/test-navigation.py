@@ -29,6 +29,12 @@ def check(b,w):
         p.go_forward();l(s).first.wait_for(state='visible')
     def h():return p.evaluate("location.hash")
     def count():return p.evaluate('history.length')
+    def progress(key):
+        return p.evaluate("(key) => JSON.parse(localStorage.getItem(key))",key)
+    def crm():
+        return progress("ec213.crm.study.1")
+    def erp():
+        return progress("IS336-full-24")
     def pick(code):
         p.goto(url)
         click('[data-id="'+code+'"]')
@@ -89,24 +95,25 @@ def check(b,w):
         pick('EC213')
         click('.navbtn:nth-child(2)')
         assert h()=='#chapters'
-        p.evaluate('topic(1)')
+        click('.topicHead')
         assert h()=='#topic/1'
         back('.navbtn:nth-child(2).on');assert h()=='#chapters'
         back('#rows')
         click('.navbtn:nth-child(3)')
-        n=count();p.evaluate('moveCard(1)');p.evaluate('moveCard(1)')
+        n=count();p.keyboard.press('ArrowRight');p.keyboard.press('ArrowRight');p.wait_for_timeout(100);assert h()=='#card/2/0'
         assert count()==n
         back('#rows')
         click('#rows .btn')
         click('#dlg .primary')
-        end=p.evaluate('cur.end')
+        end=crm()['active']['exam0']['end']
         click('.opt')
         click('#side .square:nth-child(4)')
         back('#rows');forward('.opt')
-        assert p.evaluate('[idx,cur.end,Object.keys(cur.answers).length]')==[3,end,1]
+        attempt=crm()['active']['exam0']
+        assert [attempt['at'],attempt['end'],len(attempt['answers'])]==[3,end,1]
         click('#side .primary');click('#dlg .primary')
         assert h().startswith('#result/')
-        back('#rows'); assert p.evaluate('db.done.length===1 && !db.active.exam0')
+        back('#rows'); assert len(crm()['done'])==1 and 'exam0' not in crm()['active']
         print(w,'CRM chapters, cards, resume, submitted work OK')
         pick('IS336')
         click('.u-open')
@@ -119,15 +126,15 @@ def check(b,w):
         click('.u-actions button:nth-child(2)')
         click('button[data-paper="0"]')
         click('input[type=radio]')
-        timer=p.evaluate('S.live.end')
+        timer=erp()['live']['end']
         back('button[data-erp="resume"]')
-        assert p.evaluate('S.live.end')==timer
+        assert erp()['live']['end']==timer
         forward('input[type=radio]:checked')
-        assert p.evaluate('S.live.end')==timer
+        assert erp()['live']['end']==timer
         click('button[data-erp="finish"]')
         assert h().startswith('#result/')
         back('button[data-paper="0"]')
-        assert not p.evaluate('!!S.live')
+        assert not erp().get('live')
         forward('#points')
         print(w,'ERP timed exam and practice OK')
         pick('EC229')

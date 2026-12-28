@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { mount, outlet, remaining, shuffled, useRefresh, watchTime, pad } from './shared'
+import { remaining, shuffled, useRefresh, watchTime, pad } from './shared'
 
 type Question = [number, string, string, string, string, string, string]
 type Practice = { ids: number[]; i: number; ans: Record<number, number>; opts: Record<number, number[]> }
@@ -26,7 +26,7 @@ type Props = {
   mini: [string, number[]][]
   ids: (topic: number) => number[]
   save: () => void
-  frame: (page: number, html: string) => void
+  frame: (page: number, content: ReactNode, path?: string) => void
   showResult: (i: number) => void
   quiz: () => void
   setPractice: (p: Practice) => void
@@ -51,9 +51,8 @@ export function erpExam({
   drawPractice,
   savePractice,
 }: Props) {
-  function open(content: ReactNode, page = 6) {
-    frame(page, outlet)
-    mount(content)
+  function open(content: ReactNode, page = 6, path?: string) {
+    frame(page, content, path)
   }
   function track(id: number, answer?: number) {
     S.seen[id] = 1
@@ -524,7 +523,7 @@ export function erpExam({
     run,
     paused,
     startPractice,
-    practice: (p: Practice) => open(<PracticeCard p={p} />, 2),
-    result: (i: number) => open(<Review x={S.history[i]} />),
+    practice: (p: Practice, path: string) => open(<PracticeCard p={p} />, 2, path),
+    result: (i: number) => open(<Review x={S.history[i]} />, 6, 'result/' + S.history[i].end),
   }
 }

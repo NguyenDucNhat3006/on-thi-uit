@@ -53,7 +53,8 @@ Vite in địa chỉ mở trang trong trình duyệt. Lệnh `npm run check` ki�
 - `app/shared/` chứa thanh điều hướng, lịch sử trình duyệt, bộ lọc, giao diện sáng tối và các thành phần dùng chung.
 - `app/ml/` chứa phần tự luận Máy học, đọc lời giải và in PDF. `app/courses/` chứa bốn trang tổng quan còn lại.
 - `app/exams/` chứa các màn hình React và logic TypeScript cho quá trình làm đề của EC213, EC229, EC312 và IS336. Phần này xử lý chọn đề, lưu đáp án, đồng hồ, nộp bài, xem lại và chấm điểm. `Board.tsx` quản lý bảng vẽ EC312.
-- `app/engines/` cung cấp dữ liệu, định tuyến theo môn, học liệu, in ấn và các công cụ ôn tập riêng bằng JavaScript. Mỗi trang chỉ tải mã làm bài và dữ liệu của môn tương ứng.
+- Các tệp `app/ec213.tsx`, `app/ec229.tsx`, `app/ec312.tsx` và `app/is336.tsx` điều hướng giữa học liệu, công cụ luyện tập và phòng thi bằng React và TypeScript. `app/study/` chứa các thành phần đọc, luyện tập, minh họa và in theo môn.
+- `app/content/` lưu dữ liệu từng môn dưới dạng JSON. Mỗi trang chỉ tải mã và nội dung của môn tương ứng. Sơ đồ lời giải trong `assets/diagrams/` được tải khi mở lời giải. Logo ở đầu trang và biểu tượng tab cùng dùng `assets/uit-book.svg`.
 - `css/` và `assets/` chứa giao diện, slide và sơ đồ. Các liên kết học liệu bên ngoài có thể yêu cầu đăng nhập UIT.
 - `js/` chứa bộ lưu và đồng bộ hiện có. Xem [cách kiểm thử Firebase](src/README.md) trước khi sửa phần này.
 
@@ -70,8 +71,9 @@ python -m pip install playwright
 python src/test-navigation.py
 python src/test-upgrade.py
 python src/test-exams.py
+python src/test-tools.py
 ```
 
-Bài kiểm tra nâng cấp dùng Git để đọc bản `b95ed8a` trong lịch sử repo, tạo bài làm trên bản cũ rồi mở bản mới tại cùng địa chỉ. Bài kiểm tra làm đề mở những bài đang làm trên bản `55ffba4` và kiểm tra cả hạn nộp, đáp án đã trộn, cờ, bài tự luận, nét vẽ và điểm. Cần bản sao repo có cả hai commit này. Sau khi kiểm tra, commit cả mã nguồn và tệp phát hành, rồi đẩy lên `main` để GitHub Pages cập nhật.
+Bài kiểm tra nâng cấp dùng Git để đọc bản `b95ed8a` trong lịch sử repo, tạo bài làm trên bản cũ rồi mở bản mới tại cùng địa chỉ. Bài kiểm tra làm đề mở những bài đang làm trên bản `55ffba4` và kiểm tra cả hạn nộp, đáp án đã trộn, cờ, bài tự luận, nét vẽ và điểm. Bài kiểm tra học liệu tạo tiến độ trên bản `fe935d4` rồi kiểm tra thẻ nhớ, đánh dấu, điểm, bài viết, sơ đồ, tìm kiếm và bản in. Cần bản sao repo có cả ba commit này. Sau khi kiểm tra, commit cả mã nguồn và tệp phát hành, rồi đẩy lên `main` để GitHub Pages cập nhật.
 
 Tài liệu ôn tập cá nhân, dùng để tham khảo và đối chiếu với nội dung giảng viên cung cấp.
