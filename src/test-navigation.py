@@ -15,6 +15,7 @@ class LocalHandler(SimpleHTTPRequestHandler):
 def check(b,w):
     ctx=b.new_context(viewport={'width':w,'height':830},is_mobile=w<500,has_touch=w<500)
     p=ctx.new_page()
+    p.route('https://firestore.googleapis.com/**',lambda r:r.abort())
     p.set_default_timeout(6800)
     p.route('**/js/cloud.js*',lambda r:r.fulfill(body='',content_type='application/javascript'))
     errors=[]
@@ -32,7 +33,7 @@ def check(b,w):
     def progress(key):
         return p.evaluate("(key) => JSON.parse(localStorage.getItem(key))",key)
     def crm():
-        return progress("ec213.crm.study.1")
+        return progress("ec213.crm.final.75.v1")
     def erp():
         return progress("IS336-full-24")
     def pick(code):

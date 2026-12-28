@@ -38,6 +38,7 @@ def check(browser, base):
     p = browser.new_page(viewport={"width": 1366, "height": 850})
     p.set_default_timeout(7500)
     p.route("**/*", serve)
+    p.route('https://firestore.googleapis.com/**',lambda r:r.abort())
     p.on("dialog", lambda dialog: dialog.accept())
     errors = []
     p.on("pageerror", lambda error: errors.append(error.message))
@@ -183,7 +184,7 @@ def check(browser, base):
         l(ready).first.wait_for()
         p.evaluate("() => {const now=Date.now();Date.now=()=>now+8000000}")
         l(result).first.wait_for()
-    assert data("ec213.crm.study.1")["done"][0]["auto"]
+    assert data("ec213.crm.final.75.v1")["done"][0]["auto"]
     assert data("IS336-full-24")["history"][0]["auto"]
     assert data("ec312.r12.final.3")["exam"]["1"]["expired"]
     law = data("ec229-r11-study-v1")["runs"]["1"]

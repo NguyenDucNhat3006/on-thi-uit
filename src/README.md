@@ -39,3 +39,15 @@ Dùng Node.js 22.12 trở lên. Khi trình giả lập Firestore đang chạy, d
 Trong các màn hình do JavaScript dựng lại, `UIT.courseHistory` tạo một bước lịch sử cho mỗi phần. Việc chuyển câu chỉ cập nhật vị trí trong phần đang làm. Các liên kết có sẵn dạng `href="#..."` dùng lịch sử gốc của trình duyệt. Khi mở trực tiếp một mục từ tìm kiếm hoặc dấu trang, trang tổng quan môn được đặt trước mục đó.
 
 Chạy `python test-navigation.py` từ thư mục `src` nếu có Chrome và gói Python `playwright`. Bài kiểm tra mở máy chủ cục bộ và tắt kết nối Firebase trong trình duyệt thử nghiệm. Bộ kiểm tra bao gồm nút lùi, nút tiến, tải lại, bản nháp, bộ lọc, vị trí cuộn và đồng hồ thi.
+
+## Quản trị và dữ liệu công khai
+
+Triển khai `firestore.rules` và cấu hình Firebase Auth như phần trên. Với dự án mới, dùng Firebase Console để tạo tài liệu `control/owners` với trường `emails` kiểu mảng chứa địa chỉ Google đã xác minh của các chủ quản. Không lưu danh sách này trong kho mã. Chủ quản xuất bản lần đầu để tạo `publication/live` trước khi mời cộng tác viên. Dùng trình giả lập với tài khoản thử để kiểm tra vai trò.
+
+- `control/owners` chỉ cho phép chủ quản đọc. Thay đổi danh sách chủ quản bằng quyền quản lý dự án Firebase. `editors/{uid}` chứa vai trò biên tập viên do chủ quản cấp hoặc thu hồi.
+- `publication/live` là tài liệu công khai có ba chuỗi JSON `site`, `courses` và `library`. Khi xuất bản, ứng dụng kiểm tra thời điểm cập nhật để tránh ghi đè bản mới hơn. Riêng biên tập viên chỉ có thể cập nhật `library`. Không dùng tài liệu này để giữ bí mật hoặc làm kho đề thi chính thức.
+- `members/{uid}` lưu tên, email đã xác minh, thời gian cập nhật, số lượt truy cập và số liệu theo môn, mã câu. Chủ quản xem báo cáo. Biên tập viên không được đọc danh sách tài khoản. Báo cáo không sao chép nội dung tự luận hay hình vẽ từ `students`. Mọi quyền quản trị đều tách khỏi quyền đọc bài làm cá nhân.
+- Khách dùng bản lưu đệm công khai trong 5 phút. Ứng dụng gom cập nhật thống kê và chỉ tính thêm lượt truy cập mỗi 30 phút trên cùng trình duyệt. Số liệu do máy người học gửi, có thể thiếu hoặc trễ. Thống kê không thay cho bảng điểm chính thức. Trang quản trị đọc danh sách người dùng theo từng trang khi chủ quản mở hoặc làm mới.
+- Dùng GitHub Pages, Firebase Auth và Firestore theo hạn mức miễn phí. Học liệu lớn dùng liên kết thay cho tải tệp lên máy chủ. Khi không tải được nội dung công khai, trang học dùng bản đã lưu hoặc bộ gốc đi kèm website.
+
+Chạy `node test-admin.cjs` từ `src/` với Firestore Emulator cho `demo-uit-study` trên `127.0.0.1:18080`. Bài thử dùng tài khoản giả và làm mới dữ liệu quản trị của trình giả lập. Từ thư mục gốc, chạy `node src/test-bank.mjs` với Node.js 24 để đối chiếu các mục gốc trước và sau khi qua bộ biên tập.

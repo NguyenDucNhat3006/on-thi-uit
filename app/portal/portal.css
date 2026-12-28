@@ -1,0 +1,111 @@
+.admin-extras {
+  max-width: 1144px;
+  margin: 14px auto;
+  color: var(--uit-ink, #15305d);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.admin-extras section,
+.admin-extras > a {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  background: #eef5ff;
+  border: 1px solid #cadffc;
+  border-radius: 14px;
+  padding: 14px 18px;
+  color: #1348af;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.admin-extras p {
+  white-space: pre-line;
+  margin: 3px 0;
+  line-height: 1.6;
+}
+.admin-extras button {
+  padding: 0 4px;
+  color: inherit;
+  background: none;
+  font-size: 20px;
+  cursor: pointer;
+  border: 0;
+}
+.admin-extras a {
+  font-weight: 600;
+  text-decoration: none;
+}
+.dark .admin-extras :is(a, section) {
+  background: #1b3157;
+  border-color: #395078;
+  color: #cbddff;
+}
+.portal-closed {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: #f5f8fd;
+  display: grid;
+  place-items: center;
+  color: #10244b;
+  padding: 22px;
+}
+.portal-closed section {
+  max-width: 520px;
+  background: white;
+  padding: 36px;
+  border: 1px solid #d9e4fb;
+  border-radius: 22px;
+}
+.portal-closed h1 {
+  margin: 14px 0;
+}
+.portal-closed p {
+  margin-bottom: 18px;
+}
+.portal-closed a {
+  color: #2457d6;
+}
+.uit-footer a.admin-link {
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+  margin-left: 12px;
+}
+.uit-footer .admin-link:hover {
+  text-decoration: underline;
+}
+@media (max-width: 1180px) {
+  body > .admin-extras {
+    margin-inline: 16px;
+  }
+}
+@media print {
+  .admin-extras,
+  .portal-closed {
+    display: none;
+  }
+}
+
+dialog.portal-closed {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: none;
+  color: #10244b;
+}
+dialog.portal-closed:not([open]) {
+  display: none;
+}
+
+.dark .admin-extras section,
+.dark .admin-extras > a {
+  background: #162e53;
+  border-color: #284d82;
+  color: #c5dbff;
+}
+.admin-extras section p {
+  color: inherit;
+}

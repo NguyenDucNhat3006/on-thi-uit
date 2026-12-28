@@ -30,6 +30,7 @@ panel.innerHTML=`<div class="cloud-top"><h2 id="cloud-title">Đồng bộ tiến
     <button type="button" id="cloud-copy">Nhập tiến độ từ máy này</button>
   </div>
   <p id="cloud-info">Dùng cùng một tài khoản Google trên máy tính và điện thoại. Bạn vẫn có thể ôn bài khi chưa đăng nhập.</p>
+  <p id="cloud-report">Khi đăng nhập Google, chủ quản có thể xem tên, email, lần truy cập và thống kê ôn tập. Báo cáo không chứa bài tự luận hoặc hình vẽ.</p>
   <div class="cloud-buttons">
     <button type="button" id="cloud-login">${google}Đăng nhập bằng Google</button>
     <button type="button" id="cloud-now">Đồng bộ ngay</button>
@@ -76,6 +77,7 @@ function draw(){
   el('state').classList.toggle('problem',!!error);
   el('info').textContent=signed?'Dùng cùng tài khoản Google trên các thiết bị. Khi đăng xuất, bạn sẽ trở lại tiến độ riêng của chế độ khách.':'Bạn vẫn có thể học ở chế độ khách. Nếu trình duyệt chặn cửa sổ Google, hãy cho phép cửa sổ bật lên rồi thử lại.';
   el('info').hidden=!signed;
+  el('report').hidden=!!link;
   if(link) {
     el('email').textContent='Máy tạm · '+link.device.slice(-4);
     el('info').textContent='Hết hạn lúc '+new Date(link.until).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+'. Trước khi rời máy, chờ đồng bộ xong rồi ngắt kết nối để xóa dữ liệu phiên.';
@@ -317,7 +319,7 @@ if(link){
     const a=e.target.closest('a[href]');
     if(!a || a.origin!==location.origin || a.target || e.defaultPrevented ||
         e.ctrlKey || e.shiftKey || e.metaKey || e.altKey || a.pathname===location.pathname)return;
-    if(!/\/(?:index|ec213|ec229|ec312|cs114|is336)\.html$/.test(a.pathname))return;
+    if(!/\/(?:index|library|admin|ec213|ec229|ec312|cs114|is336)\.html$/.test(a.pathname))return;
     navigating=true;
     setTimeout(()=>{navigating=false},750);
   });

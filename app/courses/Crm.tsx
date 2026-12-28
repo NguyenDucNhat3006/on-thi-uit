@@ -2,6 +2,8 @@ import { useState, type CSSProperties, type ReactNode } from 'react'
 import { FileIcon, type Row } from '../shared/Overview'
 import { paths, type SymbolName } from '../shared/icons'
 type CrmProps = {
+  archive: boolean
+  guide: (note: boolean) => void
   art: ReactNode
   count: number
   avg: string
@@ -80,7 +82,11 @@ export function Crm(p: CrmProps) {
           <span>Quản trị quan hệ khách hàng và nhà cung cấp</span>
         </div>
         <h1>Ôn thi cuối kỳ CRM</h1>
-        <p>6 đề thi thử · 210 câu trắc nghiệm · 18 câu tự luận</p>
+        <p>
+          {p.archive
+            ? 'Bản cũ · 210 câu trắc nghiệm · 18 câu tự luận'
+            : '6 đề thi thử · 180 câu trắc nghiệm · 12 câu tự luận'}
+        </p>
         <div className="actions">
           <button className="btn primary" onClick={() => p.prepare(-1)}>
             <I name="shuffle" />
@@ -92,6 +98,29 @@ export function Crm(p: CrmProps) {
           </button>
         </div>
       </section>
+      {!p.archive && (
+        <div className="examstrip">
+          <span className="flexlabel">
+            <I name="clock" />
+            <b>75 phút</b>
+          </span>
+          <span className="flexlabel">
+            <I name="mc" />
+            Trắc nghiệm · 5 điểm
+          </span>
+          <span className="flexlabel">
+            <I name="pen" />
+            Tự luận · 3 + 2 điểm
+          </span>
+          <span className="flexlabel">
+            <I name="book" />
+            Chương 1–6
+          </span>
+          <button className="blue" onClick={() => p.guide(true)}>
+            Gợi ý chép tay A4 <I name="go" />
+          </button>
+        </div>
+      )}
       <div className="layout">
         <section>
           <div className="between titlebar">
@@ -136,10 +165,11 @@ export function Crm(p: CrmProps) {
                   <div className="meta">
                     <span>
                       <I name="mc" />
-                      35 trắc nghiệm
+                      {p.archive ? 35 : 30} trắc nghiệm
                     </span>
                     <span>
-                      <I name="pen" />3 tự luận
+                      <I name="pen" />
+                      {p.archive ? 3 : 2} tự luận
                     </span>
                     <span>
                       <I name="clock" />
@@ -210,7 +240,7 @@ export function Crm(p: CrmProps) {
                 icon="pen"
                 color="#9361ef"
                 run={() => p.practice('essay')}
-                count={18}
+                count={p.archive ? 18 : 12}
               />
               <Line
                 label="Bài tập tính toán"
@@ -233,6 +263,14 @@ export function Crm(p: CrmProps) {
                 run={() => p.extra('situations')}
                 count={16}
               />
+              {!p.archive && (
+                <Line
+                  label="Bảng so sánh CRM"
+                  icon="layers"
+                  color="var(--blue)"
+                  run={() => p.guide(false)}
+                />
+              )}
               <Line label="Thẻ ghi nhớ" icon="cards" color="var(--blue)" run={p.flashcards} count={45} />
             </div>
           </section>

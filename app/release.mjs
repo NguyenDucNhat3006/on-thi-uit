@@ -14,5 +14,5 @@ for (const page of files.filter((name) => name.endsWith('.html'))) {
 await cp('dist/ui', 'ui', { recursive: true })
 for (const page of files.filter((name) => name.endsWith('.html'))) await cp('dist/' + page, page)
 for (const name of previous) {
-  if (!built.has(name) && /^[\w-]+-[\w-]{8}\.js$/.test(name)) await unlink('ui/' + name)
+  if (!built.has(name) && /^[\w-]+-[\w-]{8}\.(?:js|css)$/.test(name)) await unlink('ui/' + name)
 }

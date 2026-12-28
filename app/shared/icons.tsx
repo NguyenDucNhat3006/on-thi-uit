@@ -1,3 +1,4 @@
+import { logo } from '../portal/public'
 export const paths = {
   paper: 'M6 3h8l5 5v13H5V3h1M14 3v6h5M8 13h8M8 17h5',
   book: 'M12 6v15M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2Z',
@@ -44,5 +45,13 @@ export function Glyph({ d }: { d: string }) {
   )
 }
 export function Logo() {
-  return <img src="assets/uit-book.svg" alt="" width="100%" height="100%" style={{ display: 'block' }} />
+  return (
+    <img
+      src={logo}
+      alt=""
+      width="100%"
+      height="100%"
+      style={{ display: 'block', objectFit: 'contain', borderRadius: 'inherit' }}
+    />
+  )
 }

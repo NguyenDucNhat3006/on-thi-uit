@@ -14,6 +14,24 @@ Tìm bằng tiếng Việt có dấu hoặc không dấu. Trên máy tính, nh�
 | [EC312](https://nguyenducnhat3006.github.io/on-thi-uit/ec312.html) | Thiết kế hệ thống thương mại điện tử |
 | [EC213](https://nguyenducnhat3006.github.io/on-thi-uit/ec213.html) | Quản trị quan hệ khách hàng và nhà cung cấp (CRM) |
 
+## CRM và bài làm cũ
+
+[Đề CRM hiện tại](https://nguyenducnhat3006.github.io/on-thi-uit/ec213.html) có 6 đề, mỗi đề 75 phút. Phần trắc nghiệm có 30 câu, tổng 5 điểm. Hai câu tự luận có bảng điền và gợi ý tự chấm lần lượt 3 điểm và 2 điểm. Xem thêm [gợi ý chép tay A4](https://nguyenducnhat3006.github.io/on-thi-uit/ec213.html#note) và [bảng so sánh giải pháp CRM](https://nguyenducnhat3006.github.io/on-thi-uit/ec213.html#license).
+
+[Bản CRM trước đây](https://nguyenducnhat3006.github.io/on-thi-uit/ec213.html?archive=1#history) giữ riêng bài đã nộp, bài đang làm, thẻ đã thuộc và dấu trang. Thống kê CRM trên trang chủ tính theo bộ đề mới. Trang chủ vẫn cho phép tiếp tục đề cũ đang tính giờ.
+
+## Quản trị
+
+Chọn **Quản trị** ở chân trang hoặc [mở trang quản trị](https://nguyenducnhat3006.github.io/on-thi-uit/admin/). Đăng nhập trực tiếp bằng tài khoản Google được cấp quyền. Máy liên kết qua mã hoặc QR chỉ dùng để học.
+
+- **Tổng quan** và **Thống kê** hiển thị hoạt động của tài khoản Google, số bài nộp còn trong lịch sử và tỷ lệ sai ở những câu trắc nghiệm có dữ liệu. Báo cáo không tính khách và máy liên kết thành người dùng mới.
+- **Người dùng** cho phép chủ quản tìm tài khoản, cấp hoặc thu hồi quyền biên tập. Danh sách được ghi nhận khi người học mở trang học bằng Google từ bản cập nhật này. Cộng tác viên được biên tập đề, câu hỏi và học liệu. Chỉ chủ quản được xem người dùng, thống kê, quản lý môn, thông báo và cài đặt.
+- **Môn học** cho phép thêm môn, chỉnh thông tin và ẩn môn. Môn mới dùng thư viện chung. Chọn **Ngân hàng câu hỏi** để sửa hoặc khôi phục các mục gốc. Khi sửa nội dung gốc, giữ ý nghĩa câu hỏi và vị trí đáp án đúng để bảo toàn tiến độ.
+- **Đề thi** và **Học liệu** dùng để tạo đề trắc nghiệm, bài tự luận, bài đọc, thẻ nhớ và liên kết HTTPS tới slide hoặc PDF. Khi thay câu hỏi hay thời lượng của đề bổ sung, phiên bản mới bắt đầu lượt làm riêng. Bài đã nộp vẫn còn trong lịch sử.
+- **Thông báo** và **Cài đặt** cho phép thay tiêu đề, logo, thông tin chân trang và bật màn hình bảo trì. Ẩn và bảo trì chỉ thay đổi giao diện. Tệp tĩnh và dữ liệu đã xuất bản vẫn công khai. Đồng hồ đề đang làm vẫn chạy.
+
+Chọn **Lưu bản nháp** trong biểu mẫu rồi **Xuất bản** ở đầu trang. Bản nháp chỉ giữ trong tab đang mở. Thao tác cấp hoặc thu hồi quyền có hiệu lực ngay. Nếu một người khác vừa xuất bản, hãy sao chép nội dung bạn đang sửa trước khi tải lại. Trang học lưu đệm bản công khai 5 phút và lấy bản mới khi mở lại sau khoảng này nếu có mạng. Tránh đưa dữ liệu cá nhân vào nội dung công khai.
+
 ## Lưu tiến độ
 
 1. Trên thiết bị đang có bài làm, mở [trang chủ](https://nguyenducnhat3006.github.io/on-thi-uit/) và chọn **Đăng nhập → Đăng nhập bằng Google**. Nếu đang ở trong một môn, bấm mã môn để mở menu tài khoản.
@@ -45,10 +63,11 @@ npm ci
 npm run dev
 ```
 
-Vite in địa chỉ mở trang trong trình duyệt. Lệnh `npm run check` kiểm tra TypeScript. Để xem bản tối ưu, chạy `npm run build` rồi `npm run preview`. Thư mục `dist/` chứa đủ sáu trang, mã giao diện và học liệu.
+Vite in địa chỉ mở trang trong trình duyệt. Lệnh `npm run check` kiểm tra TypeScript. Để xem bản tối ưu, chạy `npm run build` rồi `npm run preview`. Thư mục `dist/` chứa tám trang cùng đường dẫn quản trị, mã giao diện và học liệu.
 
 ## Cấu trúc
 
+- `app/portal/` chứa trang quản trị, thư viện, biểu mẫu, thống kê và kết nối với bản công khai trên Firestore.
 - `app/home/` chứa trang chủ React, tìm kiếm và tổng hợp tiến độ.
 - `app/shared/` chứa thanh điều hướng, lịch sử trình duyệt, bộ lọc, giao diện sáng tối và các thành phần dùng chung.
 - `app/ml/` chứa phần tự luận Máy học, đọc lời giải và in PDF. `app/courses/` chứa bốn trang tổng quan còn lại.
@@ -72,6 +91,8 @@ python src/test-navigation.py
 python src/test-upgrade.py
 python src/test-exams.py
 python src/test-tools.py
+python src/test-crm75.py
+node src/test-bank.mjs
 ```
 
 Bài kiểm tra nâng cấp dùng Git để đọc bản `b95ed8a` trong lịch sử repo, tạo bài làm trên bản cũ rồi mở bản mới tại cùng địa chỉ. Bài kiểm tra làm đề mở những bài đang làm trên bản `55ffba4` và kiểm tra cả hạn nộp, đáp án đã trộn, cờ, bài tự luận, nét vẽ và điểm. Bài kiểm tra học liệu tạo tiến độ trên bản `fe935d4` rồi kiểm tra thẻ nhớ, đánh dấu, điểm, bài viết, sơ đồ, tìm kiếm và bản in. Cần bản sao repo có cả ba commit này. Sau khi kiểm tra, commit cả mã nguồn và tệp phát hành, rồi đẩy lên `main` để GitHub Pages cập nhật.

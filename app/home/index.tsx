@@ -1,3 +1,6 @@
+import { site, publication, extraCourses, library } from '../portal/public'
+import { Bulletin } from '../portal/Portal'
+import { lesson } from '../portal/model'
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
@@ -94,12 +97,12 @@ function RecordCard({ id, stats }: { id: CourseId; stats: Snapshot['stats'] }) {
     </a>
   )
 }
-function Sidebar({ stats, started, submitted, saved }: Snapshot) {
+function Sidebar({ stats, extraStats, started, submitted, saved }: Snapshot) {
   return (
     <>
       <Progress
         n={started}
-        total={ids.length}
+        total={ids.length + extraCourses.length}
         unit="Môn có tiến độ"
         detail="Đề đã nộp"
         value={submitted}
@@ -124,6 +127,17 @@ function Sidebar({ stats, started, submitted, saved }: Snapshot) {
             title={stats[id].label}
             action={{ href: url(id) }}
             value={stats[id].n + ' / ' + stats[id].total}
+          />
+        ))}
+        {extraCourses.map((id) => (
+          <Shortcut
+            key={id}
+            label={id}
+            icon="book"
+            color={0}
+            title="Đề đã nộp"
+            action={{ href: lesson(id) }}
+            value={extraStats[id].n + ' / ' + extraStats[id].total}
           />
         ))}
       </Panel>
@@ -187,12 +201,12 @@ function Home() {
     results = useRef<HTMLDivElement>(null)
   const query = input.trim(),
     choosing = !query && hash === '#chon-mon'
-  const { running, saved, stats, last } = data
+  const { running, saved, stats, extraStats, last } = data
   const rows = useMemo(
     () => (query ? search(query) : hash === '#da-luu' ? saved : []),
     [query, hash, saved],
   )
-  const options = ids.filter((id) => rows.some((t) => t.id === id))
+  const options = [...ids, ...extraCourses].filter((id) => rows.some((t) => t.id === id))
   const selected = options.find((id) => id === filter)
   const matched = selected ? rows.filter((t) => t.id === selected) : rows
   const title = query
@@ -265,7 +279,7 @@ function Home() {
             <span className="emblem">
               <Logo />
             </span>
-            Ôn thi UIT
+            {site.name}
           </a>
           <nav aria-label="Trang chính">
             {tabs.map(([href, text, graphic]) => (
@@ -289,6 +303,7 @@ function Home() {
         </div>
       </header>
       <main className="bounds">
+        <Bulletin />
         <section className="welcome" aria-labelledby="welcome-title">
           <div className="drawing">
             <Welcome />
@@ -296,9 +311,9 @@ function Home() {
           <div className="intro">
             <div className="u-brow">
               <strong>UIT</strong>
-              <span>Năm 3 · Học kỳ 5</span>
+              <span>{site.term}</span>
             </div>
-            <h1 id="welcome-title">Ôn thi cuối kỳ</h1>
+            <h1 id="welcome-title">{site.title}</h1>
             <form
               role="search"
               id="finder"
@@ -357,7 +372,7 @@ function Home() {
                 {title}
               </h2>
               <div id="continue">
-                {choosing && last.id && ids.includes(last.id) && (
+                {choosing && last.id && [...ids, ...extraCourses].includes(last.id) && (
                   <a
                     className="resume"
                     href={url(last.id, /^[a-zA-Z0-9_/-]+$/.test(last.path || '') ? last.path : '')}
@@ -414,6 +429,46 @@ function Home() {
                       <RecordCard key={id} id={id} stats={stats} />
                     ),
                   )}
+                  {extraCourses.map((id) => {
+                    const c = publication.courses[id]
+                    const progress = extraStats[id]
+                    const resources = library.resources.filter((r) => r.course === id && !r.hidden)
+                    return (
+                      <a
+                        key={id}
+                        className={choosing ? 'course' : 'record'}
+                        data-id={id}
+                        href={lesson(id)}
+                      >
+                        {choosing && (
+                          <span className="subject-art">
+                            <EC213 />
+                          </span>
+                        )}
+                        <div className="info">
+                          <span className="code">{id}</span>
+                          <span className="reading">{c.time}</span>
+                        </div>
+                        <h3>{c.name}</h3>
+                        <p>
+                          {choosing
+                            ? c.desc || progress.total + ' đề thi · ' + resources.length + ' học liệu'
+                            : progress.n +
+                              ' / ' +
+                              progress.total +
+                              ' đề đã nộp · ' +
+                              progress.known +
+                              ' / ' +
+                              resources.length +
+                              ' học liệu đã thuộc'}
+                        </p>
+                        <span className="enter">
+                          <span>Vào ôn tập</span>
+                          {arrow}
+                        </span>
+                      </a>
+                    )
+                  })}
                 </div>
               )}
             </div>

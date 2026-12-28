@@ -1,3 +1,5 @@
+import { entries } from './portal/native'
+import { library } from './portal/public'
 import { useState, type ReactNode } from 'react'
 import { erpExam } from './exams/ErpExam'
 import { range, shuffled } from './exams/shared'
@@ -19,6 +21,7 @@ type Progress = Props['S'] & {
   known: Record<number, number>
 }
 type Practice = Parameters<Props['setPractice']>[0]
+entries('IS336', content, library.edits)
 const D = content.D as Props['D'] & typeof content.D
 const { names, topics, shortAnswers } = content
 const mini = content.mini as Props['mini']

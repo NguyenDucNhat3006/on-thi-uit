@@ -4,8 +4,8 @@ import { resolve } from 'node:path'
 import { cp, readFile } from 'node:fs/promises'
 import sirv from 'sirv'
 
-const pages = ['index', 'cs114', 'ec213', 'ec229', 'ec312', 'is336']
-const staticDirs = ['js', 'css', 'assets']
+const pages = ['index', 'admin', 'library', 'cs114', 'ec213', 'ec229', 'ec312', 'is336']
+const staticDirs = ['js', 'css', 'assets', 'admin']
 const outDir = resolve('dist')
 export default defineConfig({
   root: 'app',
@@ -26,14 +26,16 @@ export default defineConfig({
             .split('/')
             .pop()!
             .replace(/\.html$/, '') || 'index'
-        const styles = page === 'index' ? ['index'] : [page + '-base', 'shared', page]
+        const styles = ['index', 'admin', 'library'].includes(page)
+          ? ['index']
+          : [page + '-base', 'shared', page]
         const links = [...styles, 'sync', 'uit'].map(
           (k) =>
             `<link rel="stylesheet" href="css/${k}.css?v=${k === 'uit' ? 4 : k === 'sync' || k === 'ec312-base' ? 3 : 2}">`,
         )
         links.push(
           '<link rel="modulepreload" href="js/firebase-driver.js?v=4">',
-          '<script defer src="js/study-store.js?v=4"></script>',
+          '<script defer src="js/study-store.js?v=5"></script>',
         )
         return html
           .replace('<!-- uit-meta -->', await readFile(resolve('app/meta.html'), 'utf8'))

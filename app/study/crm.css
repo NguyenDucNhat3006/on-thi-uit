@@ -1,0 +1,332 @@
+.examstrip {
+  display: flex;
+  align-items: center;
+  gap: 12px 21px;
+  flex-wrap: wrap;
+  margin: 14px 0 0;
+  padding: 14px 20px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+.examstrip .blue {
+  margin-left: auto;
+}
+.examstrip .flexlabel {
+  gap: 8px;
+}
+.formats {
+  display: grid;
+  gap: 11px;
+  margin: 18px 0;
+}
+.formats b {
+  color: var(--blue);
+  display: block;
+}
+.crm75 #side .pins {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.crm75 #side .pins.es {
+  grid-template-columns: repeat(2, 1fr);
+}
+.pins.es .square {
+  aspect-ratio: auto;
+  min-height: 36px;
+}
+.topicHead span,
+.topicHead div {
+  min-width: 0;
+}
+.matrix {
+  margin: 14px 0;
+  max-width: 100%;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+table {
+  border-spacing: 0;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.55;
+}
+th,
+td {
+  padding: 10px 12px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  min-width: 108px;
+}
+th:last-child,
+td:last-child {
+  border-right: none;
+}
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+th {
+  background: var(--wash);
+  color: var(--blue);
+  font-weight: 600;
+}
+td:first-child {
+  font-weight: 600;
+}
+.editable table {
+  table-layout: fixed;
+  min-width: var(--tableW);
+}
+.editable td {
+  padding: 0;
+  min-width: 0;
+}
+.editable textarea {
+  min-height: 66px;
+  padding: 9px 10px;
+  background: transparent;
+  outline-offset: -3px;
+  border: 0;
+  font-size: 13px;
+  border-radius: 2px;
+  line-height: 1.5;
+}
+.editable textarea:focus {
+  background: var(--wash);
+}
+.matrix td {
+  white-space: pre-line;
+}
+.essaytip {
+  font-size: 13px;
+  color: var(--soft);
+  margin: 6px 0 12px;
+}
+.scorebar {
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+}
+.sheet {
+  width: min(100%, 900px);
+  margin: auto;
+}
+.notegrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 22px;
+}
+.notegrid > div {
+  min-width: 0;
+}
+.paperNotes {
+  padding: 25px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.paperNotes h3 {
+  font-size: 16px;
+  color: var(--blue);
+  margin: 14px 0 6px;
+}
+.paperNotes p + p {
+  margin-top: 6px;
+}
+.paperNotes .matrix {
+  margin: 7px 0;
+  border-radius: 7px;
+}
+.paperNotes table {
+  font-size: 12px;
+}
+.paperNotes th,
+.paperNotes td {
+  min-width: 0;
+  padding: 5px 6px;
+  overflow-wrap: normal;
+}
+.sourceLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  margin-top: 10px;
+}
+.sourceLinks a {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 1060px) {
+  .examstrip {
+    gap: 10px 15px;
+    font-size: 12px;
+  }
+  .examstrip .blue {
+    margin-left: 0;
+  }
+}
+@media (max-width: 880px) {
+  .notegrid {
+    grid-template-columns: 1fr;
+  }
+  .examstrip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 14px;
+  }
+  .examstrip .blue {
+    justify-self: start;
+  }
+  .examstrip .i {
+    width: 16px;
+  }
+  .paperNotes {
+    padding: 18px;
+  }
+  .examstrip .flexlabel {
+    gap: 5px;
+  }
+  .question {
+    min-width: 0;
+  }
+}
+@media (max-width: 650px) {
+  .examstrip {
+    font-size: 11.5px;
+    padding: 12px;
+    gap: 10px 5px;
+    grid-template-columns: 1fr auto;
+  }
+  .examstrip .i {
+    display: none;
+  }
+  .hero .actions {
+    margin-top: 17px;
+  }
+  .hero p {
+    max-width: 60%;
+  }
+  .hero h1 {
+    margin-bottom: 7px;
+  }
+  .explain {
+    padding: 13px;
+  }
+  .paperNotes {
+    padding: 14px;
+  }
+  .paperNotes th,
+  .paperNotes td {
+    padding: 5px;
+    font-size: 11px;
+  }
+  .quizhead .timer {
+    margin-left: auto;
+  }
+  .question .pill {
+    white-space: normal;
+  }
+  .question .between .flex {
+    flex-wrap: wrap;
+  }
+  .question .between .flexlabel {
+    white-space: nowrap;
+  }
+  .question .between > .flex {
+    gap: 6px;
+  }
+  .quiz .panel {
+    min-width: 0;
+  }
+  .quiz .opt {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 370px) {
+  .examstrip {
+    font-size: 10px;
+    padding: 10px 7px;
+  }
+  .hero p {
+    font-size: 11px;
+  }
+  .row h3 {
+    font-size: 12px;
+  }
+}
+@page {
+  size: A4;
+  margin: 10mm;
+}
+@media print {
+  body:has(.paperNotes),
+  body:has(.paperNotes) * {
+    color: #182342 !important;
+    background: white !important;
+    box-shadow: none !important;
+  }
+  body:has(.paperNotes) header,
+  body:has(.paperNotes) .admin-extras,
+  .sheet .page,
+  body:has(.paperNotes) footer,
+  body:has(.paperNotes) #toast,
+  .sheet > .notice,
+  .sheet > button {
+    display: none !important;
+  }
+  main.wrap:has(.paperNotes),
+  .sheet,
+  .paperNotes {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    border: 0;
+  }
+  .notegrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5mm;
+  }
+  .paperNotes {
+    font-size: 9.3pt;
+    line-height: 1.44;
+  }
+  .paperNotes h2 {
+    font-size: 15pt;
+  }
+  .paperNotes h3 {
+    font-size: 11pt;
+    margin: 8pt 0 4pt;
+  }
+  .paperNotes table,
+  .paperNotes th,
+  .paperNotes td {
+    font-size: 8.6pt;
+    line-height: 1.38;
+  }
+  .paperNotes .matrix {
+    overflow: visible;
+    margin: 5pt 0;
+  }
+  .paperNotes th,
+  .paperNotes td {
+    padding: 3pt;
+  }
+  .paperNotes p + p {
+    margin-top: 4pt;
+  }
+}
+@media (max-width: 880px) {
+  .examstrip .blue {
+    grid-column: 1/-1;
+    justify-self: stretch;
+    border-top: 1px solid var(--line);
+    padding-top: 9px;
+  }
+}

@@ -1,5 +1,8 @@
+import { entries } from '../portal/native'
+import { library } from '../portal/public'
 import type { lawExam } from '../exams/LawExam'
 import content from '../content/ec229.json'
+entries('EC229', content, library.edits)
 export type LawProps = Parameters<typeof lawExam>[0]
 export type Progress = LawProps['state'] & { math: Record<number, boolean>; last: number }
 export type Topic = LawProps['notes'][number]

@@ -19,6 +19,52 @@ service cloud.firestore {
     function digits(s) { return s is string && s.matches('^[0-9]{6}$'); }
     function validKey(key) { return key is string && key.matches('^[a-f0-9]{32}$'); }
 
+    // The two owner addresses live only in a server-managed document.
+    function manager() {
+      return google() && request.auth.token.email in
+        get(/databases/$(database)/documents/control/owners).data.emails;
+    }
+    function editor() {
+      return google() && exists(/databases/$(database)/documents/editors/$(request.auth.uid));
+    }
+    match /control/owners { allow get: if manager(); }
+    match /editors/{uid} {
+      allow get: if owner(uid) || manager();
+      allow list, delete: if manager();
+      allow create: if manager() && uid != request.auth.uid
+        && exists(/databases/$(database)/documents/members/$(uid))
+        && request.resource.data.keys().hasOnly(['role'])
+        && request.resource.data.role == 'editor';
+    }
+    match /publication/live {
+      // No contact information about learners, user tokens or private drafts here.
+      function validPublication(d) {
+        return d.keys().hasOnly(['site','courses','library'])
+          && d.site is string && d.site.size() <= 95000
+          && d.courses is string && d.courses.size() <= 45000
+          && d.library is string && d.library.size() <= 790000;
+      }
+      allow get: if true;
+      allow create: if manager() && validPublication(request.resource.data);
+      allow update: if validPublication(request.resource.data) &&
+        (manager() || (editor() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['library'])));
+    }
+    match /members/{uid} {
+      function validProfile(d) {
+        return d.keys().hasOnly(['name','email','seen','visits','summary'])
+          && d.email == request.auth.token.email
+          && d.name is string && d.name.size() <= 120
+          && d.seen == request.time && d.visits is int && d.visits > 0
+          && d.summary is string && d.summary.size() <= 32000;
+      }
+      allow get: if owner(uid) || manager();
+      allow list: if manager();
+      allow create: if owner(uid) && validProfile(request.resource.data) && request.resource.data.visits == 1;
+      allow update: if owner(uid) && validProfile(request.resource.data)
+        && request.resource.data.visits >= resource.data.visits
+        && request.resource.data.visits <= resource.data.visits + 1;
+    }
+
     match /students/{uid}/progress/{part} {
       allow read: if allowed(uid);
       allow create, update: if allowed(uid)

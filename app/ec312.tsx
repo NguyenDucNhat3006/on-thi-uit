@@ -1,3 +1,5 @@
+import { entries } from './portal/native'
+import { library } from './portal/public'
 import { DiagramIcon as I, sketches } from './study/DesignArt'
 import { type ReactNode } from 'react'
 import { designExam } from './exams/DesignExam'
@@ -11,6 +13,7 @@ import { ModeButton, theme, flip } from './shared/theme'
 import { Icon } from './shared/icons'
 import content from './content/ec312.json'
 
+entries('EC312', content, library.edits)
 const { images, types, en, icons, checks, essayEn, refNames, sources, aid, hints } = content
 type Props = Parameters<typeof designExam>[0]
 type Question = Props['questions'][number]

@@ -1,3 +1,5 @@
+import { extraCourses, library, publication } from '../portal/public'
+import oldCrm from './crm-archive.json'
 import { type CourseId, ids, marksKey, essayKey, store } from '../shared/store'
 import { index, ml } from './search'
 
@@ -44,8 +46,9 @@ export function snapshot() {
     IS336: read('IS336-full-24'),
     CS114: read(marksKey),
     EC312: read('ec312.r12.final.3'),
-    EC213: read('ec213.crm.study.1'),
+    EC213: read('ec213.crm.final.75.v1'),
   }
+  const archive = read<Study['EC213']>('ec213.crm.study.1')
   const last = read<{ id?: CourseId; path?: string }>('uit.last-subject')
   const { EC229: law, IS336: erp, EC312: design, EC213: crm } = data
   const marks: Record<CourseId, Bag | undefined> = {
@@ -58,6 +61,16 @@ export function snapshot() {
   const saved = index
     .filter((t) => t.marker && marks[t.id]?.[t.marker])
     .sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
+  if (ids.includes('EC213'))
+    for (const id of archive.saved || [])
+      saved.push({
+        id: 'EC213',
+        marker: 'old' + id,
+        search: 'crm',
+        title: String(oldCrm.questions[id]?.[1] || 'CRM bản cũ · Câu ' + (id + 1)),
+        type: 'Đã lưu trước khi đổi đề',
+        path: 'archive/q/' + id,
+      })
   const written = [0, 0]
   for (const [i, [, , original, extra]] of ml.entries()) {
     for (const [m, length] of [original, extra].entries()) {
@@ -112,11 +125,44 @@ export function snapshot() {
     EC312: count(design.exam) + count(design.done) + count(design.draft),
     EC213: count(crm.done) + count(crm.active) + count(crm.known),
   }
-  const submitted = lawDone + count(erp.history) + papers.filter((e) => e.closed).length + crmDone.length
-  const started = ids.filter((k) => stats[k].n || practiced[k] || saved.some((t) => t.id === k)).length
+  const work = read<{
+    runs?: Record<string, { submitted?: number; course: string; end: number }>
+    known?: Record<string, boolean>
+  }>('uit.library')
+  const extraStats: Record<string, { n: number; total: number; known: number; active: boolean }> = {}
+  for (const code of [...ids, ...extraCourses]) {
+    const rows = library.papers.filter((p) => p.course === code && !p.hidden)
+    const runs = rows.map((p) => work.runs?.[p.id + '-' + p.revision])
+    const known = library.resources.filter(
+      (r) => r.course === code && !r.hidden && work.known?.[r.id],
+    ).length
+    extraStats[code] = {
+      n: runs.filter((x) => x?.submitted).length,
+      total: rows.length,
+      known,
+      active: runs.some(Boolean) || known > 0,
+    }
+  }
+  const submitted =
+    Object.values(work.runs || {}).filter((x) => x.submitted).length +
+    lawDone +
+    count(erp.history) +
+    papers.filter((e) => e.closed).length +
+    crmDone.length
+  const started =
+    extraCourses.filter((k) => extraStats[k].active).length +
+    ids.filter(
+      (k) => extraStats[k].active || stats[k].n || practiced[k] || saved.some((t) => t.id === k),
+    ).length
   const running: Running[] = []
   function live(code: CourseId, path: string, end?: number) {
-    if (typeof end === 'number' && Number.isFinite(end)) running.push({ code, path, end })
+    if (
+      publication.courses[code] &&
+      !publication.courses[code].hidden &&
+      typeof end === 'number' &&
+      Number.isFinite(end)
+    )
+      running.push({ code, path, end })
   }
   for (const [i, e] of Object.entries(law.runs || {}))
     if (!e.end && /^\d+$/.test(i)) live('EC229', 'exam/' + i, e.due)
@@ -125,6 +171,12 @@ export function snapshot() {
     if (!e.closed && /^\d+$/.test(i)) live('EC312', 'run/' + i, e.end)
   for (const [key, e] of Object.entries(crm.active || {}))
     if (e.exam && e.end && /^exam(-1|[0-5])$/.test(key)) live('EC213', 'resume/' + key, e.end)
-  return { last, stats, submitted, started, saved, running, restricted }
+  for (const [key, e] of Object.entries(archive.active || {}))
+    if (e.exam && e.end && /^exam(-1|[0-5])$/.test(key)) live('EC213', 'archive/resume/' + key, e.end)
+  for (const p of library.papers) {
+    const run = work.runs?.[p.id + '-' + p.revision]
+    if (!p.hidden && run?.end && !run.submitted) live(p.course as CourseId, 'library/' + p.id, run.end)
+  }
+  return { last, extraStats, stats, submitted, started, saved, running, restricted }
 }
 export type Snapshot = ReturnType<typeof snapshot>

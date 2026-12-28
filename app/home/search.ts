@@ -1,3 +1,4 @@
+import { publication, extraCourses, library } from '../portal/public'
 import catalogData from './catalog.json'
 import crmData from './crm.json'
 import { type CourseId, courses, ids as keys } from '../shared/store'
@@ -42,6 +43,21 @@ const norm = (value: string) =>
     .trim()
 export const index: Result[] = []
 function add(id: CourseId, title: string, type: string, path: string, marker = '', other = '') {
+  if (publication.courses[id]?.hidden) return
+  const [kind, n] = path.split('/')
+  const slot = (
+    {
+      EC213: { q: 'bank', card: 'card', exam: 'paper' },
+      EC229: { study: 'bank', case: 'case', exam: 'paper' },
+      IS336: { q: 'bank', essay: 'essay', case: 'case' },
+      CS114: { 0: 'paper' },
+      EC312: { paper: 'paper' },
+    } as Record<string, Record<string, string>>
+  )[id]?.[kind]
+  const row =
+    slot &&
+    library.edits[id + '.' + slot + '.' + (id === 'EC229' && kind === 'study' ? path.split('/')[2] : n)]
+  if (row) title = row[0]
   index.push({ id, title, type, path, marker, search: norm([id, title, type, other].join(' ')) })
 }
 for (const id of keys) add(id, courses[id].name, 'Mở môn học', '', '', courses[id].alias)
@@ -90,10 +106,10 @@ erp.items.forEach(([t, c], i) =>
 design.questions.forEach(([t, id, type, ref]) => add('EC312', t, type + ' · ' + ref, 'study/' + id, id))
 const addCrm = (title: string, type: string, path: string, marker = '') =>
   add('EC213', title, type, path, marker, 'CRM')
-crm.topics.forEach((t, i) =>
-  addCrm(t, i === 14 ? 'Chuyên đề SRM' : 'Chương ' + (i + 1), 'topic/' + (i + 1)),
-)
+crm.topics.forEach((t, i) => addCrm(t, i === 6 ? 'Tự luận 2' : 'Chương ' + (i + 1), 'topic/' + (i + 1)))
 crm.papers.forEach((t, i) => addCrm(t, 'Đề thi thử CRM ' + (i + 1), 'exam/' + i))
+addCrm('Gợi ý chép tay A4', 'CRM', 'note')
+addCrm('Bảng so sánh CRM và giấy phép', 'CRM', 'license')
 addCrm('Sổ tay công thức', 'CRM', 'formulas')
 addCrm('Ghép thuật ngữ', 'CRM', 'pairs/0')
 addCrm('Tình huống đúng / sai', 'CRM', 'situations/0')
@@ -101,9 +117,18 @@ addCrm('Lịch sử làm bài', 'CRM', 'history')
 addCrm('Thẻ ghi nhớ', 'Flashcard CRM', 'flash')
 crm.cards.forEach((t, i) => addCrm(t, 'Thẻ ghi nhớ CRM', 'card/' + i))
 crm.questions.forEach(([c, t], i) =>
-  addCrm(t, (i < 210 ? 'Trắc nghiệm' : 'Tự luận') + ' · ' + crm.topics[c - 1], 'q/' + i, String(i)),
+  addCrm(t, (i < 180 ? 'Trắc nghiệm' : 'Tự luận') + ' · ' + crm.topics[c - 1], 'q/' + i, String(i)),
 )
 
+for (const id of extraCourses) add(id as CourseId, publication.courses[id].name, 'Mở môn học', '')
+for (const item of [...library.papers, ...library.resources])
+  if (!item.hidden)
+    add(
+      item.course as CourseId,
+      item.title,
+      'questions' in item ? 'Đề thi bổ sung' : 'Học liệu',
+      'library/' + item.id,
+    )
 export { ml }
 export function search(query: string) {
   const terms = norm(query).split(' ').filter(Boolean)

@@ -1,3 +1,5 @@
+import { entries } from './portal/native'
+import { library } from './portal/public'
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { crmExam, Button, Icon } from './exams/CrmExam'
 import { range, pad, shuffled, showDialog, useRefresh } from './exams/shared'
@@ -7,7 +9,13 @@ import Art from './art/CrmCover'
 import { courseHistory } from './shared/history'
 import { store, connectCloud, remember as record } from './shared/store'
 import { flip, theme, ModeButton } from './shared/theme'
-import content from './content/ec213.json'
+import current from './content/ec213.json'
+import { archive, split } from './exams/CrmExam'
+import { Guide, Sources } from './study/CrmGuide'
+import './study/crm.css'
+entries('EC213', current, library.edits)
+const content = archive ? (await import('./content/ec213-archive.json')).default : current
+document.body.classList.toggle('crm75', !archive)
 
 const { bank, topics, sources, codes, calculations, formulas: formulaList, sets, cases, cards } = content
 type Props = Parameters<typeof crmExam>[0]
@@ -16,7 +24,7 @@ type Db = Props['db'] & { dark: boolean; known: number[] } & Partial<
     Record<Mode, Record<number, number>>
   >
 const db: Db = { done: [], active: {}, saved: [], errors: [], known: [], dark: false }
-const key = 'ec213.crm.study.1'
+const key = archive ? 'ec213.crm.study.1' : 'ec213.crm.final.75.v1'
 let volatile = false,
   page = 0,
   filter = 'all',
@@ -42,7 +50,8 @@ function save() {
     toast('Không thể lưu lâu dài. Hãy giữ trang này mở.')
   }
 }
-const chapterName = (i: number) => (i === 15 ? 'Bổ sung' : 'Chương ' + pad(i))
+const chapterName = (i: number) =>
+  !archive && i === 7 ? 'Tự luận 2' : i === 15 ? 'Bổ sung' : 'Chương ' + pad(i)
 const nameOf = (i: number) => 'Đề ' + pad(i + 1) + ' · ' + codes[i]
 const fmt = (n: number) => Number(n.toFixed(2)).toLocaleString('vi-VN')
 const menu = ['paper', 'book', 'cards', 'history'] as const
@@ -88,6 +97,10 @@ function view(content: ReactNode, top = true) {
       )}
       {content}
       <footer>
+        <a className="blue" href={archive ? 'ec213.html' : 'ec213.html?archive=1#history'}>
+          {archive ? 'Về CRM 75 phút' : 'Bài làm và lịch sử CRM bản cũ'}
+        </a>
+        <br />
         <button onClick={sourcesInfo}>
           <Icon name="info" /> Tài liệu tham khảo và cách tính điểm
         </button>
@@ -132,7 +145,16 @@ function formulas() {
     </>,
   )
 }
+function guide(note: boolean) {
+  D.close()
+  cur = null
+  review = false
+  page = -1
+  rememberCrm(note ? 'note' : 'license')
+  view(<Guide note={note} home={() => navTo(0)} start={() => practice('tl', 7)} info={sourcesInfo} />)
+}
 function sourcesInfo() {
+  if (!archive) return modal('Phạm vi và cách tính điểm', <Sources />)
   modal(
     'Tài liệu và cách chấm',
     <>
@@ -171,6 +193,8 @@ function home() {
   view(
     <Crm
       art={<Art />}
+      archive={archive}
+      guide={guide}
       {...{
         count: new Set(exams.filter((s) => s.code != null && s.code >= 0).map((s) => s.code)).size,
         avg: graded.length ? fmt(graded.reduce((v, s) => v + score(s), 0) / graded.length) : '—',
@@ -182,7 +206,7 @@ function home() {
             done = db.done.find((s) => s.code === i && s.exam)
           return {
             name: nameOf(i),
-            minutes: active ? active.minutes : 60,
+            minutes: active ? active.minutes : archive ? 60 : 75,
             kind: active ? ('active' as const) : done ? ('done' as const) : ('new' as const),
             badge: active
               ? 'Đang làm'
@@ -211,7 +235,7 @@ function home() {
   )
 }
 const totals = topics.map((_, i) =>
-  [bank.slice(0, 210), bank.slice(210)].map((list) => list.filter((q) => +q[0] === i + 1).length),
+  [bank.slice(0, split), bank.slice(split)].map((list) => list.filter((q) => +q[0] === i + 1).length),
 )
 function chapters() {
   rememberCrm('chapters')
@@ -221,7 +245,9 @@ function chapters() {
         <div>
           <h1>Ôn theo chương</h1>
           <p className="muted">
-            14 chương CRM và chuyên đề nhà cung cấp. Chọn một mục để xem tóm tắt hoặc luyện câu hỏi.
+            {archive
+              ? '14 chương CRM và chuyên đề nhà cung cấp. Chọn một mục để xem tóm tắt hoặc luyện câu hỏi.'
+              : 'Trắc nghiệm chương 1–6. Tự luận 1 tập trung chương 3–4. Tự luận 2 có chuyên đề riêng về lựa chọn CRM.'}
           </p>
         </div>
         <Button run={formulas} icon="calc">
@@ -285,9 +311,15 @@ function topic(t: number) {
             </details>
           ))}
         <div className="actions">
-          <Button run={() => practice('ch', t)} css="primary" icon="mc">
-            Luyện {m} câu trắc nghiệm
-          </Button>
+          {!archive && t === 7 ? (
+            <Button run={() => guide(false)} css="primary" icon="layers">
+              Bảng so sánh
+            </Button>
+          ) : (
+            <Button run={() => practice('ch', t)} css="primary" icon="mc">
+              Luyện {m} câu trắc nghiệm
+            </Button>
+          )}
           {e > 0 && (
             <Button run={() => practice('tl', t)} icon="pen">
               Luyện tự luận
@@ -584,7 +616,7 @@ function safeCrmKey(value: string) {
     : ''
 }
 const id = 'EC213'
-const remember = (path: string) => record(id, path)
+const remember = (path: string) => record(id, archive ? 'archive/' + path : path)
 const path = () => location.hash.slice(1)
 const route = () => path().split('/')
 const valid = (n: number, max: number) => Number.isInteger(n) && n >= 0 && n < max
@@ -599,6 +631,12 @@ const rememberCrm = (next: string) => {
   const finished = next.startsWith('result/') && path().startsWith('resume/')
   navigation.record(next, finished)
 }
+// An incoming link can arrive before the first cloud snapshot. Preserve its
+// destination so the refresh after sync opens the requested attempt.
+function waitingForAttempt() {
+  page = 3
+  historyView(!!store.uid)
+}
 function openRoute() {
   D.close()
   cur = null
@@ -611,6 +649,7 @@ function openRoute() {
     page = 1
     return topic(i)
   }
+  if (!archive && (view === 'note' || view === 'license')) return guide(view === 'note')
   if (view === 'history') return navTo(3)
   if (view === 'card' && valid(i, cards.length)) {
     page = 2
@@ -619,16 +658,24 @@ function openRoute() {
   if (view === 'flash') return navTo(2)
   if (view === 'result') {
     const s = db.done.find((x) => x.start === i)
-    if (!s) return navTo(3)
+    if (!s) return waitingForAttempt()
     result(s)
     if (valid(+detail, s.ids.length)) reviewAt(+detail)
     return
   }
   if (view === 'resume' && safeCrmKey(arg)) {
+    if (!archive && !db.active[arg] && !db.done.some((v) => v.key === arg)) {
+      try {
+        if (JSON.parse(store.getItem('ec213.crm.study.1') || '{}').active?.[arg]) {
+          location.replace('ec213.html?archive=1#resume/' + arg)
+          return
+        }
+      } catch {}
+    }
     if (db.active[arg]) return resume(arg)
     if (/^q\d+$/.test(arg)) return question(Number(arg.slice(1)))
     const s = db.done.find((x) => x.key === arg)
-    return s ? result(s) : navTo(3)
+    return s ? result(s) : waitingForAttempt()
   }
   if (view === 'q' && valid(i, bank.length)) return question(i)
   if (view === 'pairs' && valid(i, sets.length)) return extra(view, i)

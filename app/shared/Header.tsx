@@ -1,3 +1,4 @@
+import { MoreCourses, Bulletin } from '../portal/Portal'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { courses, ids, url, type CourseId } from './store'
 import { Glyph, Logo } from './icons'
@@ -43,35 +44,39 @@ export function Header({ id, children }: { id: CourseId; children: ReactNode }) 
     return () => controller.abort()
   }, [])
   return (
-    <header
-      ref={ref}
-      className="uit-head"
-      id={id === 'CS114' ? 'csbar' : id === 'EC312' ? 'header' : undefined}
-    >
-      <div className="uit-bar">
-        <div className="uit-first">
-          <a className="uit-home" title="Về trang chủ" aria-label="Trang chủ" href="./">
-            <span>
-              <Logo />
-            </span>
-            <span>Trang chủ</span>
-          </a>
-          <details ref={picker} className="uit-pick">
-            <summary title="Chuyển môn" aria-label={'Chuyển môn, đang học ' + id}>
-              {id} <Glyph d="m5 9 7 7 7-7" />
-            </summary>
-            <div className="uit-list">
-              {ids.map((code) => (
-                <a key={code} href={url(code)} aria-current={code === id ? 'page' : undefined}>
-                  <b>{code}</b>
-                  {courses[code].name}
-                </a>
-              ))}
-            </div>
-          </details>
+    <>
+      <header
+        ref={ref}
+        className="uit-head"
+        id={id === 'CS114' ? 'csbar' : id === 'EC312' ? 'header' : undefined}
+      >
+        <div className="uit-bar">
+          <div className="uit-first">
+            <a className="uit-home" title="Về trang chủ" aria-label="Trang chủ" href="./">
+              <span>
+                <Logo />
+              </span>
+              <span>Trang chủ</span>
+            </a>
+            <details ref={picker} className="uit-pick">
+              <summary title="Chuyển môn" aria-label={'Chuyển môn, đang học ' + id}>
+                {id} <Glyph d="m5 9 7 7 7-7" />
+              </summary>
+              <div className="uit-list">
+                {ids.map((code) => (
+                  <a key={code} href={url(code)} aria-current={code === id ? 'page' : undefined}>
+                    <b>{code}</b>
+                    {courses[code].name}
+                  </a>
+                ))}
+                <MoreCourses />
+              </div>
+            </details>
+          </div>
+          {children}
         </div>
-        {children}
-      </div>
-    </header>
+      </header>
+      <Bulletin course={id} />
+    </>
   )
 }

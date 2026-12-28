@@ -39,6 +39,7 @@ def check(browser, base):
     p = browser.new_page(viewport={"width": 1366, "height": 850})
     p.set_default_timeout(7500)
     p.route("**/*", serve)
+    p.route('https://firestore.googleapis.com/**',lambda r:r.abort())
     p.on("dialog", lambda dialog: dialog.accept())
     errors = []
     p.on("pageerror", lambda error: errors.append(error.message))
@@ -95,7 +96,7 @@ def check(browser, base):
     click('[data-act="rate:2"]')
     before = False
 
-    visit("ec213.html#card/0/0")
+    visit("ec213.html?archive=1#card/0/0")
     expect(p.get_by_text("Đã thuộc", exact=True)).to_be_visible()
     click(".card")
     expect(l(".card strong")).to_have_class("back")
@@ -103,13 +104,13 @@ def check(browser, base):
     expect(l(".slim .between b").last).to_have_text("Thẻ 2 / 45")
     press("Đánh dấu thuộc")
     assert crc()["known"] == [0, 1]
-    visit("ec213.html#situations/0")
+    visit("ec213.html?archive=1#situations/0")
     expect(l(".slim .muted").last).to_contain_text("1/4")
     for question in l("section.panel > .topgap").all():
         question.locator("button").last.click()
     assert crc()["situations"]["0"] == max(previous, 4 - previous)
-    visit("ec213.html#pairs/0")
-    terms = json.loads((ROOT / "app/content/ec213.json").read_text("utf8"))["sets"][0]
+    visit("ec213.html?archive=1#pairs/0")
+    terms = json.loads((ROOT / "app/content/ec213-archive.json").read_text("utf8"))["sets"][0]
     for word, definition in terms[1:]:
         press(word)
         press(definition)

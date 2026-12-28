@@ -39,13 +39,17 @@
     'uit.is336.practice': 'is336',
     'uit.cs114.bookmarks': 'cs114',
     'ec312.r12.final.3': 'ec312',
+    'ec213.crm.final.75.v1': 'ec213',
     'ec213.crm.study.1': 'ec213',
+    'uit.library':'resume',
     'uit.last-subject': 'resume'
   };
-  const crmKey='ec213.crm.study.1'
+  const isCrm=key=>groups[key]==='ec213'
   const crmSets=['known','saved','errors']
   const sections = {
-    [crmKey]: ['active','pairs','situations'],
+    'uit.library':['runs','known'],
+    'ec213.crm.final.75.v1': ['active','pairs','situations'],
+    'ec213.crm.study.1': ['active','pairs','situations'],
     'ec229-r11-study-v1': ['known','saved','q','runs','draft','math'],
     'IS336-full-24': ['seen','wrong','notes','stars','essay','case','known'],
     'ec312.r12.final.3': ['marks','done','draft','exam']
@@ -62,7 +66,7 @@
   const readPart = part => JSON.parse(storage.getItem(root+part) || '{}');
   const partNames = () => Object.keys(storage)
     .filter(k=>k.startsWith(root)).map(k=>k.slice(root.length)).filter(known);
-  const changesPage = part => page===part || (page==='ec312' && part.startsWith('board-'));
+  const changesPage = part => (page==='library'&&part==='resume') || page===part || (page==='ec312' && part.startsWith('board-'));
   const safe = name => typeof name==='string' && !['__proto__','prototype','constructor'].includes(name);
   const same = (a,b) => JSON.stringify(a)===JSON.stringify(b);
   const cached = new Map();
@@ -80,9 +84,9 @@
       for (const [id,marked] of Object.entries(obj)) add([id],marked);
     } else if (Object.hasOwn(sections,key)) {
       for (const [name,value] of Object.entries(obj)) {
-        if(key===crmKey && crmSets.includes(name)) {
+        if(isCrm(key) && crmSets.includes(name)) {
           for(const id of value)add([name,String(id)],true);
-        } else if(key===crmKey && name==='done') {
+        } else if(isCrm(key) && name==='done') {
           for(const run of value)add([name,String(run.start)],run);
         } else if (sections[key].includes(name)) {
           for (const [id,item] of Object.entries(value)) add([name,id],item);
@@ -106,7 +110,7 @@
       else if(safe(id)) (obj[name]??={})[id]=value;
       found=true;
     }
-    if(key===crmKey){
+    if(isCrm(key)){
       for(const name of crmSets)if(obj[name])obj[name]=Object.keys(obj[name]).map(Number);
       if(obj.done)obj.done=Object.values(obj.done).sort((a,b)=>b.date-a.date);
     }
@@ -125,11 +129,11 @@
   // submissions (including timer expiry) directly from the saved records.
   function urgency(key,path,prev,next) {
     const [,field]=JSON.parse(path);
-    if(key===crmKey && field==='done' && !prev && next)return 'finish';
+    if(isCrm(key) && field==='done' && !prev && next)return 'finish';
     if(key==='IS336-full-24' && field==='history' && !prev && next)return 'finish';
     if(key==='ec312.r12.final.3' && field==='draft')return 'work';
     if(key.startsWith('ec312.r12.final.3.') || key.startsWith('essay114.'))return 'work';
-    const run=(key===crmKey && field==='active') ||
+    const run=(isCrm(key) && field==='active') ||
       (key==='ec229-r11-study-v1' && field==='runs') ||
       (key==='IS336-full-24' && field==='live') ||
       (key==='ec312.r12.final.3' && field==='exam');
@@ -217,7 +221,7 @@
   const guestKeys=()=>Object.keys(storage).filter(k=>group(k)&&storage.getItem(k));
   const imported='uit.cloud.imported.v1';
   function offerImport(){
-    return !link && !!uid && !storage.getItem(imported) && guestKeys().some(k=>group(k)!=='resume');
+    return !link && !!uid && !storage.getItem(imported) && guestKeys().some(k=>k!=='uit.last-subject');
   }
   function importGuest() {
     if(!uid||link)return;

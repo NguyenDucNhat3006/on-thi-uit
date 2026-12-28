@@ -1,3 +1,12 @@
+import { Matrix } from '../study/CrmMatrix'
+import { tables } from '../content/ec213.json'
+export const archive = new URLSearchParams(location.search).has('archive')
+export const split = archive ? 210 : 180
+const size = archive ? 35 : 30
+const writing = archive ? 3 : 2
+const maximum = (id: number) => (archive ? 1 : id % 2 === 0 ? 3 : 2)
+const maxWritten = (s: Attempt) => written(s).reduce((sum, id) => sum + maximum(id), 0)
+const objective = (n: number) => (archive ? n * 0.2 : (n * 5) / 30)
 import { useEffect, type ReactNode } from 'react'
 import { paths, type SymbolName } from '../shared/icons'
 import { Clock, duration, range, showDialog, shuffled, useRefresh, watchTime } from './shared'
@@ -12,6 +21,7 @@ type Attempt = {
   start: number
   end: number
   answers: Record<number, number | string>
+  tables?: Record<number, string[][]>
   rubric: Record<number, number[]>
   rated: number[]
   shown: number[]
@@ -37,27 +47,31 @@ type Props = {
   current: () => { cur: Attempt | null; idx: number; page: number; review: boolean }
   setCurrent: (s: Attempt | null, idx: number, review: boolean, page: number) => void
 }
-const all = range(210),
-  essays = range(18, 210)
+const all = range(split),
+  essays = range(writing * 6, split)
 const fmt = (n: number) => Number(n.toFixed(2)).toLocaleString('vi-VN')
-const multiple = (s: Attempt) => s.ids.filter((id) => id < 210)
-const written = (s: Attempt) => s.ids.filter((id) => id >= 210)
+const multiple = (s: Attempt) => s.ids.filter((id) => id < split)
+const written = (s: Attempt) => s.ids.filter((id) => id >= split)
 const answered = (s: Attempt, id: number) =>
-  id < 210 ? s.answers[id] != null : !!String(s.answers[id] ?? '').trim()
+  id < split
+    ? s.answers[id] != null
+    : !!String(s.answers[id] ?? '').trim() || !!s.tables?.[id]?.some((row) => row.some((v) => v.trim()))
 const right = (s: Attempt, id: number) => s.answers[id] === 0
 const correct = (s: Attempt) => multiple(s).filter((id) => right(s, id)).length
 const completed = (s: Attempt) => s.ids.filter((id) => answered(s, id)).length
 const complete = (s: Attempt) => written(s).every((id) => s.rated.includes(id))
-const points = (s: Attempt, id: number) => (s.rubric[id] || []).length * 0.25
+const points = (s: Attempt, id: number) => (s.rubric[id] || []).length * (archive ? 0.25 : 0.5)
 const essayScore = (s: Attempt) => written(s).reduce((v, id) => v + points(s, id), 0)
-const score = (s: Attempt) => correct(s) * 0.2 + essayScore(s)
+const score = (s: Attempt) => objective(correct(s)) + essayScore(s)
 function summary(s: Attempt) {
   const m = multiple(s).length,
     e = written(s).length,
     parts = []
   if (m) parts.push('Trắc nghiệm ' + correct(s) + '/' + m + ' câu đúng')
   if (e)
-    parts.push('Tự luận ' + (complete(s) ? fmt(essayScore(s)) + '/' + e + ' điểm' : 'chưa chấm xong'))
+    parts.push(
+      'Tự luận ' + (complete(s) ? fmt(essayScore(s)) + '/' + maxWritten(s) + ' điểm' : 'chưa chấm xong'),
+    )
   return parts.join(' · ')
 }
 export function Icon({ name, fill = false }: { name: SymbolName; fill?: boolean }) {
@@ -144,7 +158,7 @@ export function crmExam({
         <label>
           <b>Số câu</b>
           <select id="qty" ref={qty}>
-            {[10, 15, 20, 35].map((n) => (
+            {[10, 15, 20, size].map((n) => (
               <option key={n}>{n}</option>
             ))}
           </select>
@@ -164,44 +178,80 @@ export function crmExam({
       const ids =
         i < 0
           ? shuffled(
-              range(15, 1).flatMap((t) =>
-                shuffled(tagged(all, t)).slice(0, tagged(range(35), t).length),
+              range(archive ? 15 : 6, 1).flatMap((t) =>
+                shuffled(tagged(all, t)).slice(
+                  0,
+                  archive ? tagged(range(size), t).length : [4, 4, 7, 7, 4, 4][t - 1],
+                ),
               ),
             )
-          : range(35, 35 * i)
-      ids.push(...(i < 0 ? shuffled(essays).slice(0, 3) : range(3, 210 + 3 * i)))
-      start(key, title, ids, true, Number(minutes.current?.value), i)
+          : range(size, size * i)
+      ids.push(
+        ...(i < 0
+          ? archive
+            ? shuffled(essays).slice(0, 3)
+            : [3, 2].map((v) => shuffled(essays.filter((id) => maximum(id) === v))[0])
+          : range(writing, split + writing * i)),
+      )
+      start(key, title, ids, true, archive ? Number(minutes.current?.value) : 75, i)
     }
     modal(
       title,
       <>
-        <div className="notice">
-          {i < 0
-            ? 'Trộn câu từ 6 đề, giữ đủ 14 chương và phần SRM.'
-            : 'Trọng tâm tự luận theo tên đề. Trắc nghiệm bao quát toàn môn.'}
-          <div className="meta">
-            <span>
-              <Icon name="mc" />
-              35 trắc nghiệm
-            </span>
-            <span>
-              <Icon name="pen" />3 tự luận
-            </span>
-          </div>
-        </div>
-        <p className="topgap">
-          Trắc nghiệm chấm tự động 7 điểm. Tự luận tự chấm 3 điểm theo gợi ý sau khi nộp.
-        </p>
-        <br />
-        <label>
-          <b>Thời gian thi thử</b>
-          <select ref={minutes} id="minutes">
-            <option value="60">60 phút</option>
-            <option value="90">90 phút</option>
-            <option value="120">120 phút</option>
-            <option value="0">Không giới hạn</option>
-          </select>
-        </label>
+        {archive ? (
+          <>
+            {' '}
+            <div className="notice">
+              {i < 0
+                ? 'Trộn câu từ 6 đề, giữ đủ 14 chương và phần SRM.'
+                : 'Trọng tâm tự luận theo tên đề. Trắc nghiệm bao quát toàn môn.'}
+              <div className="meta">
+                <span>
+                  <Icon name="mc" />
+                  35 trắc nghiệm
+                </span>
+                <span>
+                  <Icon name="pen" />3 tự luận
+                </span>
+              </div>
+            </div>
+            <p className="topgap">
+              Trắc nghiệm chấm tự động 7 điểm. Tự luận tự chấm 3 điểm theo gợi ý sau khi nộp.
+            </p>
+            <br />
+            <label>
+              <b>Thời gian thi thử</b>
+              <select ref={minutes} id="minutes">
+                <option value="60">60 phút</option>
+                <option value="90">90 phút</option>
+                <option value="120">120 phút</option>
+                <option value="0">Không giới hạn</option>
+              </select>
+            </label>
+          </>
+        ) : (
+          <>
+            <div className="notice">
+              <b>75 phút · 10 điểm · 01 tờ A4 viết tay</b>
+            </div>
+            <div className="formats">
+              <div>
+                <b>30 câu trắc nghiệm · 5 điểm</b>Chương 1–6, Customer Relationship Management, ấn bản 5.
+              </div>
+              <div>
+                <b>Tự luận 1 · 3 điểm</b>Chương 3–4. Thu hút, giữ chân và phát triển khách hàng.
+              </div>
+              <div>
+                <b>Tự luận 2 · 2 điểm</b>Triển khai, giấy phép nguồn mở, thương hiệu và cách chọn CRM cho
+                doanh nghiệp.
+              </div>
+            </div>
+            <p>
+              Trình bày mỗi ý một đoạn. Kẻ bảng cho nội dung so sánh. Tự chấm theo gợi ý sau khi nộp.
+            </p>
+            <p className="muted">Đồng hồ vẫn chạy khi bạn rời bài. Hết 75 phút, bài tự nộp.</p>
+          </>
+        )}
         <p className="muted topgap">Đồng hồ vẫn chạy nếu bạn rời bài. Hết giờ, hệ thống sẽ tự nộp.</p>
       </>,
       <Button css="primary" icon="clock" run={begin}>
@@ -258,7 +308,7 @@ export function crmExam({
       rubric: {},
       rated: [],
       shown: [],
-      orders: ids.map((id) => (id < 210 ? shuffled([0, 1, 2, 3]) : [])),
+      orders: ids.map((id) => (id < split ? shuffled([0, 1, 2, 3]) : [])),
       at: 0,
     }
     if (!key.startsWith('q')) save()
@@ -359,11 +409,20 @@ export function crmExam({
     const refresh = useRefresh()
     const id = s.ids[idx],
       q = bank[id],
-      essay = id >= 210,
+      essay = id >= split,
       show = review || s.shown.includes(id),
       order = s.orders[idx],
       a = s.answers[id],
       saved = db.saved.includes(id)
+    const sample = !archive && essay ? tables[id - split] : null
+    const cells = sample ? (s.tables?.[id] ?? sample.slice(1).map((row) => row.map(() => ''))) : []
+    function editTable(rows: string[][]) {
+      if (review) return
+      if (s.end && Date.now() >= s.end) return tick()
+      ;(s.tables ??= {})[id] = rows
+      save()
+      refresh()
+    }
     const n = completed(s),
       total = s.ids.length
     function change(value: number | string) {
@@ -428,7 +487,7 @@ export function crmExam({
     }
     function pins(isEssay: boolean) {
       const cells = s.ids.map((item, i) => {
-        if (isEssay !== item >= 210) return null
+        if (isEssay !== item >= split) return null
         const filled = answered(s, item),
           mark = db.saved.includes(item)
         const status =
@@ -490,7 +549,13 @@ export function crmExam({
                 <b className="blue">
                   Câu {idx + 1} / {total}
                 </b>
-                <span className="pill">{essay ? 'Tự luận' : 'Trắc nghiệm'}</span>
+                <span className="pill">
+                  {essay
+                    ? archive
+                      ? 'Tự luận'
+                      : 'Tự luận ' + (maximum(id) === 3 ? '1' : '2') + ' · ' + maximum(id) + ' điểm'
+                    : 'Trắc nghiệm'}
+                </span>
               </div>
               <button
                 className={'flexlabel ' + (saved ? 'amber' : 'muted')}
@@ -548,10 +613,69 @@ export function crmExam({
                 {review ? (
                   <>
                     <p className="muted">Bài của bạn</p>
-                    <div className="answer">{a || 'Chưa viết câu trả lời.'}</div>
+                    <div className="answer">
+                      {a || (!answered(s, id) ? 'Chưa viết câu trả lời.' : '')}
+                    </div>
+                    {sample && cells.some((row) => row.some((v) => v.trim())) && (
+                      <Matrix rows={[sample[0], ...cells.filter((row) => row.some((v) => v.trim()))]} />
+                    )}
                   </>
                 ) : (
                   <>
+                    {sample && (
+                      <>
+                        <p className="essaytip">
+                          Mỗi ý một đoạn. Điền bảng so sánh bên dưới, sau đó giải thích và kết luận.
+                        </p>
+                        <div className="matrix editable">
+                          <table style={{ minWidth: sample[0].length * 137 }}>
+                            <thead>
+                              <tr>
+                                {sample[0].map((v, j) => (
+                                  <th scope="col" key={j}>
+                                    {v}
+                                  </th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {cells.map((row, i) => (
+                                <tr key={i}>
+                                  {row.map((x, j) => (
+                                    <td key={j}>
+                                      <textarea
+                                        maxLength={600}
+                                        rows={2}
+                                        aria-label={sample[0][j] + ', hàng ' + (i + 1)}
+                                        placeholder={j ? '…' : 'Ý ' + (i + 1)}
+                                        value={x}
+                                        onChange={(event) => {
+                                          const next = cells.map((r) => [...r])
+                                          next[i][j] = event.currentTarget.value
+                                          editTable(next)
+                                        }}
+                                      />
+                                    </td>
+                                  ))}
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                        <div className="between wrapline">
+                          <small>Trên điện thoại, vuốt ngang để xem đủ cột.</small>
+                          {cells.length < 10 && (
+                            <button
+                              className="blue"
+                              onClick={() => editTable([...cells, sample[0].map(() => '')])}
+                            >
+                              + Thêm hàng
+                            </button>
+                          )}
+                        </div>
+                        <h3 className="topgap">Phần trình bày</h3>
+                      </>
+                    )}
                     <textarea
                       id="essay"
                       aria-label="Bài tự luận"
@@ -565,12 +689,20 @@ export function crmExam({
                 )}
                 {show && (
                   <div className="explain">
-                    <h3>Gợi ý trả lời</h3>
+                    <h3>Gợi ý trả lời · {maximum(id)} điểm</h3>
+                    {sample && (
+                      <>
+                        <p className="muted topgap">Bảng so sánh tham khảo</p>
+                        <Matrix rows={sample} />
+                      </>
+                    )}
                     <p className="muted">
                       {review
                         ? !answered(s, id)
                           ? 'Câu bỏ trống được 0 điểm. Bạn có thể đọc các ý tham khảo bên dưới.'
-                          : 'Đánh dấu mỗi ý bạn đã trình bày đúng, sau đó lưu điểm. Mỗi ý được 0,25 điểm.'
+                          : 'Đánh dấu mỗi ý bạn đã trình bày đúng, sau đó lưu điểm. Mỗi ý được ' +
+                            (archive ? '0,25' : '0,5') +
+                            ' điểm.'
                         : 'Đối chiếu từng ý. Bạn có thể tự chấm sau khi nộp bài.'}
                     </p>
                     {q.slice(2).map((x, k) =>
@@ -593,7 +725,7 @@ export function crmExam({
                     {review && (
                       <div className="between wrapline">
                         <b className="blue" id="points">
-                          {fmt(points(s, id))} / 1 điểm
+                          {fmt(points(s, id))} / {maximum(id)} điểm
                         </b>
                         {s.rated.includes(id) ? (
                           <span className="green">Đã lưu điểm</span>
@@ -666,11 +798,11 @@ export function crmExam({
     const status = s.exam
       ? ready
         ? fmt(score(s)) + ' / 10 điểm'
-        : fmt(n * 0.2) + ' / 7 điểm trắc nghiệm'
+        : fmt(objective(n)) + ' / ' + (archive ? 7 : 5) + ' điểm trắc nghiệm'
       : m.length
         ? Math.round((100 * n) / m.length) + '% trắc nghiệm đúng'
         : ready
-          ? fmt(essayScore(s)) + ' / ' + e.length + ' điểm tự luận'
+          ? fmt(essayScore(s)) + ' / ' + maxWritten(s) + ' điểm tự luận'
           : 'Chờ tự chấm'
     open(
       <div className="slim">
@@ -769,8 +901,8 @@ export function crmExam({
       </div>,
     )
   }
-  function historyView() {
-    remember('history')
+  function historyView(keepRoute = false) {
+    if (!keepRoute) remember('history')
     const active = Object.values(db.active)
     open(
       <section className="slim">

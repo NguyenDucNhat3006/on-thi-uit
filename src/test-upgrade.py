@@ -38,6 +38,7 @@ def upgrade(browser, base):
         return route.continue_()
 
     page.route("**/*", serve)
+    page.route('https://firestore.googleapis.com/**',lambda r:r.abort())
     loc = page.locator
 
     def click(selector):
@@ -86,7 +87,7 @@ def upgrade(browser, base):
     before = False
     page.reload()
     expect(loc(".result")).to_have_count(4)
-    assert old_links == loc(".result").evaluate_all("els => els.map(el=>el.href)")
+    assert [link.replace("ec213.html#", "ec213.html?archive=1#") for link in old_links] == loc(".result").evaluate_all("els => els.map(el=>el.href)")
     expect(loc("html.dark")).to_have_count(1)
     assert saved() == old, "Opening the new hub changed persisted data"
     visit("#tien-do")

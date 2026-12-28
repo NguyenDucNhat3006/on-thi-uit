@@ -1,3 +1,5 @@
+import { entries } from '../portal/native'
+import { library } from '../portal/public'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
@@ -11,6 +13,7 @@ import chapters from './chapters.json'
 import { Sheet, ReadAll } from './Sheet'
 import { Dashboard, pad } from './Dashboard'
 
+entries('CS114', chapters, library.edits)
 initializeHistory('CS114')
 const navigation = courseHistory(null, (path) => path.split('/')[0])
 const modes = [
