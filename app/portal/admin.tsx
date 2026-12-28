@@ -1,3 +1,4 @@
+import { StillLife } from '../shared/Volume'
 import { useEffect, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ModeButton } from '../shared/theme'
@@ -248,6 +249,7 @@ function Reports({ state, more, go }: { state: Remote; more: boolean; go: (x: Pa
     <>
       {!more && (
         <div className="hero-admin">
+          <StillLife />
           <div>
             <b>
               {owner ? 'Chủ quản' : 'Cộng tác viên'} · {data.site.term}
@@ -515,6 +517,7 @@ function Studio({ session, auth, user }: { session: Remote; auth: Account; user:
 function Gate({ children }: { children: ReactNode }) {
   return (
     <main className="studio login">
+      <StillLife />
       <section className="box stack">
         <a className="brand" href="./">
           <img src="assets/uit-book.svg" alt="" />

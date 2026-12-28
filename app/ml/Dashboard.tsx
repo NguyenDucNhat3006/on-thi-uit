@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Cover, Overview, type Row } from '../shared/Overview'
 import { Panel, Progress, Shortcut } from '../shared/Panels'
 import { essayKey } from '../shared/store'
-import Art from '../art/CS114'
+import { StillLife } from '../shared/Volume'
 import chapters from './chapters.json'
 import { readAnswer } from './Sheet'
 export const pad = (i: number) => String(i + 1).padStart(2, '0')
@@ -46,7 +46,7 @@ export function Dashboard({ marks }: { marks: Record<number, boolean> }) {
         name="Máy học"
         title="Ôn thi cuối kỳ Máy học"
         subtitle="10 câu gốc · 36 ý tự luận · 20 câu lý thuyết"
-        art={<Art />}
+        art={<StillLife course="CS114" />}
         actions={[
           [(ongoing >= 0 ? 'Tiếp tục câu ' : 'Mở câu ') + pad(next), 'pen', { href: '#0/' + next }],
           ['Luyện lý thuyết', 'zap', { href: '#1/0' }],

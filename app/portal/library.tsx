@@ -1,3 +1,4 @@
+import { StillLife } from '../shared/Volume'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
@@ -123,6 +124,7 @@ function Sheet({ paper }: { paper: Paper }) {
         </section>
       )}
       <div className="hero-admin">
+        <StillLife />
         <div>
           <b>
             {paper.course} · {n} câu · {paper.minutes ? paper.minutes + ' phút' : 'Không giới hạn'}
@@ -326,6 +328,7 @@ function App() {
         ) : (
           <div className="stack">
             <div className="hero-admin">
+              <StillLife />
               <div>
                 <b>{code} · Thư viện</b>
                 <h2>{course.name}</h2>

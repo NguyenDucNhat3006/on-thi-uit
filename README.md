@@ -67,6 +67,7 @@ Vite in địa chỉ mở trang trong trình duyệt. Lệnh `npm run check` ki�
 
 ## Cấu trúc
 
+- `app/shared/Volume.tsx` hiển thị ảnh sách đã dựng sẵn bằng Blender. `css/reading.css` định kiểu giao diện màn hình. Ảnh WebP, phông chữ Manrope và giấy phép phông nằm trong `assets/reading/`. Trang học không cần tải thư viện 3D hay phông chữ bên ngoài.
 - `app/portal/` chứa trang quản trị, thư viện, biểu mẫu, thống kê và kết nối với bản công khai trên Firestore.
 - `app/home/` chứa trang chủ React, tìm kiếm và tổng hợp tiến độ.
 - `app/shared/` chứa thanh điều hướng, lịch sử trình duyệt, bộ lọc, giao diện sáng tối và các thành phần dùng chung.

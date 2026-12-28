@@ -34,6 +34,7 @@ export default defineConfig({
             `<link rel="stylesheet" href="css/${k}.css?v=${k === 'uit' ? 4 : k === 'sync' || k === 'ec312-base' ? 3 : 2}">`,
         )
         links.push(
+          '<link rel="stylesheet" href="css/reading.css?v=1">',
           '<link rel="modulepreload" href="js/firebase-driver.js?v=4">',
           '<script defer src="js/study-store.js?v=5"></script>',
         )

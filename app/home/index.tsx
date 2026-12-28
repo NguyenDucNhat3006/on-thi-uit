@@ -11,14 +11,8 @@ import { Progress, Panel, Shortcut } from '../shared/Panels'
 import { Footer } from '../shared/Footer'
 import { snapshot, type Snapshot } from './progress'
 import { search, type Result } from './search'
-import Welcome from '../art/Welcome'
-import EC229 from '../art/EC229'
-import IS336 from '../art/IS336'
-import CS114 from '../art/CS114'
-import EC312 from '../art/EC312'
-import EC213 from '../art/EC213'
+import { StillLife, Volume } from '../shared/Volume'
 
-const art = { EC229, IS336, CS114, EC312, EC213 }
 const symbols = { EC229: 'book', IS336: 'layers', CS114: 'pen', EC312: 'paper', EC213: 'cards' } as const
 const arrow = <Glyph d="M3.5 12h17m-7-7 7 7-7 7" />
 const next = <Glyph d="m9 5 7 7-7 7" />
@@ -53,12 +47,11 @@ function today() {
   )
 }
 function CourseCard({ id }: { id: CourseId }) {
-  const { name, time, desc } = courses[id],
-    Picture = art[id]
+  const { name, time, desc } = courses[id]
   return (
     <a className="course" data-id={id} href={url(id)}>
       <span className="subject-art">
-        <Picture />
+        <Volume course={id} />
       </span>
       <div className="info">
         <span className="code">{id}</span>
@@ -78,8 +71,9 @@ function CourseCard({ id }: { id: CourseId }) {
 function RecordCard({ id, stats }: { id: CourseId; stats: Snapshot['stats'] }) {
   const { n, total, label, info } = stats[id]
   return (
-    <a className="record" href={url(id)}>
+    <a className="record" data-id={id} href={url(id)}>
       <div className="summary-head">
+        <Volume course={id} />
         <span className="code">{id}</span>
         {arrow}
       </div>
@@ -306,7 +300,7 @@ function Home() {
         <Bulletin />
         <section className="welcome" aria-labelledby="welcome-title">
           <div className="drawing">
-            <Welcome />
+            <StillLife />
           </div>
           <div className="intro">
             <div className="u-brow">
@@ -442,7 +436,7 @@ function Home() {
                       >
                         {choosing && (
                           <span className="subject-art">
-                            <EC213 />
+                            <Volume />
                           </span>
                         )}
                         <div className="info">

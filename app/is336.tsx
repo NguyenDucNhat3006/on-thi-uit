@@ -5,7 +5,7 @@ import { erpExam } from './exams/ErpExam'
 import { range, shuffled } from './exams/shared'
 import { boot, screen, renderInto } from './courses/boot'
 import { Erp } from './courses/Erp'
-import Art from './art/IS336'
+import { StillLife } from './shared/Volume'
 import { Icon } from './shared/icons'
 import { store, remember as record, connectCloud } from './shared/store'
 import { courseHistory } from './shared/history'
@@ -108,7 +108,7 @@ function home() {
   frame(
     0,
     <Erp
-      art={<Art />}
+      art={<StillLife course="IS336" />}
       {...{
         topics: D.t.map((title, i) => {
           const list = ids(i),

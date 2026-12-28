@@ -1,5 +1,5 @@
-import { useState, useRef, type CSSProperties, type ReactNode } from 'react'
-import { Icon, colors, type SymbolName } from './icons'
+import { useState, useRef, type ReactNode } from 'react'
+import { Icon, type SymbolName } from './icons'
 import { Link, type Action } from './Panels'
 export type Row = {
   title: string
@@ -35,7 +35,15 @@ export function Cover({
         <strong>{code}</strong>
         <span>{name}</span>
       </div>
-      <h1>{title}</h1>
+      <h1>
+        {title.startsWith('Ôn thi cuối kỳ ') ? (
+          <>
+            <span>Ôn thi cuối kỳ</span> <span>{title.slice('Ôn thi cuối kỳ '.length)}</span>
+          </>
+        ) : (
+          title
+        )}
+      </h1>
       <p>{subtitle}</p>
       <div className="u-actions">
         {actions.map(([label, symbol, action], i) => (
@@ -48,32 +56,14 @@ export function Cover({
     </section>
   )
 }
-export function FileIcon({ i, crm = false }: { i: number; crm?: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={crm ? 'file' : 'u-file'}
-      style={{ [crm ? '--t' : '--uc']: colors[i % colors.length] } as CSSProperties}
-    >
-      <svg viewBox="0 0 40 44">
-        <path d="M7 7Q7 3 11 3H25L34 12V37Q34 41 30 41H11Q7 41 7 37Z" fill="currentColor" />
-        <path d="M24 3V10Q24 13 27 13H34Z" fill="white" opacity=".62" />
-        <path
-          d="M14 20h13m-13 6h13m-13 6h8"
-          fill="none"
-          stroke="white"
-          strokeLinecap="round"
-          strokeWidth="2.4"
-        />
-      </svg>
-    </span>
-  )
+export function FileIcon({ crm = false }: { crm?: boolean }) {
+  return <span aria-hidden="true" className={crm ? 'file' : 'u-file'} />
 }
-export function Entry({ row, i, hidden }: { row: Row; i: number; hidden: boolean }) {
+export function Entry({ row, hidden }: { row: Row; hidden: boolean }) {
   return (
     <div className="u-entry" data-state={row.kind} hidden={hidden}>
       <Link action={row.action} className={'u-open ' + (row.style || '')}>
-        <FileIcon i={i} />
+        <FileIcon />
         <span className="u-content">
           <span className="u-name">
             <strong>{row.title}</strong>
@@ -147,7 +137,7 @@ export function Overview({ title, rows, children, choices = options, papers }: L
         </div>
         <div className="u-entries" id={papers ? 'papers' : undefined}>
           {rows.map((row, i) =>
-            papers && !matched[i] ? null : <Entry key={i} row={row} i={i} hidden={!matched[i]} />,
+            papers && !matched[i] ? null : <Entry key={i} row={row} hidden={!matched[i]} />,
           )}
           {papers && !n && (
             <div className="panel empty">

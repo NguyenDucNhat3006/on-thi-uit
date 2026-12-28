@@ -5,7 +5,7 @@ import { crmExam, Button, Icon } from './exams/CrmExam'
 import { range, pad, shuffled, showDialog, useRefresh } from './exams/shared'
 import { boot, screen, renderInto, notifier } from './courses/boot'
 import { Crm } from './courses/Crm'
-import Art from './art/CrmCover'
+import { StillLife } from './shared/Volume'
 import { courseHistory } from './shared/history'
 import { store, connectCloud, remember as record } from './shared/store'
 import { flip, theme, ModeButton } from './shared/theme'
@@ -192,7 +192,7 @@ function home() {
     graded = exams.filter(complete)
   view(
     <Crm
-      art={<Art />}
+      art={<StillLife course="EC213" />}
       archive={archive}
       guide={guide}
       {...{

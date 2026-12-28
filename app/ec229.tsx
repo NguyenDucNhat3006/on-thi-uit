@@ -3,7 +3,7 @@ import { lawExam } from './exams/LawExam'
 import { pad, showDialog, useRefresh } from './exams/shared'
 import { boot, screen, renderInto, notifier } from './courses/boot'
 import { Law } from './courses/Law'
-import Art from './art/EC229'
+import { StillLife } from './shared/Volume'
 import { store, remember, connectCloud } from './shared/store'
 import { ModeButton } from './shared/theme'
 import {
@@ -243,7 +243,7 @@ function Home() {
   const resume = Object.keys(state.runs).find((k) => !state.runs[+k].end && /^\d+$/.test(k))
   return (
     <Law
-      art={<Art />}
+      art={<StillLife course="EC229" />}
       navigate={go}
       {...{
         chapters: titles.slice(1).map((title, i) => {

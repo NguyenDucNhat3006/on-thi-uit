@@ -7,7 +7,7 @@ import type { Stroke } from './exams/Board'
 import { pad, showDialog, useRefresh } from './exams/shared'
 import { boot, screen, renderInto } from './courses/boot'
 import { Design } from './courses/Design'
-import Art from './art/EC312'
+import { StillLife } from './shared/Volume'
 import { store, remember, connectCloud } from './shared/store'
 import { ModeButton, theme, flip } from './shared/theme'
 import { Icon } from './shared/icons'
@@ -197,7 +197,7 @@ function Papers({ savedOnly = false }: { savedOnly?: boolean }) {
       : next
   return (
     <Design
-      art={<Art cover />}
+      art={<StillLife course="EC312" />}
       run={action}
       savedOnly={savedOnly}
       papers={cases.map((c, i) => {

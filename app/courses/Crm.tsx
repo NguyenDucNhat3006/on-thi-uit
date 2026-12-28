@@ -75,13 +75,15 @@ export function Crm(p: CrmProps) {
   const pct = Math.round((100 * p.count) / p.papers.length)
   return (
     <>
-      <section className="hero">
-        {p.art}
+      <section className="hero u-cover">
+        <div className="u-art">{p.art}</div>
         <div className="code">
           <em>EC213</em>
           <span>Quản trị quan hệ khách hàng và nhà cung cấp</span>
         </div>
-        <h1>Ôn thi cuối kỳ CRM</h1>
+        <h1>
+          <span>Ôn thi cuối kỳ</span> CRM
+        </h1>
         <p>
           {p.archive
             ? 'Bản cũ · 210 câu trắc nghiệm · 18 câu tự luận'
@@ -145,7 +147,7 @@ export function Crm(p: CrmProps) {
           <div className="stack" id="rows">
             {rows.map(({ i, name, badge, minutes, kind }) => (
               <article className="row" key={i}>
-                <FileIcon i={i} crm />
+                <FileIcon crm />
                 <div className="grow">
                   <div className="rowtitle">
                     <h3>{name}</h3>

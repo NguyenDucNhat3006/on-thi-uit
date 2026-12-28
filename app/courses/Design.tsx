@@ -75,7 +75,7 @@ export function Design(p: DesignProps) {
     ],
   }))
   if (p.savedOnly)
-    return rows.map((row, i) => (marked[i] ? <Entry key={i} row={row} i={i} hidden={false} /> : null))
+    return rows.map((row, i) => (marked[i] ? <Entry key={i} row={row} hidden={false} /> : null))
   return (
     <>
       <Cover
