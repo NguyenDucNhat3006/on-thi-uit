@@ -1,5 +1,6 @@
 import { logo } from '../portal/public'
 export const paths = {
+  download: 'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
   paper: 'M6 3h8l5 5v13H5V3h1M14 3v6h5M8 13h8M8 17h5',
   book: 'M12 6v15M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2Z',
   cards:

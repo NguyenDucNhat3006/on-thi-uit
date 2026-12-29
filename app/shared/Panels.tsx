@@ -1,7 +1,10 @@
 import { type CSSProperties, type ReactNode } from 'react'
 import { Icon, colors, type SymbolName } from './icons'
 export type Action =
-  { href: string } | { onClick: () => void } | { 'data-a': string } | { 'data-act': string }
+  | { href: string; download?: string }
+  | { onClick: () => void }
+  | { 'data-a': string }
+  | { 'data-act': string }
 export function Link({
   action,
   className,
@@ -14,7 +17,7 @@ export function Link({
   title?: string
 }) {
   const props = { className, children, title }
-  return 'href' in action ? <a {...props} href={action.href} /> : <button {...props} {...action} />
+  return 'href' in action ? <a {...props} {...action} /> : <button {...props} {...action} />
 }
 export function Panel({
   title,

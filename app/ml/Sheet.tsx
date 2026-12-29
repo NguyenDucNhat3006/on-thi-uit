@@ -1,6 +1,9 @@
 import { memo, useState, useRef, type ReactNode } from 'react'
 import chapters from './chapters.json'
+import original from './original.json'
+import { Formulas } from './Formulas'
 import { store, essayKey } from '../shared/store'
+export const wordFile = { href: 'assets/cs114/de-on-tap.docx', download: 'CS114 - Đề ôn tập.docx' }
 const cache = new Map<string, string>()
 export function readAnswer(key: string) {
   try {
@@ -77,16 +80,20 @@ function Draft({ id, j }: { id: string; j: number }) {
     </>
   )
 }
+type Language = { english: boolean; setEnglish?: (english: boolean) => void }
 export function Sheet({
   i,
   extra = false,
   read = false,
-}: {
+  english,
+  setEnglish,
+}: Language & {
   i: number
   extra?: boolean
   read?: boolean
 }) {
   const chapter = chapters[i],
+    source = original[i],
     sheet = useRef<HTMLDivElement>(null)
   function expand(open: boolean) {
     sheet.current?.querySelectorAll('details').forEach((node) => (node.open = open))
@@ -96,8 +103,12 @@ export function Sheet({
       const id = essayKey(i, theory, j)
       return (
         <section key={id} className="paper">
-          <div className="tag">{theory ? 'Tự luận mở rộng ' + (2 * i + j + 1) : 'Ý ' + (j + 1)}</div>
-          <h2>{question}</h2>
+          <div className="tag">
+            {theory ? 'Tự luận mở rộng ' + (2 * i + j + 1) : 'Ý ' + (j + 1)}
+          </div>
+          <h2 lang={!theory && english ? 'en' : 'vi'}>
+            {!theory && english ? source.questions[j] : question}
+          </h2>
           {!read && <Draft id={id} j={j} />}
           <details open={read}>
             <summary>{theory ? 'Xem cách trả lời' : 'Xem lời giải từng bước'}</summary>
@@ -115,13 +126,28 @@ export function Sheet({
       <h1>{chapter.name}</h1>
       {extra ? (
         <p>
-          Hai câu luyện thêm dựa trên nội dung câu {i + 1}. Hãy nêu kết luận, giải thích cơ chế rồi dẫn
-          một ví dụ.
+          Hai câu luyện thêm dựa trên nội dung câu {i + 1}. Hãy nêu kết luận, giải thích cơ chế rồi
+          dẫn một ví dụ.
         </p>
       ) : (
-        <section className="paper">
-          <div className="tag">Đề bài · Bản dịch tiếng Việt</div>
-          <Rich lines={chapter.intro} />
+        <section className="paper ml-problem">
+          <div className="ml-heading">
+            <div className="tag">{english ? 'Đề bài gốc' : 'Đề bài'}</div>
+            {setEnglish && (
+              <div className="ml-language" role="group" aria-label="Ngôn ngữ đề bài">
+                <button aria-pressed={!english} onClick={() => setEnglish(false)}>
+                  Tiếng Việt
+                </button>
+                <button aria-pressed={english} onClick={() => setEnglish(true)} lang="en">
+                  English
+                </button>
+              </div>
+            )}
+          </div>
+          <div lang={english ? 'en' : 'vi'}>
+            <Rich lines={english ? source.intro : chapter.intro} />
+            <Formulas index={i} english={english} />
+          </div>
         </section>
       )}
       {!read && (
@@ -140,13 +166,17 @@ export function Sheet({
     </div>
   )
 }
-export const ReadAll = memo(function ReadAll({ print = false }: { print?: boolean }) {
+export const ReadAll = memo(function ReadAll({
+  print = false,
+  english,
+  setEnglish,
+}: Language & { print?: boolean }) {
   return chapters.map((_, i) =>
     print ? (
-      <Sheet key={i} i={i} read />
+      <Sheet key={i} i={i} read english={english} />
     ) : (
       <div key={i} id={'c' + i}>
-        <Sheet i={i} read />
+        <Sheet i={i} read english={english} setEnglish={setEnglish} />
       </div>
     ),
   )

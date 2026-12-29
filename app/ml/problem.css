@@ -1,0 +1,138 @@
+.ml-heading,
+.ml-language,
+.ml-download,
+.ml-equations {
+  display: flex;
+  align-items: center;
+}
+.ml-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dark .ui-cs114 #page .ml-problem .tag {
+  background: transparent;
+  color: var(--u-blue);
+}
+.ml-language {
+  background: var(--u-base);
+  padding: 3px;
+  border: 1px solid var(--u-edge);
+  border-radius: 11px;
+}
+.ml-language button {
+  border: none;
+  border-radius: 8px;
+  color: var(--u-dim);
+  background: transparent;
+  font-size: 14px;
+  min-height: 35px;
+  padding: 6px 13px;
+}
+.ml-language button:is(:hover, [aria-pressed='true']) {
+  color: var(--u-blue);
+  background: var(--u-paper);
+}
+.ml-language button[aria-pressed='true'] {
+  box-shadow: 0 1px 4px #0a2b611c;
+  font-weight: 750;
+}
+.ml-download,
+.ui-cs114 #page footer a[download] {
+  color: var(--u-blue);
+  font-weight: 650;
+}
+.ml-download {
+  gap: 8px;
+  margin-bottom: 8px;
+  text-decoration: none;
+}
+.ml-download:hover {
+  text-decoration: underline;
+}
+.ml-reference {
+  break-inside: avoid;
+  margin-top: 18px;
+  border-top: 1px solid var(--u-edge);
+  padding-top: 14px;
+}
+.ml-equations {
+  flex-wrap: wrap;
+  gap: 14px 32px;
+  margin: 10px 0 2px;
+  color: var(--u-heading);
+  font:
+    19px/1.75 'Cambria Math',
+    Cambria,
+    'Times New Roman',
+    serif;
+}
+.ml-equations > span {
+  max-width: 100%;
+}
+.ml-frac,
+.ml-sum {
+  display: inline-grid;
+  vertical-align: middle;
+  line-height: 1.35;
+  text-align: center;
+}
+.ml-frac {
+  margin: 0 2px;
+}
+.ml-frac > span {
+  padding: 0 0.18em;
+}
+.ml-frac > span:first-child {
+  border-bottom: 1px solid;
+}
+.ml-sum {
+  font-size: 1.25em;
+}
+.ml-sum :is(sup, sub) {
+  position: static;
+  line-height: 1;
+  min-height: 1em;
+  font-size: 0.56em;
+}
+.ui-cs114 .sheet .paper h2 {
+  line-height: 1.42;
+  font-size: clamp(18px, 2.2vw, 21px);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.ui-cs114 .u-actions a[download] {
+  grid-column: 1 / -1;
+}
+@media screen and (max-width: 620px) {
+  .ml-language button {
+    min-height: 40px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .ml-equations {
+    font-size: 17px;
+    gap: 14px 22px;
+  }
+  .ml-problem td {
+    font-size: 14px;
+    padding: 7px;
+  }
+}
+@media print {
+  #printing :is(h1, h2, h3) {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    letter-spacing: normal;
+  }
+  .ml-reference {
+    margin-top: 6pt;
+    padding: 0;
+  }
+  .ml-equations {
+    font-size: 12pt;
+    gap: 8pt 18pt;
+  }
+  .ui-cs114 .sheet .paper h2 {
+    font-size: 13pt;
+  }
+}

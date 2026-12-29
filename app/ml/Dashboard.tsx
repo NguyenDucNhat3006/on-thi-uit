@@ -4,7 +4,7 @@ import { Panel, Progress, Shortcut } from '../shared/Panels'
 import { essayKey } from '../shared/store'
 import { StillLife } from '../shared/Volume'
 import chapters from './chapters.json'
-import { readAnswer } from './Sheet'
+import { readAnswer, wordFile } from './Sheet'
 export const pad = (i: number) => String(i + 1).padStart(2, '0')
 export function Dashboard({ marks }: { marks: Record<number, boolean> }) {
   const [show, setShow] = useState(false)
@@ -50,6 +50,7 @@ export function Dashboard({ marks }: { marks: Record<number, boolean> }) {
         actions={[
           [(ongoing >= 0 ? 'Tiếp tục câu ' : 'Mở câu ') + pad(next), 'pen', { href: '#0/' + next }],
           ['Luyện lý thuyết', 'zap', { href: '#1/0' }],
+          ['Tải đề Word', 'download', wordFile],
         ]}
       />
       <Overview
@@ -94,7 +95,13 @@ export function Dashboard({ marks }: { marks: Record<number, boolean> }) {
           </div>
         </Progress>
         <Panel title="Ôn tập trọng tâm">
-          <Shortcut label="Luyện lý thuyết" icon="pen" color={1} action={{ href: '#1/0' }} value={20} />
+          <Shortcut
+            label="Luyện lý thuyết"
+            icon="pen"
+            color={1}
+            action={{ href: '#1/0' }}
+            value={20}
+          />
           <Shortcut
             label="Đọc toàn bộ lời giải"
             icon="book"

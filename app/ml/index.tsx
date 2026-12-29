@@ -10,7 +10,7 @@ import { Glyph, Icon } from '../shared/icons'
 import { store, marksKey, remember, connectCloud } from '../shared/store'
 import { initializeHistory, courseHistory } from '../shared/history'
 import chapters from './chapters.json'
-import { Sheet, ReadAll } from './Sheet'
+import { Sheet, ReadAll, wordFile } from './Sheet'
 import { Dashboard, pad } from './Dashboard'
 
 entries('CS114', chapters, library.edits)
@@ -41,6 +41,7 @@ function current() {
 }
 function MachineLearning() {
   const [route, setRoute] = useState(current)
+  const [english, setEnglish] = useState(false)
   const { index, mode } = route,
     home = mode === -1
   const [bookmarks, setBookmarks] = useState(marks)
@@ -177,13 +178,20 @@ function MachineLearning() {
             <aside id="menu">
               <div className="tag">Mục lục</div>
               {chapters.map((t, j) => (
-                <button key={j} className={j === index ? 'on' : ''} onClick={() => navigate(mode, j)}>
+                <button
+                  key={j}
+                  className={j === index ? 'on' : ''}
+                  onClick={() => navigate(mode, j)}
+                >
                   <b>{pad(j)}</b>
                   {t.name}
                 </button>
               ))}
               <div className="tip">
-                Đề Word gồm 10 câu, 36 ý. Phần luyện thêm gồm 20 câu lý thuyết tự soạn. Dùng In / PDF để
+                <a className="ml-download" {...wordFile}>
+                  <Icon name="download" /> Tải đề Word
+                </a>
+                Đề gồm 10 câu, 36 ý. Phần luyện thêm gồm 20 câu lý thuyết tự soạn. Dùng In / PDF để
                 lưu trọn bộ lời giải.
               </div>
             </aside>
@@ -201,10 +209,16 @@ function MachineLearning() {
             </select>
             <article id="page">
               {mode === 2 ? (
-                <ReadAll />
+                <ReadAll english={english} setEnglish={setEnglish} />
               ) : (
                 <>
-                  <Sheet key={mode + '-' + index} i={index} extra={mode === 1} />
+                  <Sheet
+                    key={mode + '-' + index}
+                    i={index}
+                    extra={mode === 1}
+                    english={english}
+                    setEnglish={setEnglish}
+                  />
                   <div className="row">
                     <button disabled={index === 0} onClick={() => navigate(mode, index - 1)}>
                       ← Câu trước
@@ -222,16 +236,16 @@ function MachineLearning() {
                 </>
               )}
               <footer>
-                Nguồn đề gốc · CS114 – Đề ôn tập.docx. Lời giải được biên soạn để tự đối chiếu. Trang
-                không tự chấm văn bản tự luận. Bản in gồm lời giải và câu mở rộng, không kèm ghi chú cá
-                nhân.
+                Nguồn đề gốc · <a {...wordFile}>CS114 – Đề ôn tập.docx</a>. Lời giải được biên soạn
+                để tự đối chiếu. Trang không tự chấm văn bản tự luận. Bản in gồm lời giải và câu mở
+                rộng, không kèm ghi chú cá nhân.
               </footer>
             </article>
           </>
         )}
       </main>
       <div id="printing">
-        <ReadAll print />
+        <ReadAll print english={english} />
       </div>
       <Footer />
     </>

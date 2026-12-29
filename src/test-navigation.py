@@ -45,9 +45,16 @@ def check(b,w):
         overview='#cs-overview:visible'
         work='#page textarea'
         l(overview).wait_for()
+        expect(l('#cs-overview a[download]')).to_have_attribute('href','assets/cs114/de-on-tap.docx')
         click('.uit-nav button[data-mode="0"]')
         first=count()
         l(work).first.fill('Câu đầu tiên')
+        click('#page .ml-language button[lang=en]')
+        expect(l('#page h2').first).to_have_text('Compute x̄, ȳ, w₁ and w₀.')
+        expect(l(work).first).to_have_value('Câu đầu tiên')
+        expect(l('#printing h2[lang=en]')).to_have_count(36)
+        assert count()==first
+        click('#page .ml-language button')
         if w<500:l('#mobile').select_option('3')
         else:click('#menu button:nth-of-type(4)')
         assert h()=='#0/3' and count()==first
@@ -79,6 +86,10 @@ def check(b,w):
         back(overview)
         click('#cs-overview a[href="#2/0"]')
         l('#page #c9').wait_for()
+        expect(l('#page .ml-reference')).to_have_count(10)
+        expect(l('#page details[open]')).to_have_count(56)
+        expect(l('#page #c1 h2').last).to_be_visible()
+        expect(l('#page #c1 h2').nth(3)).to_contain_text('J(w) = (7/3)(w − 2)²')
         n=count()
         l('#c6').scroll_into_view_if_needed();p.wait_for_timeout(220)
         assert count()==n and h()!='#2/0',h()
