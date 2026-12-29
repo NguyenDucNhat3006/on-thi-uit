@@ -1,0 +1,231 @@
+.ml-solution {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.ml-step {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75em;
+  font-size: 1.06em;
+  color: var(--u-heading);
+  margin: 1.3em 0 0.55em;
+  line-height: 1.45;
+  break-after: avoid;
+}
+.ml-step span {
+  flex: none;
+  font-size: 0.81em;
+  line-height: 1.5;
+  padding: 0.18em 0.56em;
+  border-radius: 6px;
+  background: var(--u-pale);
+  color: var(--u-blue);
+}
+.ml-solution .ml-result {
+  padding-top: 0.8em;
+  margin: 1.1em 0 0;
+  border-top: 1px solid var(--u-edge, #c6d4e4);
+  break-inside: avoid;
+}
+.ml-result strong {
+  color: var(--u-blue, #194bad);
+  margin-right: 0.45em;
+}
+.ml-diagram,
+.ml-try {
+  margin: 1em auto;
+  padding: 0.9em;
+  background: var(--u-base);
+  border-radius: 12px;
+  text-align: center;
+  break-inside: avoid;
+}
+.ml-diagram svg {
+  width: 100%;
+  max-width: 430px;
+  font:
+    14px 'Segoe UI',
+    sans-serif;
+  fill: currentColor;
+  text-anchor: middle;
+}
+.ml-diagram .grid,
+.ml-diagram .axis {
+  fill: none;
+  stroke: currentColor;
+}
+.ml-diagram .grid {
+  opacity: 0.14;
+}
+.ml-margin svg {
+  max-width: 315px;
+}
+.ml-diagram figcaption,
+.ml-try small {
+  display: block;
+  margin: 6px auto 0;
+  color: var(--u-dim);
+  font-size: 0.9em;
+}
+.ml-tree > div {
+  display: flex;
+  justify-content: center;
+  gap: 6%;
+}
+.ml-tree span {
+  width: min(45%, 160px);
+  font-size: 0.9em;
+}
+.ml-tree b {
+  display: block;
+  border: 1px solid var(--u-edge, #adc6e8);
+  border-radius: 8px;
+  color: var(--u-blue);
+  font-size: 1.15em;
+  margin: 6px 0;
+  padding: 4px;
+}
+.ml-try input[type='range'] {
+  width: 100%;
+  height: 36px;
+  accent-color: var(--u-blue);
+  cursor: pointer;
+  margin: 0;
+}
+.ml-presets {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.ml-presets button {
+  background: var(--u-paper);
+  color: var(--u-blue);
+  border-color: var(--u-edge);
+}
+.ml-presets button:is(:hover, [aria-pressed='true']) {
+  color: var(--u-paper);
+  background: var(--u-blue);
+}
+.ml-samples,
+.ml-try dl {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 14px 0;
+}
+.ml-samples div {
+  display: grid;
+  background: var(--u-paper);
+  padding: 0.4em 0;
+  font-size: 14px;
+  border-radius: 8px;
+}
+.ml-samples .correct strong {
+  color: #00715a;
+}
+.ml-samples .incorrect strong {
+  color: #bf3931;
+}
+.dark .ml-samples .correct strong {
+  color: #62e8b7;
+}
+.dark .ml-samples .incorrect strong {
+  color: #ff9b92;
+}
+.ml-try dl {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  font-size: 14px;
+}
+.ml-try dd {
+  margin: 0;
+  font-weight: 750;
+}
+@media screen {
+  .ml-solution .scroll td:first-child {
+    position: sticky;
+    left: 0;
+  }
+  .ml-solution p.math {
+    line-height: 1.7;
+  }
+}
+@media screen and (max-width: 620px) {
+  .ml-solution .scroll td {
+    font-size: 14px;
+    padding: 7px 9px;
+  }
+  .ml-solution .scroll td:first-child {
+    max-width: 115px;
+    white-space: normal;
+  }
+  .ml-samples {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .ml-try dl {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ml-solution p.math {
+    font-size: 17px;
+    padding: 8px 10px;
+  }
+  .ml-diagram,
+  .ml-try {
+    padding: 10px;
+  }
+}
+@media print {
+  #printing .sheet .paper {
+    margin: 9pt 0;
+  }
+  #printing .sheet .paper p {
+    margin: 4pt 0;
+  }
+  #printing .sheet .paper h2 {
+    line-height: 1.25;
+  }
+  #printing {
+    --u-blue: #1849a7;
+    --u-dim: #3c5068;
+  }
+  #printing .paper:has(.ml-solution) {
+    break-inside: auto;
+    break-before: auto;
+  }
+  #printing :is(h2, .ml-step) {
+    break-inside: avoid;
+    break-after: avoid;
+  }
+  #printing .ml-solution > :has(+ .ml-result) {
+    break-after: avoid;
+  }
+  #printing .ml-try {
+    display: none;
+  }
+  #printing .ml-step {
+    margin: 8pt 0 3pt;
+    font-size: 12pt;
+  }
+  #printing .ml-step span {
+    padding: 0;
+  }
+  #printing .ml-solution p {
+    orphans: 3;
+    widows: 3;
+  }
+  #printing .ml-solution .scroll {
+    break-inside: avoid;
+  }
+  #printing .ml-diagram {
+    margin: 6pt 0;
+    padding: 0;
+  }
+  #printing .ml-diagram svg {
+    max-width: 265pt;
+  }
+  #printing .ml-margin svg {
+    max-width: 160pt;
+  }
+  #printing .ml-solution .math {
+    padding: 4px 10px;
+  }
+}

@@ -2,6 +2,7 @@ import { memo, useState, useRef, type ReactNode } from 'react'
 import chapters from './chapters.json'
 import original from './original.json'
 import { Formulas } from './Formulas'
+import { illustrations } from './Illustrations'
 import { store, essayKey } from '../shared/store'
 export const wordFile = { href: 'assets/cs114/de-on-tap.docx', download: 'CS114 - Đề ôn tập.docx' }
 const cache = new Map<string, string>()
@@ -14,10 +15,27 @@ export function readAnswer(key: string) {
 }
 function Rich({ lines }: { lines: string[] }) {
   const items: ReactNode[] = []
+  let step = 0
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]
     if (!line) continue
-    if (line.startsWith('|')) {
+    const Illustration = illustrations.get(line)
+    if (Illustration) items.push(<Illustration key={i} />)
+    else if (line.startsWith('# ')) {
+      step++
+      items.push(
+        <h3 className="ml-step" key={i}>
+          <span>Bước {step}</span>
+          {line.slice(2)}
+        </h3>,
+      )
+    } else if (line.startsWith('→ ')) {
+      items.push(
+        <p className="ml-result" key={i}>
+          <strong>Kết quả</strong> {line.slice(2)}
+        </p>,
+      )
+    } else if (line.startsWith('|')) {
       const rows = []
       while (lines[i]?.startsWith('|')) {
         rows.push(lines[i].slice(1).split('|'))
@@ -31,20 +49,14 @@ function Rich({ lines }: { lines: string[] }) {
               {rows.map((row, j) => (
                 <tr key={j}>
                   {row.map((cell, k) => (
-                    <td key={k}>{cell}</td>
+                    <td key={k} role={j === 0 ? 'columnheader' : k === 0 ? 'rowheader' : undefined}>
+                      {cell}
+                    </td>
                   ))}
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>,
-      )
-    } else if (line === '!tree') {
-      items.push(
-        <div className="tree" key={i}>
-          Số giờ học ≤ 3,5?
-          <br />↙ Có　　　　Không ↘<br />
-          Rớt (3/3)　　　　Đậu (4/5)
         </div>,
       )
     } else if (line.startsWith('='))
@@ -110,7 +122,7 @@ export function Sheet({
             {!theory && english ? source.questions[j] : question}
           </h2>
           {!read && <Draft id={id} j={j} />}
-          <details open={read}>
+          <details open={read} className="ml-solution">
             <summary>{theory ? 'Xem cách trả lời' : 'Xem lời giải từng bước'}</summary>
             <Rich lines={answer} />
           </details>
