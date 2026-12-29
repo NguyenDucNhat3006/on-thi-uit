@@ -45,9 +45,23 @@ Chạy `python test-navigation.py` từ thư mục `src` nếu có Chrome và g�
 Triển khai `firestore.rules` và cấu hình Firebase Auth như phần trên. Với dự án mới, dùng Firebase Console để tạo tài liệu `control/owners` với trường `emails` kiểu mảng chứa địa chỉ Google đã xác minh của các chủ quản. Không lưu danh sách này trong kho mã. Chủ quản xuất bản lần đầu để tạo `publication/live` trước khi mời cộng tác viên. Dùng trình giả lập với tài khoản thử để kiểm tra vai trò.
 
 - `control/owners` chỉ cho phép chủ quản đọc. Thay đổi danh sách chủ quản bằng quyền quản lý dự án Firebase. `editors/{uid}` chứa vai trò biên tập viên do chủ quản cấp hoặc thu hồi.
-- `publication/live` là tài liệu công khai có ba chuỗi JSON `site`, `courses` và `library`. Khi xuất bản, ứng dụng kiểm tra thời điểm cập nhật để tránh ghi đè bản mới hơn. Riêng biên tập viên chỉ có thể cập nhật `library`. Không dùng tài liệu này để giữ bí mật hoặc làm kho đề thi chính thức.
+- Khi xuất bản, Admin kiểm tra phiên bản đang lưu để tránh ghi đè thay đổi của người khác. Xem cấu trúc bên dưới.
 - `members/{uid}` lưu tên, email đã xác minh, thời gian cập nhật, số lượt truy cập và số liệu theo môn, mã câu. Chủ quản xem báo cáo. Biên tập viên không được đọc danh sách tài khoản. Báo cáo không sao chép nội dung tự luận hay hình vẽ từ `students`. Mọi quyền quản trị đều tách khỏi quyền đọc bài làm cá nhân.
 - Khách dùng bản lưu đệm công khai trong 5 phút. Ứng dụng gom cập nhật thống kê và chỉ tính thêm lượt truy cập mỗi 30 phút trên cùng trình duyệt. Số liệu do máy người học gửi, có thể thiếu hoặc trễ. Thống kê không thay cho bảng điểm chính thức. Trang quản trị đọc danh sách người dùng theo từng trang khi chủ quản mở hoặc làm mới.
 - Dùng GitHub Pages, Firebase Auth và Firestore theo hạn mức miễn phí. Học liệu lớn dùng liên kết thay cho tải tệp lên máy chủ. Khi không tải được nội dung công khai, trang học dùng bản đã lưu hoặc bộ gốc đi kèm website.
 
 Chạy `node test-admin.cjs` từ `src/` với Firestore Emulator cho `demo-uit-study` trên `127.0.0.1:18080`. Bài thử dùng tài khoản giả và làm mới dữ liệu quản trị của trình giả lập. Từ thư mục gốc, chạy `node src/test-bank.mjs` với Node.js 24 để đối chiếu các mục gốc trước và sau khi qua bộ biên tập.
+
+## Phân chia dữ liệu
+
+- Tiến độ nhỏ vẫn dùng tài liệu phiên bản 1. Khi nội dung một nhóm vượt 225.000 byte UTF-8, giao dịch lưu phần đầu ở đường dẫn cũ, kèm số phần và mã SHA-256. Các phần tiếp theo nằm cạnh tài liệu gốc, chẳng hạn `cs114.01`. Giới hạn hiện tại là 20 phần cho mỗi nhóm. Hạn mức bộ nhớ trình duyệt vẫn áp dụng. Phiên bản nhỏ cũ vẫn đọc được mà không cần chuyển đổi hàng loạt.
+- Ứng dụng kiểm tra đủ phần và mã đối chiếu trước khi hợp nhất dữ liệu. Một giao dịch chỉ ghi lại phần đầu cùng những phần có nội dung thay đổi. Nếu dữ liệu nhỏ đi, giao dịch cũng dọn các phần thừa. Hãy giữ quy tắc Firestore tương thích với cả hai định dạng.
+- Tài liệu `publication/live` lưu thông tin chung, danh sách môn và mục lục `catalog`. Các đề bổ sung, học liệu và chỉnh sửa câu gốc được nhóm theo môn tại `publication/live/content/{môn}.{số phần}`. Một môn chỉ có tài liệu bổ sung khi có nội dung đã xuất bản. Mỗi phần chứa tối đa 300.000 byte. Thứ tự hiển thị và mã đối chiếu các phần được lưu trong mục lục.
+- Trang môn chỉ lấy phần bổ sung của môn đó. Trang chủ, tìm kiếm và thư viện sử dụng toàn bộ nội dung. Trình duyệt có thể lưu tạm nội dung công khai đã đối chiếu trong Cache Storage. Admin đọc trực tiếp từ máy chủ. Bản cũ dùng `library` vẫn được đọc, sau đó chuyển sang định dạng mới khi xuất bản. Các thay đổi được ghi cùng một lần với điều kiện phiên bản vẫn khớp.
+- Để kiểm thử, chạy `npm run test:storage` trong thư mục `src` với Node.js 24 và Firestore Emulator của `demo-uit-study`. Bài thử dùng dữ liệu giả và thay đổi tài liệu quản trị trong môi trường thử nghiệm.
+
+## Bảo trì Firestore
+
+Chống xóa cơ sở dữ liệu được bật trong dự án. Cài đặt này không ngăn việc xóa hay chỉnh sửa từng tài liệu. Phần sao lưu và dọn phiên dùng tác vụ Windows riêng trên máy quản trị. Mã đăng nhập và phiên hết hiệu lực theo quy tắc máy chủ, kể cả khi tác vụ chưa chạy.
+
+Tác vụ lưu các nhóm dữ liệu ở cùng một thời điểm đọc, mã hóa trên Windows, đọc lại để xác minh rồi mới dọn bản ghi liên kết đã hết hạn và qua một giờ chờ. Mỗi lần xóa đều kiểm tra phiên bản, tránh xóa nhầm mã vừa được cấp lại. Dữ liệu học tập, thành viên, quyền quản trị và tài khoản Firebase Auth không thuộc diện dọn. Khi tạo nhóm dữ liệu mới, bổ sung nhóm đó vào chương trình sao lưu trên máy quản trị. Không đưa bản sao hoặc thông tin xác thực vào Git.

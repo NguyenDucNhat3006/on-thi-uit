@@ -5,7 +5,8 @@
   "scripts": {
     "build": "esbuild firebase-driver.js --bundle --splitting --chunk-names=cloud/[name]-[hash] --minify --format=esm --platform=browser --define:__EMULATOR__=false --legal-comments=external --outdir=../js",
     "test": "node test-plan.mjs && node test-rules.cjs && node test-pairing.cjs",
-    "test:load": "node test-load.mjs"
+    "test:load": "node test-load.mjs",
+    "test:storage": "node test-shards.mjs && node test-admin.cjs && node test-catalog.mjs"
   },
   "dependencies": {
     "firebase": "12.19.0",

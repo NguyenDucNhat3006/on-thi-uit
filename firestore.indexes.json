@@ -1,6 +1,8 @@
 {
   "indexes": [],
   "fieldOverrides": [
-    {"collectionGroup": "progress", "fieldPath": "contents", "indexes": []}
+    {"collectionGroup": "progress", "fieldPath": "contents", "indexes": []},
+    {"collectionGroup": "content", "fieldPath": "contents", "indexes": []},
+    {"collectionGroup": "publication", "fieldPath": "catalog", "indexes": []}
   ]
 }

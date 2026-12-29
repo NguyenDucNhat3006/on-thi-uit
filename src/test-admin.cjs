@@ -13,12 +13,17 @@ const {
   getDocs,
   collection,
   serverTimestamp,
+  writeBatch,
 } = require('firebase/firestore')
 const fs = require('node:fs')
 ;(async () => {
   const env = await initializeTestEnvironment({
     projectId: 'demo-uit-study',
-    firestore: { host: '127.0.0.1', port: 18080, rules: fs.readFileSync('../firestore.rules', 'utf8') },
+    firestore: {
+      host: '127.0.0.1',
+      port: 18080,
+      rules: fs.readFileSync('../firestore.rules', 'utf8'),
+    },
   })
   try {
     const auth = (uid, email, verified = true, source = 'google.com') =>
@@ -85,7 +90,19 @@ const fs = require('node:fs')
     await assertFails(updateDoc(publicDoc(student), { courses: 'abc' }))
     await assertFails(updateDoc(publicDoc(student), { site: 'abc' }))
     await assertFails(getDocs(collection(student, 'members')))
+    const page = (db) => doc(db, 'publication/live/content/EC213.00')
+    const catalog = { site: '{"name":"Updated"}', courses: '{}', catalog: '{"version":2}' }
+    await assertFails(setDoc(page(student), { contents: 'orphan' }))
+    const batch = writeBatch(student)
+    batch.set(publicDoc(student), catalog)
+    batch.set(page(student), { contents: 'published' })
+    await assertSucceeds(batch.commit())
+    await assertSucceeds(getDoc(page(env.unauthenticatedContext().firestore())))
+    await assertFails(deleteDoc(page(student)))
+    await assertFails(setDoc(publicDoc(a), data))
+    await assertFails(updateDoc(publicDoc(student), { site: 'forbidden' }))
     await assertSucceeds(deleteDoc(role(a)))
+    await assertFails(updateDoc(publicDoc(student), { catalog: 'forbidden' }))
     await assertFails(updateDoc(publicDoc(student), { library: 'abc' }))
     console.log(
       'Verified owners, editor grant/revocation, profiles, guest access and progress isolation OK',
@@ -94,9 +111,13 @@ const fs = require('node:fs')
     await env.withSecurityRulesDisabled(async (c) => {
       const db = c.firestore()
       await Promise.all(
-        ['editors/learner', 'members/learner', 'publication/live', 'control/owners'].map((k) =>
-          deleteDoc(doc(db, k)),
-        ),
+        [
+          'editors/learner',
+          'members/learner',
+          'publication/live/content/EC213.00',
+          'publication/live',
+          'control/owners',
+        ].map((k) => deleteDoc(doc(db, k))),
       )
     })
     await env.cleanup()

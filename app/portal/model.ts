@@ -1,7 +1,15 @@
+import { assemble, contentKey, partition, readCatalog } from './catalog'
+import { fingerprint } from '../../src/chunks'
 import defaults from '../shared/courses.json'
 
 export type Course = { name: string; desc: string; alias: string; time: string; hidden?: boolean }
-export type Question = { id: string; prompt: string; options: string[]; answer: number; explain: string }
+export type Question = {
+  id: string
+  prompt: string
+  options: string[]
+  answer: number
+  explain: string
+}
 export type Paper = {
   id: string
   course: string
@@ -91,12 +99,14 @@ export function validate(d: Publication) {
       typeof c.time !== 'string'
     )
       throw Error('Kiểm tra mã và tên môn học.')
-  if (!Object.values(courses).some((x) => !x.hidden)) throw Error('Cần ít nhất một môn đang hiển thị.')
+  if (!Object.values(courses).some((x) => !x.hidden))
+    throw Error('Cần ít nhất một môn đang hiển thị.')
   const ids = new Set<string>()
   for (const item of [...library.resources, ...library.papers, ...site.notices]) {
     if (!item.title.trim() || !item.id || ids.has(item.id) || !/^[-\w]+$/.test(item.id))
       throw Error('Kiểm tra tiêu đề hoặc mã nội dung.')
-    if ('course' in item && !Object.hasOwn(courses, item.course)) throw Error('Môn học không tồn tại.')
+    if ('course' in item && !Object.hasOwn(courses, item.course))
+      throw Error('Môn học không tồn tại.')
     ids.add(item.id)
   }
   for (const r of library.resources) {
@@ -148,12 +158,9 @@ export function validate(d: Publication) {
   for (const [k, max] of [
     ['site', 95000],
     ['courses', 45000],
-    ['library', 790000],
   ] as const) {
     if (new TextEncoder().encode(JSON.stringify(d[k])).length > max)
-      throw Error(
-        'Dung lượng vượt giới hạn của gói miễn phí. Hãy rút gọn nội dung hoặc dùng liên kết tài liệu.',
-      )
+      throw Error('Cấu hình website hoặc danh sách môn học vượt kích thước cho phép.')
   }
 }
 export const norm = (s: string) =>
@@ -175,12 +182,13 @@ export type Account = {
   login: () => Promise<unknown>
   logout: () => Promise<void>
 }
-const script = (path: string) => import(/* @vite-ignore */ new URL('js/' + path, location.href).href)
+const script = (path: string) =>
+  import(/* @vite-ignore */ new URL('js/' + path, location.href).href)
 const config = script('firebase-config.js?v=1')
   .then((m) => m.firebaseConfig)
   .catch(() => null)
 export async function account(): Promise<Account> {
-  const driver = await script('firebase-driver.js?v=4')
+  const driver = await script('firebase-driver.js?v=5')
   return driver.connect(await config, null)
 }
 type Fields = Record<
@@ -270,32 +278,98 @@ export async function commit(user: AuthUser, path: string, fields: Fields, extra
   })
   return r.writeResults[0].updateTime
 }
-export const parse = (doc: Document | null): Publication => {
+export const cacheKey = 'uit.publication.v2'
+const contentPrefix = 'publication/live/content/'
+export function cache(doc: Document) {
+  try {
+    localStorage.setItem(cacheKey, JSON.stringify({ at: Date.now(), doc }))
+  } catch {
+    // Storage may be disabled. Publication on Firestore already succeeded.
+    try {
+      localStorage.removeItem(cacheKey)
+    } catch {}
+  }
+}
+
+async function readPage(key: string, hash: string, user?: AuthUser) {
+  // Public course content only. Keep large documents out of localStorage reserved for drafts.
+  const cacheUrl = new URL('./course-cache/' + key, location.href).href
+  const storage =
+    !user && typeof caches !== 'undefined'
+      ? await caches.open('uit-public-content-v2').catch(() => null)
+      : null
+  const cached = await storage?.match(cacheUrl).catch(() => null)
+  if (cached?.headers.get('X-Revision') === hash) {
+    const text = await cached.text()
+    if ((await fingerprint(text)) === hash) return text
+  }
+  const row = await get(contentPrefix + key, user)
+  if (!row) throw Error('Chưa tải đủ học liệu. Vui lòng tải lại trang.')
+  const text = value(row, 'contents')
+  if (storage && (await fingerprint(text)) === hash)
+    await storage
+      .put(cacheUrl, new Response(text, { headers: { 'X-Revision': hash } }))
+      .catch(() => {})
+  return text
+}
+export async function parse(
+  doc: Document | null,
+  user?: AuthUser,
+  only?: string,
+): Promise<Publication> {
   if (!doc) return initial()
-  const d: Publication = {
+  const catalog = value(doc, 'catalog')
+  const data: Publication = {
     site: JSON.parse(value(doc, 'site')),
     courses: JSON.parse(value(doc, 'courses')),
-    library: JSON.parse(value(doc, 'library')),
+    library: catalog
+      ? await assemble(readCatalog(catalog), (key, hash) => readPage(key, hash, user), only)
+      : JSON.parse(value(doc, 'library')),
   }
-  validate(d)
-  return d
-}
-export const cacheKey = 'uit.publication.v1'
-export function cache(data: Publication) {
-  try {
-    localStorage.setItem(cacheKey, JSON.stringify({ at: Date.now(), data }))
-  } catch {}
+  validate(data)
+  return data
 }
 export async function publish(user: AuthUser, data: Publication, version: string, owner: boolean) {
   validate(data)
-  const fields: Fields = { library: str(JSON.stringify(data.library)) }
-  if (owner) {
-    fields.site = str(JSON.stringify(data.site))
-    fields.courses = str(JSON.stringify(data.courses))
+  const { base } = await endpoint()
+  const previous = await get('publication/live', user)
+  if ((previous?.updateTime || '') !== version) throw new ApiError(409)
+  const raw = previous && value(previous, 'catalog')
+  const old = raw ? readCatalog(raw).parts : {}
+  const { catalog, pages } = await partition(data)
+  const fields: Fields = {
+    site: owner ? str(JSON.stringify(data.site)) : previous!.fields.site,
+    courses: owner ? str(JSON.stringify(data.courses)) : previous!.fields.courses,
+    catalog: str(JSON.stringify(catalog)),
   }
-  const time = await commit(user, 'publication/live', fields, {
-    currentDocument: version ? { updateTime: version } : { exists: false },
-  })
-  cache(data)
-  return time
+  const name = base + '/publication/live'
+  const writes: object[] = [
+    {
+      update: { name, fields },
+      currentDocument: version ? { updateTime: version } : { exists: false },
+    },
+  ]
+  // Fence the entire commit with the previous publication's update time.
+  for (const [course, hashes] of Object.entries(catalog.parts)) {
+    hashes.forEach((hash, i) => {
+      if (old[course]?.[i] === hash) return
+      const key = contentKey(course, i)
+      writes.push({
+        update: {
+          name: base + '/' + contentPrefix + key,
+          fields: { contents: str(pages.get(key)!) },
+        },
+      })
+    })
+  }
+  for (const [course, hashes] of Object.entries(old)) {
+    for (let i = catalog.parts[course]?.length ?? 0; i < hashes.length; i++)
+      writes.push({ delete: base + '/' + contentPrefix + contentKey(course, i) })
+  }
+  if (writes.length > 450 || new TextEncoder().encode(JSON.stringify({ writes })).length > 9000000)
+    throw Error('Lần xuất bản này quá lớn. Hãy chia các thay đổi thành nhiều lần xuất bản.')
+  const result = await api<{ writeResults: { updateTime: string }[] }>(':commit', user, { writes })
+  const updateTime = result.writeResults[0].updateTime
+  cache({ name, fields, updateTime })
+  return updateTime
 }

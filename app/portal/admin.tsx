@@ -97,7 +97,7 @@ async function load(user: AuthUser): Promise<Remote> {
     owners: roots?.fields.emails?.arrayValue?.values.map((v) => v.stringValue) || [],
     editors: staff.map(id),
     members: people.map(member).sort((a, b) => b.seen - a.seen),
-    data: parse(doc),
+    data: await parse(doc, user),
     version: doc?.updateTime || '',
   }
 }

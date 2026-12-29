@@ -35,7 +35,7 @@ export default defineConfig({
         )
         links.push(
           '<link rel="stylesheet" href="css/reading.css?v=1">',
-          '<link rel="modulepreload" href="js/firebase-driver.js?v=4">',
+          '<link rel="modulepreload" href="js/firebase-driver.js?v=5">',
           '<script defer src="js/study-store.js?v=5"></script>',
         )
         return html

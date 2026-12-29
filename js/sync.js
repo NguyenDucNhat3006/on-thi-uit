@@ -1,4 +1,4 @@
-import {connect} from './firebase-driver.js?v=4';
+import {connect} from './firebase-driver.js?v=5';
 import {createPlan,retryDelay} from './sync-plan.js?v=1';
 import {linkUI} from './link-ui.js?v=1';
 import {firebaseConfig} from './firebase-config.js?v=1';

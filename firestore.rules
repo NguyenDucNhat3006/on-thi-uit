@@ -39,15 +39,28 @@ service cloud.firestore {
     match /publication/live {
       // No contact information about learners, user tokens or private drafts here.
       function validPublication(d) {
-        return d.keys().hasOnly(['site','courses','library'])
-          && d.site is string && d.site.size() <= 95000
+        return d.site is string && d.site.size() <= 95000
           && d.courses is string && d.courses.size() <= 45000
-          && d.library is string && d.library.size() <= 790000;
+          && ((d.keys().hasOnly(['site','courses','catalog']) && d.catalog is string && d.catalog.size() <= 790000)
+            || (d.keys().hasOnly(['site','courses','library']) && d.library is string && d.library.size() <= 790000));
       }
       allow get: if true;
       allow create: if manager() && validPublication(request.resource.data);
       allow update: if validPublication(request.resource.data) &&
-        (manager() || (editor() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['library'])));
+        (!('catalog' in resource.data) || 'catalog' in request.resource.data) &&
+        (manager() || (editor() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['library','catalog'])));
+      match /content/{key} {
+        function publishing() {
+          let path = /databases/$(database)/documents/publication/live;
+          return (manager() || editor()) && getAfter(path).data.catalog is string &&
+            (!exists(path) || get(path).data.get('catalog', '') != getAfter(path).data.catalog);
+        }
+        allow get: if true;
+        allow create, update: if publishing() && key.matches('^[A-Z][A-Z0-9_-]{1,17}[.][0-9]{2}$')
+          && request.resource.data.keys().hasOnly(['contents'])
+          && request.resource.data.contents is string && request.resource.data.contents.size() <= 300000;
+        allow delete: if publishing();
+      }
     }
     match /members/{uid} {
       function validProfile(d) {
@@ -66,14 +79,34 @@ service cloud.firestore {
     }
 
     match /students/{uid}/progress/{part} {
+      function root() {
+        return part.matches('^(ec229|is336|cs114|ec312|ec213|resume|board-[A-Za-z0-9_-]{1,60})$');
+      }
+      function tail() {
+        return part.matches('^(ec229|is336|cs114|ec312|ec213|resume|board-[A-Za-z0-9_-]{1,60})[.](0[1-9]|1[0-9])$');
+      }
+      function parentAfter() {
+        let name = part.split('[.]')[0];
+        return getAfter(/databases/$(database)/documents/students/$(uid)/progress/$(name)).data;
+      }
+      function needed() {
+        let parent = parentAfter();
+        return parent.version == 2 && parent.parts > int(part.split('[.]')[1]);
+      }
+      function validLayout(d) {
+        return (root() && ((d.version == 1 && d.keys().hasOnly(['version','contents','savedAt']))
+          || (d.version == 2 && d.keys().hasOnly(['version','contents','savedAt','parts','digest'])
+            && d.parts is int && d.parts >= 2 && d.parts <= 20
+            && d.digest is string && d.digest.matches('^[0-9a-f]{64}$'))))
+          || (tail() && d.version == 2 && d.keys().hasOnly(['version','contents','savedAt']) && needed());
+      }
       allow read: if allowed(uid);
       allow create, update: if allowed(uid)
-        && part.matches('^(ec229|is336|cs114|ec312|ec213|resume|board-[A-Za-z0-9_-]{1,60})$')
-        && request.resource.data.keys().hasOnly(['version', 'contents', 'savedAt'])
-        && request.resource.data.version == 1
+        && validLayout(request.resource.data)
         && request.resource.data.contents is string
-        && request.resource.data.contents.size() <= 950000
+        && request.resource.data.contents.size() <= (request.resource.data.version == 1 ? 950000 : 225000)
         && request.resource.data.savedAt == request.time;
+      allow delete: if allowed(uid) && tail() && !needed();
     }
 
     // Each guess must first be registered independently of whether the code exists.
