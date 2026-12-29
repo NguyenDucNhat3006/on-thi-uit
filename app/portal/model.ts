@@ -188,7 +188,7 @@ const config = script('firebase-config.js?v=1')
   .then((m) => m.firebaseConfig)
   .catch(() => null)
 export async function account(): Promise<Account> {
-  const driver = await script('firebase-driver.js?v=5')
+  const driver = await script('firebase-driver.js?v=6')
   return driver.connect(await config, null)
 }
 type Fields = Record<
@@ -312,6 +312,11 @@ async function readPage(key: string, hash: string, user?: AuthUser) {
       .catch(() => {})
   return text
 }
+// Older publications (including the offline cache) predate the EC204 page.
+export function withNewCourses(courses: Publication['courses']) {
+  if (!Object.hasOwn(courses, 'EC204')) courses.EC204 = { ...defaults.EC204 }
+  return courses
+}
 export async function parse(
   doc: Document | null,
   user?: AuthUser,
@@ -321,7 +326,7 @@ export async function parse(
   const catalog = value(doc, 'catalog')
   const data: Publication = {
     site: JSON.parse(value(doc, 'site')),
-    courses: JSON.parse(value(doc, 'courses')),
+    courses: withNewCourses(JSON.parse(value(doc, 'courses'))),
     library: catalog
       ? await assemble(readCatalog(catalog), (key, hash) => readPage(key, hash, user), only)
       : JSON.parse(value(doc, 'library')),

@@ -1,4 +1,5 @@
 import { extraCourses, library, publication } from '../portal/public'
+import { studyKey, bank, topics, brands, type Learning } from '../study/marketing'
 import oldCrm from './crm-archive.json'
 import { type CourseId, ids, marksKey, essayKey, store } from '../shared/store'
 import { index, ml } from './search'
@@ -17,6 +18,7 @@ interface Study {
     essay?: Bag
     case?: Bag
   }
+  EC204: Partial<Learning>
   CS114: Bag
   EC312: { done?: Bag; exam?: Bag<Run>; marks?: Bag; draft?: Bag }
   EC213: {
@@ -44,6 +46,7 @@ export function snapshot() {
   const data: Study = {
     EC229: read('ec229-r11-study-v1'),
     IS336: read('IS336-full-24'),
+    EC204: read(studyKey),
     CS114: read(marksKey),
     EC312: read('ec312.r12.final.3'),
     EC213: read('ec213.crm.final.75.v1'),
@@ -54,6 +57,7 @@ export function snapshot() {
   const marks: Record<CourseId, Bag | undefined> = {
     EC229: law.saved,
     IS336: erp.stars,
+    EC204: data.EC204.saved,
     CS114: data.CS114,
     EC312: design.marks,
     EC213: Object.fromEntries((crm.saved || []).map((i) => [i, true])),
@@ -87,6 +91,18 @@ export function snapshot() {
   const papers = Object.values(design.exam || {})
   const crmDone = (crm.done || []).filter((s) => s.exam)
   const stats: Record<CourseId, Stat> = {
+    EC204: {
+      n: count(data.EC204.known),
+      total: topics.length + brands.length,
+      label: 'Chủ đề và tình huống đã nắm',
+      info:
+        count(data.EC204.answers) +
+        '/' +
+        bank.length +
+        ' câu đã làm · ' +
+        count(data.EC204.draft) +
+        ' bài viết',
+    },
     EC229: {
       n: Object.values(law.known || {}).filter(Boolean).length,
       total: 60,
@@ -119,6 +135,7 @@ export function snapshot() {
     },
   }
   const practiced = {
+    EC204: count(data.EC204.answers) + count(data.EC204.draft),
     EC229: count(law.q) + count(law.runs) + count(law.draft),
     IS336: count(erp.essay) + count(erp.case) + (erp.live ? 1 : 0),
     CS114: written[1],
@@ -133,9 +150,7 @@ export function snapshot() {
   for (const code of [...ids, ...extraCourses]) {
     const rows = library.papers.filter((p) => p.course === code && !p.hidden)
     const runs = rows.map((p) => work.runs?.[p.id + '-' + p.revision])
-    const known = library.resources.filter(
-      (r) => r.course === code && !r.hidden && work.known?.[r.id],
-    ).length
+    const known = library.resources.filter((r) => r.course === code && !r.hidden && work.known?.[r.id]).length
     extraStats[code] = {
       n: runs.filter((x) => x?.submitted).length,
       total: rows.length,
@@ -151,9 +166,8 @@ export function snapshot() {
     crmDone.length
   const started =
     extraCourses.filter((k) => extraStats[k].active).length +
-    ids.filter(
-      (k) => extraStats[k].active || stats[k].n || practiced[k] || saved.some((t) => t.id === k),
-    ).length
+    ids.filter((k) => extraStats[k].active || stats[k].n || practiced[k] || saved.some((t) => t.id === k))
+      .length
   const running: Running[] = []
   function live(code: CourseId, path: string, end?: number) {
     if (

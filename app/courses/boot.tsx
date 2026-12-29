@@ -7,7 +7,7 @@ import { type CourseId } from '../shared/store'
 import { ThemeButton } from '../shared/theme'
 import { initializeHistory } from '../shared/history'
 
-type EngineId = Exclude<CourseId, 'CS114'>
+type EngineId = Exclude<CourseId, 'CS114' | 'EC204'>
 
 function Subject({ id, sources }: { id: EngineId; sources?: () => void }) {
   let tools: ReactNode, content: ReactNode

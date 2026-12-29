@@ -14,6 +14,12 @@ Tìm bằng tiếng Việt có dấu hoặc không dấu. Trên máy tính, nh�
 | [EC312](https://nguyenducnhat3006.github.io/on-thi-uit/ec312.html) | Thiết kế hệ thống thương mại điện tử |
 | [EC213](https://nguyenducnhat3006.github.io/on-thi-uit/ec213.html) | Quản trị quan hệ khách hàng và nhà cung cấp (CRM) |
 
+| [EC204](https://nguyenducnhat3006.github.io/on-thi-uit/ec204.html) | Marketing điện tử · R11 và R12 |
+
+## Marketing điện tử
+
+[Ôn cuối kỳ EC204](https://nguyenducnhat3006.github.io/on-thi-uit/ec204.html) gồm 6 chủ đề, 18 câu tự kiểm tra và 17 tình huống thương hiệu. Câu hỏi, số liệu minh họa và gợi ý giải được biên soạn để tự luyện. Hai đường dẫn tài liệu gốc mở trên Courses UIT và có thể yêu cầu đăng nhập. Tiến độ, dấu trang, lựa chọn và bài viết được lưu riêng với khóa `ec204.final.v1`.
+
 ## CRM và bài làm cũ
 
 [Đề CRM hiện tại](https://nguyenducnhat3006.github.io/on-thi-uit/ec213.html) có 6 đề, mỗi đề 75 phút. Phần trắc nghiệm có 30 câu, tổng 5 điểm. Hai câu tự luận có bảng điền và gợi ý tự chấm lần lượt 3 điểm và 2 điểm. Xem thêm [gợi ý chép tay A4](https://nguyenducnhat3006.github.io/on-thi-uit/ec213.html#note) và [bảng so sánh giải pháp CRM](https://nguyenducnhat3006.github.io/on-thi-uit/ec213.html#license).

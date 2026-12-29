@@ -21,9 +21,11 @@ type Progress = {
   history?: Run[]
   exam?: Record<string, Run>
   q?: Record<string, boolean>
+  answers?: Record<string, number>
 }
 const keys: Record<string, string> = {
   EC213: 'ec213.crm.final.75.v1',
+  EC204: 'ec204.final.v1',
   IS336: 'IS336-full-24',
   EC229: 'ec229-r11-study-v1',
   EC312: 'ec312.r12.final.3',
@@ -46,6 +48,9 @@ async function summary() {
     )
       info.courses.push(course)
     switch (course) {
+      case 'EC204':
+        for (const [i, answer] of Object.entries(s.answers || {})) add('EC204.bank.' + i, answer !== 0)
+        break
       case 'EC213':
         info.attempts[course] = (s.done || []).filter((x) => x.exam).length
         for (const x of s.done || [])

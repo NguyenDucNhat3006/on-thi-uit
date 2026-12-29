@@ -5,6 +5,7 @@ import {
   cacheKey,
   cache,
   validate,
+  withNewCourses,
   builtins,
   type Document,
   type Publication,
@@ -41,6 +42,7 @@ async function readSite(): Promise<Publication> {
     if (cached) return await parse(cached, undefined, only)
     const legacy = JSON.parse(localStorage.getItem('uit.publication.v1') || 'null')?.data
     if (legacy) {
+      withNewCourses(legacy.courses)
       validate(legacy)
       return legacy
     }

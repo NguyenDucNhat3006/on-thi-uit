@@ -16,7 +16,7 @@ import { devices } from './device-link.js'
 import { fingerprint, splitText } from './chunks.ts'
 
 const live = new WeakSet()
-const subjects = ['ec213', 'ec229', 'ec312', 'is336', 'cs114']
+const subjects = ['ec204', 'ec213', 'ec229', 'ec312', 'is336', 'cs114']
 const maxParts = 20
 const pageId = (part, n) => part + '.' + String(n).padStart(2, '0')
 function partCount(root) {

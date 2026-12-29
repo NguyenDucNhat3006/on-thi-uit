@@ -527,6 +527,12 @@
   body.ui-index .course[data-id='EC229'] {
     --shelf: #194ca7;
   }
+  body.ui-index .course[data-id='EC204'] {
+    --shelf: #912441;
+  }
+  body.ui-ec204 {
+    --sheet: url('../assets/reading/EC204-sheet.webp');
+  }
   body.ui-index .course[data-id='EC213'] {
     --shelf: #17678e;
   }

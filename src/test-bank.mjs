@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { entries } from '../app/portal/native.ts'
 
-for (const code of ['EC213', 'EC229', 'EC312', 'CS114', 'IS336']) {
+for (const code of ['EC204', 'EC213', 'EC229', 'EC312', 'CS114', 'IS336']) {
   const location = code === 'CS114' ? 'ml/chapters' : 'content/' + code.toLowerCase()
   const data = JSON.parse(readFileSync(new URL('../app/' + location + '.json', import.meta.url)))
   const original = structuredClone(data)

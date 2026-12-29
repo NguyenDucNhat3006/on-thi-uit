@@ -13,7 +13,14 @@ import { snapshot, type Snapshot } from './progress'
 import { search, type Result } from './search'
 import { StillLife, Volume } from '../shared/Volume'
 
-const symbols = { EC229: 'book', IS336: 'layers', CS114: 'pen', EC312: 'paper', EC213: 'cards' } as const
+const symbols = {
+  EC229: 'book',
+  IS336: 'layers',
+  CS114: 'pen',
+  EC312: 'paper',
+  EC213: 'cards',
+  EC204: 'chart',
+} as const
 const arrow = <Glyph d="M3.5 12h17m-7-7 7 7-7 7" />
 const next = <Glyph d="m9 5 7 7-7 7" />
 const timeIcon = <Glyph d="M21.5 12A9.5 9.5 0 1 1 2.5 12a9.5 9.5 0 1 1 19 0ZM12 6.8V12l3.5 2" />
@@ -56,7 +63,8 @@ function CourseCard({ id }: { id: CourseId }) {
       <div className="info">
         <span className="code">{id}</span>
         <span className="reading">
-          {time ? timeIcon : <Glyph d="m4 16 13-13 4 4-13 13-5 1ZM14 6l4 4" />} {time || 'Tự luận'}
+          {time ? timeIcon : <Glyph d="m4 16 13-13 4 4-13 13-5 1ZM14 6l4 4" />}{' '}
+          {time || (id === 'EC204' ? 'Tự luyện' : 'Tự luận')}
         </span>
       </div>
       <h3>{name}</h3>
@@ -196,10 +204,7 @@ function Home() {
   const query = input.trim(),
     choosing = !query && hash === '#chon-mon'
   const { running, saved, stats, extraStats, last } = data
-  const rows = useMemo(
-    () => (query ? search(query) : hash === '#da-luu' ? saved : []),
-    [query, hash, saved],
-  )
+  const rows = useMemo(() => (query ? search(query) : hash === '#da-luu' ? saved : []), [query, hash, saved])
   const options = [...ids, ...extraCourses].filter((id) => rows.some((t) => t.id === id))
   const selected = options.find((id) => id === filter)
   const matched = selected ? rows.filter((t) => t.id === selected) : rows
@@ -389,9 +394,7 @@ function Home() {
                 </svg>
                 <svg className="ui tiles-icon" viewBox="0 0 24 24" aria-hidden="true">
                   {[3, 14].map((x) =>
-                    [3, 14].map((y) => (
-                      <rect key={x + '-' + y} x={x} y={y} width="7" height="7" rx="1.4" />
-                    )),
+                    [3, 14].map((y) => <rect key={x + '-' + y} x={x} y={y} width="7" height="7" rx="1.4" />),
                   )}
                 </svg>
               </button>
@@ -428,12 +431,7 @@ function Home() {
                     const progress = extraStats[id]
                     const resources = library.resources.filter((r) => r.course === id && !r.hidden)
                     return (
-                      <a
-                        key={id}
-                        className={choosing ? 'course' : 'record'}
-                        data-id={id}
-                        href={lesson(id)}
-                      >
+                      <a key={id} className={choosing ? 'course' : 'record'} data-id={id} href={lesson(id)}>
                         {choosing && (
                           <span className="subject-art">
                             <Volume />

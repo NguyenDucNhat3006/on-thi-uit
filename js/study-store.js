@@ -33,6 +33,7 @@
   try { uid = storage.getItem(active) || ''; } catch {}
   const root = 'uit.cloud.v1:' + uid + ':';
   const groups = {
+    'ec204.final.v1': 'ec204',
     'ec229-r11-study-v1': 'ec229',
     'uit.ec229.practice': 'ec229',
     'IS336-full-24': 'is336',
@@ -47,6 +48,7 @@
   const isCrm=key=>groups[key]==='ec213'
   const crmSets=['known','saved','errors']
   const sections = {
+    'ec204.final.v1': ['known','draft','answers','saved'],
     'uit.library':['runs','known'],
     'ec213.crm.final.75.v1': ['active','pairs','situations'],
     'ec213.crm.study.1': ['active','pairs','situations'],
@@ -60,7 +62,7 @@
     const m = /^ec312\.r12\.final\.3\.([A-Za-z0-9_-]{1,60})$/.exec(key);
     return m && 'board-' + m[1];
   }
-  const known = part => /^(ec229|is336|cs114|ec312|ec213|resume|board-[A-Za-z0-9_-]{1,60})$/.test(part);
+  const known = part => /^(ec229|is336|cs114|ec312|ec213|ec204|resume|board-[A-Za-z0-9_-]{1,60})$/.test(part);
   const page = location.pathname.split('/').pop().split('.')[0];
   const emit = (event,detail) => dispatchEvent(new CustomEvent('uit-'+event,{detail}));
   const readPart = part => JSON.parse(storage.getItem(root+part) || '{}');
@@ -131,7 +133,7 @@
     const [,field]=JSON.parse(path);
     if(isCrm(key) && field==='done' && !prev && next)return 'finish';
     if(key==='IS336-full-24' && field==='history' && !prev && next)return 'finish';
-    if(key==='ec312.r12.final.3' && field==='draft')return 'work';
+    if((key==='ec312.r12.final.3' || key==='ec204.final.v1') && field==='draft')return 'work';
     if(key.startsWith('ec312.r12.final.3.') || key.startsWith('essay114.'))return 'work';
     const run=(isCrm(key) && field==='active') ||
       (key==='ec229-r11-study-v1' && field==='runs') ||

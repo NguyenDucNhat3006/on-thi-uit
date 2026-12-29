@@ -28,5 +28,11 @@
     "time": "75 phút",
     "desc": "CRM · 6 chương · 6 đề thi thử",
     "alias": "CRM Quản trị quan hệ khách hàng và nhà cung cấp Customer Relationship Management"
+  },
+  "EC204": {
+    "name": "Marketing điện tử",
+    "time": "",
+    "desc": "6 chủ đề · 17 tình huống thương hiệu",
+    "alias": "Digital Marketing E-marketing EC204.R11 EC204.R12"
   }
 }

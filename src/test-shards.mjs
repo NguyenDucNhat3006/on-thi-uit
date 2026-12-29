@@ -111,11 +111,17 @@ try {
     phone: true,
     linked: true,
   })
+  await phone.api.save(uid, 'ec204', () => ({ draft: 'Lịch đã xác nhận', saved: ['brand/14'] }))
+  await temporary.api.save(uid, 'ec204', (old) => ({ ...old, quiz: 0 }))
+  const study = await read('ec204')
+  assert.deepEqual([...study.keys()], ['ec204'])
+  assert.deepEqual(study.get('ec204'), { draft: 'Lịch đã xác nhận', saved: ['brand/14'], quiz: 0 })
+  assert.deepEqual((await read('index', temporary)).get('ec204'), study.get('ec204'))
   await phone.api.save(uid, 'board-q1', () => ({ drawing: big }))
   await phone.api.save(uid, 'ec312', () => ({ exam: 1 }))
   await phone.api.save(uid, 'resume', () => ({ resume: 1 }))
   assert.deepEqual([...(await read('ec312')).keys()].sort(), ['board-q1', 'ec312'])
-  assert.deepEqual([...(await read('index')).keys()].sort(), ['cs114', 'ec312', 'resume'])
+  assert.deepEqual([...(await read('index')).keys()].sort(), ['cs114', 'ec204', 'ec312', 'resume'])
   assert.deepEqual([...(await read('cs114')).keys()], ['cs114'])
   await phone.api.save(uid, 'cs114', () => ({ small: 2 }))
   assert.equal((await getDoc(ref('cs114'))).data().version, 1)

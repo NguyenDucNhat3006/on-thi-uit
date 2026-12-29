@@ -80,10 +80,10 @@ service cloud.firestore {
 
     match /students/{uid}/progress/{part} {
       function root() {
-        return part.matches('^(ec229|is336|cs114|ec312|ec213|resume|board-[A-Za-z0-9_-]{1,60})$');
+        return part.matches('^(ec229|is336|cs114|ec312|ec213|ec204|resume|board-[A-Za-z0-9_-]{1,60})$');
       }
       function tail() {
-        return part.matches('^(ec229|is336|cs114|ec312|ec213|resume|board-[A-Za-z0-9_-]{1,60})[.](0[1-9]|1[0-9])$');
+        return part.matches('^(ec229|is336|cs114|ec312|ec213|ec204|resume|board-[A-Za-z0-9_-]{1,60})[.](0[1-9]|1[0-9])$');
       }
       function parentAfter() {
         let name = part.split('[.]')[0];

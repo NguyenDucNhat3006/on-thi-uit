@@ -1,4 +1,5 @@
 import { publication, extraCourses, library } from '../portal/public'
+import { activities } from '../study/marketing'
 import catalogData from './catalog.json'
 import crmData from './crm.json'
 import { type CourseId, courses, ids as keys } from '../shared/store'
@@ -83,16 +84,12 @@ erp.names.forEach((name, i) => {
   add('IS336', t, 'Sổ tay ERP', 'book/' + i),
 )
 erp.topics.forEach((t, i) => add('IS336', t, 'Luyện trắc nghiệm ERP', 'topic/' + i))
-ml.forEach(([t, en], i) =>
-  add('CS114', t, 'Câu ' + (i + 1) + ' · ' + en, '0/' + i, String(i), 'Máy học'),
-)
+ml.forEach(([t, en], i) => add('CS114', t, 'Câu ' + (i + 1) + ' · ' + en, '0/' + i, String(i), 'Máy học'))
 add('CS114', 'Luyện lý thuyết', '20 câu tự luận', '1/0')
 add('CS114', 'Đọc toàn bộ lời giải', 'Máy học', '2/0')
 add('EC312', 'Sổ tay 4 mặt A4', 'Thiết kế hệ thống TMĐT', 'aid')
 add('EC312', 'Luyện theo dạng', 'Thiết kế hệ thống TMĐT', 'learn')
-design.cases.forEach(([t, desc], i) =>
-  add('EC312', t, 'Đề ' + (i + 1) + ' · ' + desc, 'paper/' + i, 'e' + i),
-)
+design.cases.forEach(([t, desc], i) => add('EC312', t, 'Đề ' + (i + 1) + ' · ' + desc, 'paper/' + i, 'e' + i))
 law.tests.forEach((t, i) => add('EC229', t, 'Đề thi thử ' + (i + 1), 'exam/' + i))
 law.notes.forEach(([t, c, i]) =>
   add('EC229', t, 'Chương ' + c + ' · ' + law.chapters[c], 'study/' + c + '/' + i, 'n' + i),
@@ -100,9 +97,7 @@ law.notes.forEach(([t, c, i]) =>
 law.cases.forEach(([t, n, i]) => add('EC229', t, 'Tình huống · Đề ' + (n + 1), 'case/' + i, 'c' + i))
 erp.cases.forEach((t, i) => add('IS336', t, 'Tình huống ERP', 'case/' + i))
 erp.essays.forEach((t, i) => add('IS336', t, 'Tự luận ERP', 'essay/' + i))
-erp.items.forEach(([t, c], i) =>
-  add('IS336', t, 'Trắc nghiệm ERP · ' + erp.topics[c], 'q/' + i, String(i)),
-)
+erp.items.forEach(([t, c], i) => add('IS336', t, 'Trắc nghiệm ERP · ' + erp.topics[c], 'q/' + i, String(i)))
 design.questions.forEach(([t, id, type, ref]) => add('EC312', t, type + ' · ' + ref, 'study/' + id, id))
 const addCrm = (title: string, type: string, path: string, marker = '') =>
   add('EC213', title, type, path, marker, 'CRM')
@@ -120,6 +115,11 @@ crm.questions.forEach(([c, t], i) =>
   addCrm(t, (i < 180 ? 'Trắc nghiệm' : 'Tự luận') + ' · ' + crm.topics[c - 1], 'q/' + i, String(i)),
 )
 
+for (const { title, section, path, tags } of activities())
+  add('EC204', title, section + ' · Marketing điện tử', path, path, tags)
+add('EC204', 'Thương hiệu R11 và R12', 'Marketing điện tử', 'brands', '', 'brand')
+add('EC204', 'Tự kiểm tra', 'Marketing điện tử', 'quiz')
+add('EC204', 'Máy tính KPI', 'Marketing điện tử', 'kpi', '', 'CTR CVR CPA ROAS')
 for (const id of extraCourses) add(id as CourseId, publication.courses[id].name, 'Mở môn học', '')
 for (const item of [...library.papers, ...library.resources])
   if (!item.hidden)

@@ -42,7 +42,7 @@ export function connectCloud() {
   if (store?.uid && !store.link) import('../portal/metrics').then((m) => m.collect()).catch(() => {})
 
   // The account menu only mounts after React has committed the header.
-  const src = new URL('js/cloud.js?v=6', location.href)
+  const src = new URL('js/cloud.js?v=7', location.href)
   import(/* @vite-ignore */ src.href).catch(() => {
     const notice = document.getElementById('storage')
     if (notice) notice.textContent = 'Chưa kết nối được dịch vụ đồng bộ. Bài làm vẫn được lưu trên máy.'

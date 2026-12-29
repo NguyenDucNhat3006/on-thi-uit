@@ -1,4 +1,4 @@
-import {connect} from './firebase-driver.js?v=5';
+import {connect} from './firebase-driver.js?v=6';
 import {createPlan,retryDelay} from './sync-plan.js?v=1';
 import {linkUI} from './link-ui.js?v=1';
 import {firebaseConfig} from './firebase-config.js?v=1';
@@ -319,7 +319,7 @@ if(link){
     const a=e.target.closest('a[href]');
     if(!a || a.origin!==location.origin || a.target || e.defaultPrevented ||
         e.ctrlKey || e.shiftKey || e.metaKey || e.altKey || a.pathname===location.pathname)return;
-    if(!/\/(?:index|library|admin|ec213|ec229|ec312|cs114|is336)\.html$/.test(a.pathname))return;
+    if(!/\/(?:index|library|admin|ec204|ec213|ec229|ec312|cs114|is336)\.html$/.test(a.pathname))return;
     navigating=true;
     setTimeout(()=>{navigating=false},750);
   });

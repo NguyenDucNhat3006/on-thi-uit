@@ -91,8 +91,9 @@ def upgrade(browser, base):
     expect(loc("html.dark")).to_have_count(1)
     assert saved() == old, "Opening the new hub changed persisted data"
     visit("#tien-do")
-    expect(loc(".record")).to_have_count(5)
-    assert old_stats == loc(".record").all_inner_texts()
+    expect(loc(".record")).to_have_count(6)
+    assert old_stats == loc('.record:not([data-id="EC204"])').all_inner_texts()
+    expect(loc('.record[data-id="EC204"]')).to_contain_text("0 / 23")
     visit("#chon-mon")
     expect(loc("#layout")).to_have_attribute("aria-pressed", "false")
     expect(loc("#running .live")).to_have_count(2)

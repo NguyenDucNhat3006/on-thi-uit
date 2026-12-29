@@ -1,3 +1,4 @@
+import type marketing from '../content/ec204.json'
 import type crm from '../content/ec213.json'
 import type law from '../content/ec229.json'
 import type erp from '../content/is336.json'
@@ -13,6 +14,7 @@ export type Entry = {
   set: (v: string[]) => void
 }
 type Data = {
+  EC204: typeof marketing
   EC213: typeof crm
   EC229: typeof law
   IS336: typeof erp
@@ -29,11 +31,7 @@ const mc = [
 ]
 const card = ['Mặt trước', 'Mặt sau']
 const steps = (n: number) => Array.from({ length: n }, (_, i) => 'Ý ' + (i + 1))
-export function entries<K extends keyof Data>(
-  code: K,
-  source: Data[K],
-  edits?: Record<string, string[]>,
-) {
+export function entries<K extends keyof Data>(code: K, source: Data[K], edits?: Record<string, string[]>) {
   const items: Entry[] = []
   function add(id: string, group: string, fields: string[], values: string[], set: Entry['set']) {
     const key = code + '.' + id
@@ -41,6 +39,28 @@ export function entries<K extends keyof Data>(
       const v = edits[key]
       if (v && v.length === values.length && v.every((x) => typeof x === 'string')) set(v)
     } else items.push({ key, group, title: values[0], fields, values: [...values], set })
+  }
+  if (code === 'EC204') {
+    const d = source as Data['EC204']
+    d.topics.forEach((row, i) =>
+      add(
+        'topic.' + i,
+        'Chủ đề',
+        ['Chủ đề', 'Từ khóa', 'Bước 1', 'Bước 2', 'Bước 3', 'Ví dụ'],
+        row,
+        (v) => (d.topics[i] = v),
+      ),
+    )
+    d.brands.forEach((row, i) =>
+      add(
+        'brand.' + i,
+        'Tình huống',
+        ['Thương hiệu', 'Lĩnh vực', 'Ứng dụng', 'Đề bài', 'Phân tích', 'Cách làm', 'Đo lường'],
+        row,
+        (v) => (d.brands[i] = v),
+      ),
+    )
+    d.bank.forEach((row, i) => add('bank.' + i, 'Tự kiểm tra', mc, row, (v) => (d.bank[i] = v)))
   }
   if (code === 'EC213') {
     const d = source as Data['EC213']
@@ -177,12 +197,7 @@ export function entries<K extends keyof Data>(
         add(
           'case.' + (i * 3 + j),
           'Tình huống',
-          [
-            'Tiêu đề',
-            'Tình huống',
-            'Nguồn',
-            ...c.a.flatMap((_, n) => ['Ý ' + (n + 1), 'Đáp án', 'Căn cứ']),
-          ],
+          ['Tiêu đề', 'Tình huống', 'Nguồn', ...c.a.flatMap((_, n) => ['Ý ' + (n + 1), 'Đáp án', 'Căn cứ'])],
           [c.t, c.p, c.src, ...c.a.flat()],
           (v) => {
             ;[c.t, c.p, c.src] = v
@@ -264,6 +279,8 @@ export function entries<K extends keyof Data>(
 }
 export async function nativeEntries(code: string) {
   switch (code) {
+    case 'EC204':
+      return entries('EC204', (await import('../content/ec204.json')).default)
     case 'EC213':
       return entries('EC213', (await import('../content/ec213.json')).default)
     case 'EC229':
